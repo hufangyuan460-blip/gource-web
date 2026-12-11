@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-11T00:00:00Z",
+  "demos": [
+    {
+      "slug": "zustand",
+      "fullName": "pmndrs/zustand",
+      "tag": "极简 React 状态管理",
+      "description": "Bear necessities for state management in React",
+      "stars": 52400,
+      "commitCount": 14,
+      "file": "zustand.json",
+      "generatedAt": "2026-12-11T00:00:00Z"
+    },
+    {
+      "slug": "zod",
+      "fullName": "colinhacks/zod",
+      "tag": "TypeScript Schema 校验",
+      "description": "TypeScript-first schema validation with static type inference",
+      "stars": 38200,
+      "commitCount": 14,
+      "file": "zod.json",
+      "generatedAt": "2026-12-11T00:00:00Z"
+    },
+    {
+      "slug": "preact",
+      "fullName": "preactjs/preact",
+      "tag": "轻量级 React 替代",
+      "description": "Fast 3kB React alternative with the same modern API",
+      "stars": 37900,
+      "commitCount": 14,
+      "file": "preact.json",
+      "generatedAt": "2026-12-11T00:00:00Z"
+    }
+  ]
+}

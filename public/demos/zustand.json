@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "repo": {
+    "owner": "pmndrs",
+    "name": "zustand",
+    "fullName": "pmndrs/zustand",
+    "description": "Bear necessities for state management in React",
+    "stars": 52400,
+    "defaultBranch": "main",
+    "url": "https://github.com/pmndrs/zustand"
+  },
+  "generatedAt": "2026-12-11T00:00:00Z",
+  "authors": {
+    "dai-shi": { "id": "dai-shi", "name": "Daishi Kato", "color": "#38bdf8" },
+    "drcmda": { "id": "drcmda", "name": "Paul Henschel", "color": "#c084fc" },
+    "dbritto-dev": { "id": "dbritto-dev", "name": "Diego Britto", "color": "#34d399" },
+    "dmtrKovalenko": { "id": "dmtrKovalenko", "name": "Dmitriy Kovalenko", "color": "#fbbf24" }
+  },
+  "commits": [
+    {
+      "sha": "z500001",
+      "timestamp": 1730419200000,
+      "date": "2024-11-01T00:00:00Z",
+      "authorId": "drcmda",
+      "message": "chore: scaffold core vanilla store & package manifest",
+      "files": [
+        { "path": "package.json", "action": "A", "changes": 62 },
+        { "path": "README.md", "action": "A", "changes": 140 },
+        { "path": "src/vanilla.ts", "action": "A", "changes": 95 },
+        { "path": "src/index.ts", "action": "A", "changes": 14 }
+      ]
+    },
+    {
+      "sha": "z500002",
+      "timestamp": 1730678400000,
+      "date": "2024-11-04T00:00:00Z",
+      "authorId": "dai-shi",
+      "message": "feat(react): add useStore hook with useSyncExternalStore",
+      "files": [
+        { "path": "src/react.ts", "action": "A", "changes": 88 },
+        { "path": "src/react/shallow.ts", "action": "A", "changes": 42 },
+        { "path": "src/vanilla/shallow.ts", "action": "A", "changes": 56 }
+      ]
+    },
+    {
+      "sha": "z500003",
+      "timestamp": 1730937600000,
+      "date": "2024-11-07T00:00:00Z",
+      "authorId": "dai-shi",
+      "message": "feat(middleware): implement persist, devtools & immer",
+      "files": [
+        { "path": "src/middleware.ts", "action": "A", "changes": 22 },
+        { "path": "src/middleware/persist.ts", "action": "A", "changes": 240 },
+        { "path": "src/middleware/devtools.ts", "action": "A", "changes": 185 },
+        { "path": "src/middleware/immer.ts", "action": "A", "changes": 64 },
+        { "path": "src/middleware/redux.ts", "action": "A", "changes": 58 },
+        { "path": "src/middleware/subscribeWithSelector.ts", "action": "A", "changes": 72 }
+      ]
+    },
+    {
+      "sha": "z500004",
+      "timestamp": 1731196800000,
+      "date": "2024-11-10T00:00:00Z",
+      "authorId": "dbritto-dev",
+      "message": "feat(middleware): add combine middleware & storage adapters",
+      "files": [
+        { "path": "src/middleware/combine.ts", "action": "A", "changes": 44 },
+        { "path": "src/middleware/persist.ts", "action": "M", "changes": 52 },
+        { "path": "src/traditional.ts", "action": "A", "changes": 76 }
+      ]
+    },
+    {
+      "sha": "z500005",
+      "timestamp": 1731542400000,
+      "date": "2024-11-14T00:00:00Z",
+      "authorId": "dai-shi",
+      "message": "test: add comprehensive unit tests for react & vanilla stores",
+      "files": [
+        { "path": "tests/basic.test.tsx", "action": "A", "changes": 180 },
+        { "path": "tests/vanilla.test.ts", "action": "A", "changes": 115 },
+        { "path": "tests/shallow.test.tsx", "action": "A", "changes": 96 },
+        { "path": "tests/persistSync.test.tsx", "action": "A", "changes": 140 }
+      ]
+    },
+    {
+      "sha": "z500006",
+      "timestamp": 1731888000000,
+      "date": "2024-11-18T00:00:00Z",
+      "authorId": "dmtrKovalenko",
+      "message": "test(middleware): cover devtools, redux & immer edge cases",
+      "files": [
+        { "path": "tests/devtools.test.tsx", "action": "A", "changes": 164 },
+        { "path": "tests/immer.test.tsx", "action": "A", "changes": 82 },
+        { "path": "tests/subscribe.test.tsx", "action": "A", "changes": 90 }
+      ]
+    },
+    {
+      "sha": "z500007",
+      "timestamp": 1732233600000,
+      "date": "2024-11-22T00:00:00Z",
+      "authorId": "dbritto-dev",
+      "message": "docs: write TypeScript & slices pattern guides",
+      "files": [
+        { "path": "docs/guides/typescript.md", "action": "A", "changes": 210 },
+        { "path": "docs/guides/slices-pattern.md", "action": "A", "changes": 145 },
+        { "path": "docs/guides/persisting-store-data.md", "action": "A", "changes": 175 },
+        { "path": "docs/getting-started/introduction.md", "action": "A", "changes": 95 }
+      ]
+    },
+    {
+      "sha": "z500008",
+      "timestamp": 1732665600000,
+      "date": "2024-11-27T00:00:00Z",
+      "authorId": "dai-shi",
+      "message": "feat(examples): add demo playground & starter templates",
+      "files": [
+        { "path": "examples/demo/src/App.tsx", "action": "A", "changes": 130 },
+        { "path": "examples/demo/src/components/Scene.tsx", "action": "A", "changes": 98 },
+        { "path": "examples/demo/src/styles.css", "action": "A", "changes": 64 }
+      ]
+    },
+    {
+      "sha": "z500009",
+      "timestamp": 1733097600000,
+      "date": "2024-12-02T00:00:00Z",
+      "authorId": "dai-shi",
+      "message": "refactor(react): tighten selector equality & SSR snapshot",
+      "files": [
+        { "path": "src/react.ts", "action": "M", "changes": 46 },
+        { "path": "src/vanilla.ts", "action": "M", "changes": 24 },
+        { "path": "tests/ssr.test.tsx", "action": "A", "changes": 88 }
+      ]
+    },
+    {
+      "sha": "z500010",
+      "timestamp": 1733529600000,
+      "date": "2024-12-07T00:00:00Z",
+      "authorId": "dbritto-dev",
+      "message": "ci: configure build matrix, typecheck & bundle size checks",
+      "files": [
+        { "path": ".github/workflows/test.yml", "action": "A", "changes": 58 },
+        { "path": ".github/workflows/release.yml", "action": "A", "changes": 44 },
+        { "path": "rollup.config.mjs", "action": "A", "changes": 92 }
+      ]
+    },
+    {
+      "sha": "z500011",
+      "timestamp": 1733961600000,
+      "date": "2024-12-12T00:00:00Z",
+      "authorId": "dai-shi",
+      "message": "fix(persist): handle async hydration race condition",
+      "files": [
+        { "path": "src/middleware/persist.ts", "action": "M", "changes": 38 },
+        { "path": "tests/persistAsync.test.tsx", "action": "A", "changes": 112 }
+      ]
+    },
+    {
+      "sha": "z500012",
+      "timestamp": 1734480000000,
+      "date": "2024-12-18T00:00:00Z",
+      "authorId": "drcmda",
+      "message": "docs: add migration guide for v5 & update README",
+      "files": [
+        { "path": "docs/migrations/migrating-to-v5.md", "action": "A", "changes": 165 },
+        { "path": "README.md", "action": "M", "changes": 42 }
+      ]
+    },
+    {
+      "sha": "z500013",
+      "timestamp": 1735084800000,
+      "date": "2024-12-25T00:00:00Z",
+      "authorId": "dai-shi",
+      "message": "perf(shallow): optimize Map and Set comparison paths",
+      "files": [
+        { "path": "src/vanilla/shallow.ts", "action": "M", "changes": 34 },
+        { "path": "tests/shallow.test.tsx", "action": "M", "changes": 40 }
+      ]
+    },
+    {
+      "sha": "z500014",
+      "timestamp": 1735689600000,
+      "date": "2025-01-01T00:00:00Z",
+      "authorId": "dai-shi",
+      "message": "release: v5.0.2 stable",
+      "files": [
+        { "path": "package.json", "action": "M", "changes": 4 },
+        { "path": "CHANGELOG.md", "action": "A", "changes": 92 }
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "timestamp": 1730937600000,
+      "title": "中间件生态爆发 (6 files)",
+      "description": "persist / devtools / immer / redux 同步落地",
+      "kind": "burst"
+    },
+    {
+      "timestamp": 1735689600000,
+      "title": "v5.0.2 正式发布",
+      "description": "release: v5.0.2 stable",
+      "kind": "release"
+    }
+  ]
+}

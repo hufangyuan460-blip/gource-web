@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "repo": {
+    "owner": "colinhacks",
+    "name": "zod",
+    "fullName": "colinhacks/zod",
+    "description": "TypeScript-first schema validation with static type inference",
+    "stars": 38200,
+    "defaultBranch": "main",
+    "url": "https://github.com/colinhacks/zod"
+  },
+  "generatedAt": "2026-12-11T00:00:00Z",
+  "authors": {
+    "colinhacks": { "id": "colinhacks", "name": "Colin McDonnell", "color": "#38bdf8" },
+    "jacobweisenburger": { "id": "jacobweisenburger", "name": "Jacob Weisenburger", "color": "#34d399" },
+    "scotttrinh": { "id": "scotttrinh", "name": "Scott Trinh", "color": "#c084fc" },
+    "jolyon": { "id": "jolyon", "name": "Jolyon", "color": "#fb923c" }
+  },
+  "commits": [
+    {
+      "sha": "d400001",
+      "timestamp": 1730505600000,
+      "date": "2024-11-02T00:00:00Z",
+      "authorId": "colinhacks",
+      "message": "chore: initialize zod v4 monorepo workspace",
+      "files": [
+        { "path": "package.json", "action": "A", "changes": 70 },
+        { "path": "tsconfig.json", "action": "A", "changes": 32 },
+        { "path": "README.md", "action": "A", "changes": 128 }
+      ]
+    },
+    {
+      "sha": "d400002",
+      "timestamp": 1730764800000,
+      "date": "2024-11-05T00:00:00Z",
+      "authorId": "colinhacks",
+      "message": "feat(core): build schema primitives & static type inference",
+      "files": [
+        { "path": "src/index.ts", "action": "A", "changes": 28 },
+        { "path": "src/types.ts", "action": "A", "changes": 420 },
+        { "path": "src/ZodError.ts", "action": "A", "changes": 190 },
+        { "path": "src/external.ts", "action": "A", "changes": 35 }
+      ]
+    },
+    {
+      "sha": "d400003",
+      "timestamp": 1731110400000,
+      "date": "2024-11-09T00:00:00Z",
+      "authorId": "colinhacks",
+      "message": "feat(helpers): add parseUtil, errorUtil & enumUtil",
+      "files": [
+        { "path": "src/helpers/parseUtil.ts", "action": "A", "changes": 145 },
+        { "path": "src/helpers/errorUtil.ts", "action": "A", "changes": 92 },
+        { "path": "src/helpers/enumUtil.ts", "action": "A", "changes": 60 },
+        { "path": "src/helpers/typeAliases.ts", "action": "A", "changes": 54 },
+        { "path": "src/helpers/util.ts", "action": "A", "changes": 118 },
+        { "path": "src/locales/en.ts", "action": "A", "changes": 168 }
+      ]
+    },
+    {
+      "sha": "d400004",
+      "timestamp": 1731456000000,
+      "date": "2024-11-13T00:00:00Z",
+      "authorId": "jacobweisenburger",
+      "message": "feat(coerce): add z.coerce primitives for strings & dates",
+      "files": [
+        { "path": "src/types.ts", "action": "M", "changes": 86 },
+        { "path": "src/tests/coerce.test.ts", "action": "A", "changes": 140 },
+        { "path": "src/tests/string.test.ts", "action": "A", "changes": 210 }
+      ]
+    },
+    {
+      "sha": "d400005",
+      "timestamp": 1731801600000,
+      "date": "2024-11-17T00:00:00Z",
+      "authorId": "scotttrinh",
+      "message": "feat(object): support strict, passthrough & catchall modes",
+      "files": [
+        { "path": "src/tests/object.test.ts", "action": "A", "changes": 225 },
+        { "path": "src/tests/union.test.ts", "action": "A", "changes": 132 },
+        { "path": "src/tests/discriminated-unions.test.ts", "action": "A", "changes": 160 }
+      ]
+    },
+    {
+      "sha": "d400006",
+      "timestamp": 1732147200000,
+      "date": "2024-11-21T00:00:00Z",
+      "authorId": "colinhacks",
+      "message": "feat(async): support async refinements & transforms",
+      "files": [
+        { "path": "src/helpers/parseUtil.ts", "action": "M", "changes": 72 },
+        { "path": "src/tests/async-refinements.test.ts", "action": "A", "changes": 148 },
+        { "path": "src/tests/transformer.test.ts", "action": "A", "changes": 156 }
+      ]
+    },
+    {
+      "sha": "d400007",
+      "timestamp": 1732492800000,
+      "date": "2024-11-25T00:00:00Z",
+      "authorId": "jolyon",
+      "message": "feat(benchmarks): add object & union throughput benchmarks",
+      "files": [
+        { "path": "src/benchmarks/object.ts", "action": "A", "changes": 88 },
+        { "path": "src/benchmarks/string.ts", "action": "A", "changes": 64 },
+        { "path": "src/benchmarks/union.ts", "action": "A", "changes": 76 }
+      ]
+    },
+    {
+      "sha": "d400008",
+      "timestamp": 1732924800000,
+      "date": "2024-11-30T00:00:00Z",
+      "authorId": "colinhacks",
+      "message": "feat(json-schema): add built-in JSON Schema converter",
+      "files": [
+        { "path": "src/json-schema/toJsonSchema.ts", "action": "A", "changes": 215 },
+        { "path": "src/json-schema/types.ts", "action": "A", "changes": 96 },
+        { "path": "src/tests/json-schema.test.ts", "action": "A", "changes": 144 }
+      ]
+    },
+    {
+      "sha": "d400009",
+      "timestamp": 1733356800000,
+      "date": "2024-12-05T00:00:00Z",
+      "authorId": "scotttrinh",
+      "message": "fix(error): format nested path issues cleanly",
+      "files": [
+        { "path": "src/ZodError.ts", "action": "M", "changes": 48 },
+        { "path": "src/tests/error.test.ts", "action": "A", "changes": 136 }
+      ]
+    },
+    {
+      "sha": "d400010",
+      "timestamp": 1733788800000,
+      "date": "2024-12-10T00:00:00Z",
+      "authorId": "jacobweisenburger",
+      "message": "docs: add error handling & custom error map documentation",
+      "files": [
+        { "path": "ERROR_HANDLING.md", "action": "A", "changes": 182 },
+        { "path": "MIGRATION.md", "action": "A", "changes": 114 },
+        { "path": "README.md", "action": "M", "changes": 64 }
+      ]
+    },
+    {
+      "sha": "d400011",
+      "timestamp": 1734220800000,
+      "date": "2024-12-15T00:00:00Z",
+      "authorId": "colinhacks",
+      "message": "perf(core): fast-path primitive validation & zero-alloc safeParse",
+      "files": [
+        { "path": "src/types.ts", "action": "M", "changes": 134 },
+        { "path": "src/helpers/parseUtil.ts", "action": "M", "changes": 58 }
+      ]
+    },
+    {
+      "sha": "d400012",
+      "timestamp": 1734739200000,
+      "date": "2024-12-21T00:00:00Z",
+      "authorId": "jolyon",
+      "message": "ci: add vitest, eslint & deno compatibility workflow",
+      "files": [
+        { "path": ".github/workflows/ci.yml", "action": "A", "changes": 72 },
+        { "path": ".github/workflows/publish.yml", "action": "A", "changes": 48 }
+      ]
+    },
+    {
+      "sha": "d400013",
+      "timestamp": 1735257600000,
+      "date": "2024-12-27T00:00:00Z",
+      "authorId": "colinhacks",
+      "message": "feat(mini): introduce tree-shakeable zod/mini entry",
+      "files": [
+        { "path": "src/mini/index.ts", "action": "A", "changes": 124 },
+        { "path": "src/mini/schemas.ts", "action": "A", "changes": 186 },
+        { "path": "src/tests/mini.test.ts", "action": "A", "changes": 110 }
+      ]
+    },
+    {
+      "sha": "d400014",
+      "timestamp": 1735776000000,
+      "date": "2025-01-02T00:00:00Z",
+      "authorId": "colinhacks",
+      "message": "release: v3.24.1 & zod/mini preview",
+      "files": [
+        { "path": "package.json", "action": "M", "changes": 6 },
+        { "path": "CHANGELOG.md", "action": "A", "changes": 108 }
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "timestamp": 1731110400000,
+      "title": "核心解析工具链落地 (6 files)",
+      "description": "parseUtil / errorUtil / locales 同步完成",
+      "kind": "burst"
+    },
+    {
+      "timestamp": 1735776000000,
+      "title": "v3.24.1 发布",
+      "description": "release: v3.24.1 & zod/mini preview",
+      "kind": "release"
+    }
+  ]
+}

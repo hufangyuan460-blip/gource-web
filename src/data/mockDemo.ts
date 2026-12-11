@@ -1,0 +1,288 @@
+import type { RepoDataset } from '../types/repo';
+
+/**
+ * 内置模拟开源项目演化数据（用于首屏秒开验证与离线演示）
+ */
+export const MOCK_REPO_DATASET: RepoDataset = {
+  schemaVersion: 1,
+  repo: {
+    owner: 'nebula-labs',
+    name: 'aurora-ui',
+    fullName: 'nebula-labs/aurora-ui',
+    description: '轻量级暗黑霓虹可视化组件库（内置模拟演化剧本）',
+    stars: 4280,
+    defaultBranch: 'main',
+    url: 'https://github.com/nebula-labs/aurora-ui',
+  },
+  generatedAt: '2026-12-11T00:00:00Z',
+  authors: {
+    vael: {
+      id: 'vael',
+      name: 'Vael',
+      color: '#38bdf8',
+    },
+    lin: {
+      id: 'lin',
+      name: 'Lin',
+      color: '#c084fc',
+    },
+    kai: {
+      id: 'kai',
+      name: 'Kai',
+      color: '#34d399',
+    },
+    mira: {
+      id: 'mira',
+      name: 'Mira',
+      color: '#fbbf24',
+    },
+  },
+  commits: [
+    {
+      sha: 'a100001',
+      timestamp: 1735689600000,
+      date: '2025-01-01T00:00:00Z',
+      authorId: 'vael',
+      message: 'chore: initial commit & project scaffold',
+      files: [
+        { path: 'README.md', action: 'A', changes: 42 },
+        { path: 'package.json', action: 'A', changes: 35 },
+        { path: 'tsconfig.json', action: 'A', changes: 24 },
+      ],
+    },
+    {
+      sha: 'a100002',
+      timestamp: 1735862400000,
+      date: '2025-01-03T00:00:00Z',
+      authorId: 'vael',
+      message: 'feat(core): bootstrap reactive state & scheduler',
+      files: [
+        { path: 'src/index.ts', action: 'A', changes: 18 },
+        { path: 'src/core/scheduler.ts', action: 'A', changes: 112 },
+        { path: 'src/core/store.ts', action: 'A', changes: 86 },
+      ],
+    },
+    {
+      sha: 'a100003',
+      timestamp: 1736035200000,
+      date: '2025-01-05T00:00:00Z',
+      authorId: 'lin',
+      message: 'feat(theme): add dark aurora tokens and base styles',
+      files: [
+        { path: 'src/theme/tokens.css', action: 'A', changes: 94 },
+        { path: 'src/theme/palette.ts', action: 'A', changes: 64 },
+      ],
+    },
+    {
+      sha: 'a100004',
+      timestamp: 1736208000000,
+      date: '2025-01-07T00:00:00Z',
+      authorId: 'vael',
+      message: 'feat(components): add Button & GlowCard primitives',
+      files: [
+        { path: 'src/components/Button.tsx', action: 'A', changes: 78 },
+        { path: 'src/components/GlowCard.tsx', action: 'A', changes: 92 },
+        { path: 'src/components/index.ts', action: 'A', changes: 12 },
+      ],
+    },
+    {
+      sha: 'a100005',
+      timestamp: 1736380800000,
+      date: '2025-01-09T00:00:00Z',
+      authorId: 'kai',
+      message: 'test: setup vitest & core store unit tests',
+      files: [
+        { path: 'tests/store.test.ts', action: 'A', changes: 65 },
+        { path: 'tests/scheduler.test.ts', action: 'A', changes: 54 },
+      ],
+    },
+    {
+      sha: 'a100006',
+      timestamp: 1736553600000,
+      date: '2025-01-11T00:00:00Z',
+      authorId: 'lin',
+      message: 'feat(components): implement CommandPalette & Modal',
+      files: [
+        { path: 'src/components/CommandPalette.tsx', action: 'A', changes: 148 },
+        { path: 'src/components/Modal.tsx', action: 'A', changes: 103 },
+        { path: 'src/components/index.ts', action: 'M', changes: 6 },
+      ],
+    },
+    {
+      sha: 'a100007',
+      timestamp: 1736812800000,
+      date: '2025-01-14T00:00:00Z',
+      authorId: 'vael',
+      message: 'feat(engine): add canvas particle & bloom pipeline',
+      files: [
+        { path: 'src/engine/canvas.ts', action: 'A', changes: 164 },
+        { path: 'src/engine/particles.ts', action: 'A', changes: 128 },
+        { path: 'src/engine/camera.ts', action: 'A', changes: 89 },
+      ],
+    },
+    {
+      sha: 'a100008',
+      timestamp: 1737072000000,
+      date: '2025-01-17T00:00:00Z',
+      authorId: 'mira',
+      message: 'docs: write getting started guide & API reference',
+      files: [
+        { path: 'docs/getting-started.md', action: 'A', changes: 120 },
+        { path: 'docs/theming.md', action: 'A', changes: 85 },
+        { path: 'README.md', action: 'M', changes: 30 },
+      ],
+    },
+    {
+      sha: 'a100009',
+      timestamp: 1737331200000,
+      date: '2025-01-20T00:00:00Z',
+      authorId: 'vael',
+      message: 'perf(engine): optimize quadtree culling & frame budget',
+      files: [
+        { path: 'src/engine/quadtree.ts', action: 'A', changes: 142 },
+        { path: 'src/engine/canvas.ts', action: 'M', changes: 45 },
+        { path: 'src/engine/particles.ts', action: 'M', changes: 28 },
+      ],
+    },
+    {
+      sha: 'a100010',
+      timestamp: 1737590400000,
+      date: '2025-01-23T00:00:00Z',
+      authorId: 'lin',
+      message: 'feat(shaders): add aurora backdrop & noise shaders',
+      files: [
+        { path: 'src/shaders/aurora.glsl', action: 'A', changes: 96 },
+        { path: 'src/shaders/bloom.glsl', action: 'A', changes: 74 },
+        { path: 'src/theme/tokens.css', action: 'M', changes: 19 },
+      ],
+    },
+    {
+      sha: 'a100011',
+      timestamp: 1737849600000,
+      date: '2025-01-26T00:00:00Z',
+      authorId: 'kai',
+      message: 'ci: add GitHub Actions workflow for typecheck & release',
+      files: [
+        { path: '.github/workflows/ci.yml', action: 'A', changes: 48 },
+        { path: '.github/workflows/release.yml', action: 'A', changes: 52 },
+      ],
+    },
+    {
+      sha: 'a100012',
+      timestamp: 1738195200000,
+      date: '2025-01-30T00:00:00Z',
+      authorId: 'vael',
+      message: 'release: v0.1.0 first public preview',
+      files: [
+        { path: 'package.json', action: 'M', changes: 4 },
+        { path: 'CHANGELOG.md', action: 'A', changes: 68 },
+        { path: 'src/index.ts', action: 'M', changes: 14 },
+      ],
+    },
+    {
+      sha: 'a100013',
+      timestamp: 1738540800000,
+      date: '2025-02-03T00:00:00Z',
+      authorId: 'lin',
+      message: 'feat(components): add Timeline, Tooltip & Toast',
+      files: [
+        { path: 'src/components/Timeline.tsx', action: 'A', changes: 156 },
+        { path: 'src/components/Tooltip.tsx', action: 'A', changes: 62 },
+        { path: 'src/components/Toast.tsx', action: 'A', changes: 84 },
+      ],
+    },
+    {
+      sha: 'a100014',
+      timestamp: 1738800000000,
+      date: '2025-02-06T00:00:00Z',
+      authorId: 'mira',
+      message: 'feat(examples): add interactive playground demos',
+      files: [
+        { path: 'examples/basic/index.html', action: 'A', changes: 32 },
+        { path: 'examples/basic/main.tsx', action: 'A', changes: 74 },
+        { path: 'examples/dashboard/App.tsx', action: 'A', changes: 138 },
+      ],
+    },
+    {
+      sha: 'a100015',
+      timestamp: 1739145600000,
+      date: '2025-02-10T00:00:00Z',
+      authorId: 'vael',
+      message: 'refactor(core): split event bus and remove legacy store',
+      files: [
+        { path: 'src/core/eventBus.ts', action: 'A', changes: 76 },
+        { path: 'src/core/store.ts', action: 'D', changes: 86 },
+        { path: 'src/core/scheduler.ts', action: 'M', changes: 33 },
+      ],
+    },
+    {
+      sha: 'a100016',
+      timestamp: 1739491200000,
+      date: '2025-02-14T00:00:00Z',
+      authorId: 'kai',
+      message: 'test: add engine rendering & camera regression tests',
+      files: [
+        { path: 'tests/camera.test.ts', action: 'A', changes: 71 },
+        { path: 'tests/particles.test.ts', action: 'A', changes: 82 },
+        { path: 'tests/store.test.ts', action: 'D', changes: 65 },
+      ],
+    },
+    {
+      sha: 'a100017',
+      timestamp: 1739836800000,
+      date: '2025-02-18T00:00:00Z',
+      authorId: 'lin',
+      message: 'feat(exporter): add WebM recorder & frame capture util',
+      files: [
+        { path: 'src/exporter/webmRecorder.ts', action: 'A', changes: 134 },
+        { path: 'src/exporter/snapshot.ts', action: 'A', changes: 58 },
+        { path: 'src/components/Timeline.tsx', action: 'M', changes: 27 },
+      ],
+    },
+    {
+      sha: 'a100018',
+      timestamp: 1740182400000,
+      date: '2025-02-22T00:00:00Z',
+      authorId: 'mira',
+      message: 'docs: add architecture diagram & exporter cookbook',
+      files: [
+        { path: 'docs/architecture.md', action: 'A', changes: 110 },
+        { path: 'docs/exporter.md', action: 'A', changes: 92 },
+        { path: 'README.md', action: 'M', changes: 45 },
+      ],
+    },
+    {
+      sha: 'a100019',
+      timestamp: 1740528000000,
+      date: '2025-02-26T00:00:00Z',
+      authorId: 'vael',
+      message: 'release: v1.0.0 stable milestone with WebM export',
+      files: [
+        { path: 'package.json', action: 'M', changes: 6 },
+        { path: 'CHANGELOG.md', action: 'M', changes: 84 },
+        { path: 'src/index.ts', action: 'M', changes: 18 },
+        { path: 'src/engine/canvas.ts', action: 'M', changes: 22 },
+      ],
+    },
+  ],
+  milestones: [
+    {
+      timestamp: 1736812800000,
+      title: '渲染引擎诞生',
+      description: 'Canvas 粒子与镜头追踪管线合入主干',
+      kind: 'burst',
+    },
+    {
+      timestamp: 1738195200000,
+      title: 'v0.1.0 首个预览版发布',
+      description: '基础组件与暗黑主题就绪',
+      kind: 'release',
+    },
+    {
+      timestamp: 1740528000000,
+      title: 'v1.0.0 正式版发布',
+      description: '支持 WebM 导出与完整文档体系',
+      kind: 'release',
+    },
+  ],
+};

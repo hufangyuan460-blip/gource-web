@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "repo": {
+    "owner": "preactjs",
+    "name": "preact",
+    "fullName": "preactjs/preact",
+    "description": "Fast 3kB React alternative with the same modern API",
+    "stars": 37900,
+    "defaultBranch": "main",
+    "url": "https://github.com/preactjs/preact"
+  },
+  "generatedAt": "2026-12-11T00:00:00Z",
+  "authors": {
+    "developit": { "id": "developit", "name": "Jason Miller", "color": "#c084fc" },
+    "marvinhagemeister": { "id": "marvinhagemeister", "name": "Marvin Hagemeister", "color": "#38bdf8" },
+    "JoviDeCroock": { "id": "JoviDeCroock", "name": "Jovi De Croock", "color": "#34d399" },
+    "andrewiggins": { "id": "andrewiggins", "name": "Andrew Wiggins", "color": "#fbbf24" }
+  },
+  "commits": [
+    {
+      "sha": "p100001",
+      "timestamp": 1730592000000,
+      "date": "2024-11-03T00:00:00Z",
+      "authorId": "developit",
+      "message": "chore: bootstrap preact v10 core runtime",
+      "files": [
+        { "path": "package.json", "action": "A", "changes": 84 },
+        { "path": "README.md", "action": "A", "changes": 152 },
+        { "path": "src/index.js", "action": "A", "changes": 42 },
+        { "path": "src/create-element.js", "action": "A", "changes": 110 }
+      ]
+    },
+    {
+      "sha": "p100002",
+      "timestamp": 1730851200000,
+      "date": "2024-11-06T00:00:00Z",
+      "authorId": "marvinhagemeister",
+      "message": "feat(diff): implement virtual DOM diff & children reconciler",
+      "files": [
+        { "path": "src/diff/index.js", "action": "A", "changes": 310 },
+        { "path": "src/diff/children.js", "action": "A", "changes": 240 },
+        { "path": "src/diff/props.js", "action": "A", "changes": 165 },
+        { "path": "src/diff/catch-error.js", "action": "A", "changes": 62 },
+        { "path": "src/component.js", "action": "A", "changes": 148 },
+        { "path": "src/render.js", "action": "A", "changes": 76 }
+      ]
+    },
+    {
+      "sha": "p100003",
+      "timestamp": 1731283200000,
+      "date": "2024-11-11T00:00:00Z",
+      "authorId": "JoviDeCroock",
+      "message": "feat(hooks): add useState, useEffect, useMemo & useRef",
+      "files": [
+        { "path": "hooks/src/index.js", "action": "A", "changes": 285 },
+        { "path": "hooks/src/index.d.ts", "action": "A", "changes": 124 },
+        { "path": "hooks/test/browser/useState.test.js", "action": "A", "changes": 140 },
+        { "path": "hooks/test/browser/useEffect.test.js", "action": "A", "changes": 172 }
+      ]
+    },
+    {
+      "sha": "p100004",
+      "timestamp": 1731628800000,
+      "date": "2024-11-15T00:00:00Z",
+      "authorId": "marvinhagemeister",
+      "message": "feat(compat): add React compatibility layer & Suspense",
+      "files": [
+        { "path": "compat/src/index.js", "action": "A", "changes": 195 },
+        { "path": "compat/src/suspense.js", "action": "A", "changes": 164 },
+        { "path": "compat/src/portals.js", "action": "A", "changes": 92 },
+        { "path": "compat/src/memo.js", "action": "A", "changes": 48 }
+      ]
+    },
+    {
+      "sha": "p100005",
+      "timestamp": 1732060800000,
+      "date": "2024-11-20T00:00:00Z",
+      "authorId": "developit",
+      "message": "feat(jsx-runtime): support automatic JSX transform",
+      "files": [
+        { "path": "jsx-runtime/src/index.js", "action": "A", "changes": 88 },
+        { "path": "jsx-runtime/src/index.d.ts", "action": "A", "changes": 54 },
+        { "path": "src/create-context.js", "action": "A", "changes": 72 }
+      ]
+    },
+    {
+      "sha": "p100006",
+      "timestamp": 1732406400000,
+      "date": "2024-11-24T00:00:00Z",
+      "authorId": "andrewiggins",
+      "message": "feat(debug): add dev-mode warnings & hook inspection",
+      "files": [
+        { "path": "debug/src/debug.js", "action": "A", "changes": 210 },
+        { "path": "debug/src/check-props.js", "action": "A", "changes": 86 },
+        { "path": "debug/src/component-stack.js", "action": "A", "changes": 94 }
+      ]
+    },
+    {
+      "sha": "p100007",
+      "timestamp": 1732838400000,
+      "date": "2024-11-29T00:00:00Z",
+      "authorId": "JoviDeCroock",
+      "message": "test(browser): add hydration & key reordering test suites",
+      "files": [
+        { "path": "test/browser/hydrate.test.js", "action": "A", "changes": 230 },
+        { "path": "test/browser/keys.test.js", "action": "A", "changes": 195 },
+        { "path": "test/browser/render.test.js", "action": "A", "changes": 184 }
+      ]
+    },
+    {
+      "sha": "p100008",
+      "timestamp": 1733270400000,
+      "date": "2024-12-04T00:00:00Z",
+      "authorId": "marvinhagemeister",
+      "message": "perf(diff): optimize keyed list diffing & reduce allocations",
+      "files": [
+        { "path": "src/diff/children.js", "action": "M", "changes": 92 },
+        { "path": "src/diff/index.js", "action": "M", "changes": 58 },
+        { "path": "benches/src/many_updates.html", "action": "A", "changes": 64 }
+      ]
+    },
+    {
+      "sha": "p100009",
+      "timestamp": 1733702400000,
+      "date": "2024-12-09T00:00:00Z",
+      "authorId": "developit",
+      "message": "feat(devtools): bridge component tree with Preact Devtools",
+      "files": [
+        { "path": "devtools/src/index.js", "action": "A", "changes": 95 },
+        { "path": "src/options.js", "action": "A", "changes": 38 }
+      ]
+    },
+    {
+      "sha": "p100010",
+      "timestamp": 1734134400000,
+      "date": "2024-12-14T00:00:00Z",
+      "authorId": "andrewiggins",
+      "message": "feat(test-utils): add act() helper for async hook testing",
+      "files": [
+        { "path": "test-utils/src/index.js", "action": "A", "changes": 112 },
+        { "path": "test-utils/test/act.test.js", "action": "A", "changes": 134 }
+      ]
+    },
+    {
+      "sha": "p100011",
+      "timestamp": 1734566400000,
+      "date": "2024-12-19T00:00:00Z",
+      "authorId": "JoviDeCroock",
+      "message": "fix(compat): align forwardRef & useSyncExternalStore behavior",
+      "files": [
+        { "path": "compat/src/forwardRef.js", "action": "A", "changes": 42 },
+        { "path": "compat/src/hooks.js", "action": "A", "changes": 76 },
+        { "path": "compat/test/browser/hooks.test.js", "action": "A", "changes": 118 }
+      ]
+    },
+    {
+      "sha": "p100012",
+      "timestamp": 1734998400000,
+      "date": "2024-12-24T00:00:00Z",
+      "authorId": "marvinhagemeister",
+      "message": "ci: add size-limit budget & cross-browser karma pipeline",
+      "files": [
+        { "path": ".github/workflows/ci.yml", "action": "A", "changes": 82 },
+        { "path": "mangle.json", "action": "A", "changes": 64 }
+      ]
+    },
+    {
+      "sha": "p100013",
+      "timestamp": 1735430400000,
+      "date": "2024-12-29T00:00:00Z",
+      "authorId": "developit",
+      "message": "refactor(core): trim 140 bytes from props & SVG handling",
+      "files": [
+        { "path": "src/diff/props.js", "action": "M", "changes": 44 },
+        { "path": "src/constants.js", "action": "A", "changes": 22 }
+      ]
+    },
+    {
+      "sha": "p100014",
+      "timestamp": 1735862400000,
+      "date": "2025-01-03T00:00:00Z",
+      "authorId": "JoviDeCroock",
+      "message": "release: v10.25.4",
+      "files": [
+        { "path": "package.json", "action": "M", "changes": 4 },
+        { "path": "CHANGELOG.md", "action": "A", "changes": 96 }
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "timestamp": 1730851200000,
+      "title": "虚拟 DOM Diff 引擎落地 (6 files)",
+      "description": "diff / children / props / component 核心完成",
+      "kind": "burst"
+    },
+    {
+      "timestamp": 1735862400000,
+      "title": "v10.25.4 发布",
+      "description": "release: v10.25.4",
+      "kind": "release"
+    }
+  ]
+}
