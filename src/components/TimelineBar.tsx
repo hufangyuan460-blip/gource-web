@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -19,6 +19,70 @@ interface ResolvedMilestone {
   commitIndex: number;
   percent: number;
   dateLabel: string;
+}
+
+interface SparklinePaths {
+  areaPath: string;
+  linePath: string;
+  peakPercent: number;
+  peakFiles: number;
+}
+
+function buildSparklinePaths(commits: RepoCommit[]): SparklinePaths | null {
+  if (commits.length < 2) return null;
+
+  const bucketCount = Math.min(commits.length, 48);
+  const values: number[] = [];
+  let maxVal = 0;
+  let peakIdx = 0;
+  let peakFiles = 0;
+
+  for (let b = 0; b < bucketCount; b += 1) {
+    const start = Math.floor((b / bucketCount) * commits.length);
+    const end = Math.max(start + 1, Math.floor(((b + 1) / bucketCount) * commits.length));
+    let bucketWeight = 0;
+    for (let i = start; i < end; i += 1) {
+      const filesCount = commits[i].files.length;
+      if (filesCount > peakFiles) {
+        peakFiles = filesCount;
+        peakIdx = i;
+      }
+      bucketWeight += 1 + Math.log2(1 + filesCount);
+    }
+    const avgWeight = bucketWeight / (end - start);
+    values.push(avgWeight);
+    if (avgWeight > maxVal) maxVal = avgWeight;
+  }
+
+  const width = 100;
+  const height = 24;
+  const topPad = 3;
+  const bottomY = height;
+  const denom = Math.max(1, values.length - 1);
+
+  const pts = values.map((v, idx) => {
+    const x = (idx / denom) * width;
+    const norm = maxVal > 0 ? v / maxVal : 0;
+    const y = bottomY - (3 + norm * (height - topPad - 3));
+    return { x, y };
+  });
+
+  // 平滑二次贝塞尔曲线连接每个采样点
+  let linePath = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  for (let i = 1; i < pts.length; i += 1) {
+    const prev = pts[i - 1];
+    const curr = pts[i];
+    const midX = ((prev.x + curr.x) / 2).toFixed(2);
+    const midY = ((prev.y + curr.y) / 2).toFixed(2);
+    linePath += ` Q ${prev.x.toFixed(2)} ${prev.y.toFixed(2)}, ${midX} ${midY}`;
+  }
+  const last = pts[pts.length - 1];
+  linePath += ` L ${last.x.toFixed(2)} ${last.y.toFixed(2)}`;
+
+  const areaPath = `${linePath} L ${width} ${bottomY} L 0 ${bottomY} Z`;
+  const peakPercent = commits.length > 1 ? (peakIdx / (commits.length - 1)) * 100 : 0;
+
+  return { areaPath, linePath, peakPercent, peakFiles };
 }
 
 interface TimelineBarProps {
@@ -76,11 +140,14 @@ export function TimelineBar({
   onSetSpeed,
 }: TimelineBarProps) {
   const [hoveredMilestoneIdx, setHoveredMilestoneIdx] = useState<number | null>(null);
+  const sparkId = useId();
 
   const totalCommits = commits.length;
   const progressMax = Math.max(0, totalCommits - 1);
   const clampedIndex = Math.max(0, Math.min(commitIndex, progressMax));
   const fillPercent = progressMax > 0 ? (clampedIndex / progressMax) * 100 : 0;
+
+  const sparkline = useMemo(() => buildSparklinePaths(commits), [commits]);
 
   const resolvedMilestones = useMemo<ResolvedMilestone[]>(() => {
     if (commits.length === 0 || milestones.length === 0) return [];
@@ -152,48 +219,112 @@ export function TimelineBar({
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
 
-        {/* 带里程碑高光标记点的时间轴轨道 */}
-        <div className="relative flex h-7 flex-1 items-center">
-          {/* 轨道底层与已播放高亮条 */}
-          <div className="pointer-events-none relative h-1.5 w-full rounded-full bg-slate-800">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-sky-300 transition-[width] duration-100"
-              style={{ width: `${fillPercent}%` }}
-            />
-          </div>
+        {/* 带 Commit 活跃度面积波形图与里程碑高光标记点的时间轴轨道 */}
+        <div className="flex flex-1 flex-col justify-center gap-0.5">
+          {/* Commit 活跃度面积波形图（Sparkline，直接点击波峰可跳至高潮区间） */}
+          {sparkline && (
+            <svg
+              viewBox="0 0 100 24"
+              preserveAspectRatio="none"
+              role="presentation"
+              onClick={(e) => {
+                if (progressMax <= 0) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                onSeekToCommit(Math.round(ratio * progressMax));
+              }}
+              className="h-5 w-full cursor-pointer overflow-visible"
+            >
+              <defs>
+                <linearGradient id={`${sparkId}-idle`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.24" />
+                  <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.02" />
+                </linearGradient>
+                <linearGradient id={`${sparkId}-active`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.58" />
+                  <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#818cf8" stopOpacity="0.05" />
+                </linearGradient>
+                <clipPath id={`${sparkId}-clip`}>
+                  <rect x="0" y="0" width={fillPercent} height="24" />
+                </clipPath>
+              </defs>
 
-          {/* 原生 Range 滑块（透明轨道覆盖交互） */}
-          <input
-            type="range"
-            min={0}
-            max={progressMax}
-            value={clampedIndex}
-            onChange={(e) => onSeekToCommit(Number(e.target.value))}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === ' ') {
-                e.preventDefault();
-              }
-            }}
-            aria-label="Commit 时间轴进度"
-            className="timeline-range absolute inset-0 z-10 h-full w-full cursor-pointer appearance-none bg-transparent accent-cyan-400"
-          />
+              {/* 未播放全局轮廓 */}
+              <path d={sparkline.areaPath} fill={`url(#${sparkId}-idle)`} />
+              <path
+                d={sparkline.linePath}
+                fill="none"
+                stroke="rgba(148, 163, 184, 0.34)"
+                strokeWidth="0.7"
+                vectorEffect="non-scaling-stroke"
+              />
 
-          {/* 里程碑高光标记点 */}
-          {resolvedMilestones.map((item, idx) => {
-            const style = getMilestoneStyle(item.milestone.kind);
-            const Icon = style.Icon;
-            const isHovered = hoveredMilestoneIdx === idx;
-            const isActive = commitIndex === item.commitIndex;
-            const isReached = commitIndex >= item.commitIndex;
+              {/* 已播放高亮面积与霓虹描边 */}
+              <g clipPath={`url(#${sparkId}-clip)`}>
+                <path d={sparkline.areaPath} fill={`url(#${sparkId}-active)`} />
+                <path
+                  d={sparkline.linePath}
+                  fill="none"
+                  stroke="#38bdf8"
+                  strokeWidth="1.25"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </g>
 
-            return (
+              {/* 当前播放游标垂直微光线 */}
+              <line
+                x1={fillPercent}
+                y1="1"
+                x2={fillPercent}
+                y2="24"
+                stroke="rgba(56, 189, 248, 0.7)"
+                strokeWidth="0.8"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          )}
+
+          {/* 轨道与滑块行（滑块圆点与里程碑严格对齐在轨道中轴线上） */}
+          <div className="relative flex h-4 items-center">
+            <div className="pointer-events-none relative h-1.5 w-full rounded-full bg-slate-800">
               <div
-                key={`${item.milestone.timestamp}-${idx}`}
-                className="absolute top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"
-                style={{ left: `${item.percent}%` }}
-                onMouseEnter={() => setHoveredMilestoneIdx(idx)}
-                onMouseLeave={() => setHoveredMilestoneIdx((prev) => (prev === idx ? null : prev))}
-              >
+                className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-sky-300 transition-[width] duration-100"
+                style={{ width: `${fillPercent}%` }}
+              />
+            </div>
+
+            <input
+              type="range"
+              min={0}
+              max={progressMax}
+              value={clampedIndex}
+              onChange={(e) => onSeekToCommit(Number(e.target.value))}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === ' ') {
+                  e.preventDefault();
+                }
+              }}
+              aria-label="Commit 时间轴进度"
+              className="timeline-range absolute inset-0 z-10 h-full w-full cursor-pointer appearance-none bg-transparent accent-cyan-400"
+            />
+
+            {/* 里程碑高光标记点 */}
+            {resolvedMilestones.map((item, idx) => {
+              const style = getMilestoneStyle(item.milestone.kind);
+              const Icon = style.Icon;
+              const isHovered = hoveredMilestoneIdx === idx;
+              const isActive = commitIndex === item.commitIndex;
+              const isReached = commitIndex >= item.commitIndex;
+
+              return (
+                <div
+                  key={`${item.milestone.timestamp}-${idx}`}
+                  className="absolute top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"
+                  style={{ left: `${item.percent}%` }}
+                  onMouseEnter={() => setHoveredMilestoneIdx(idx)}
+                  onMouseLeave={() => setHoveredMilestoneIdx((prev) => (prev === idx ? null : prev))}
+                >
                 {/* 悬停高光卡片 */}
                 {isHovered && (
                   <div className="pointer-events-none absolute bottom-5 left-1/2 z-30 w-56 -translate-x-1/2 rounded-xl border border-slate-700/90 bg-slate-950/95 p-2.5 text-left shadow-2xl backdrop-blur-md">
@@ -235,8 +366,9 @@ export function TimelineBar({
                   />
                 </button>
               </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
 
         {/* 倍速切换 */}
@@ -260,7 +392,7 @@ export function TimelineBar({
 
       {/* 底部极简快捷键与里程碑提示 */}
       <div className="flex items-center justify-between px-1 font-mono text-[10px] text-slate-500">
-        <span>Space 播放/暂停 · ←/→ 逐条步进 · Ctrl+K 定位文件</span>
+        <span>Space 播放 · ←/→ 步进 · I 洞察 · V 热力/领地 · T 主题 · D 导演 · M 音效 · Ctrl+K 定位</span>
         {resolvedMilestones.length > 0 && (
           <span className="text-amber-300/80">
             ◆ {resolvedMilestones.length} 个里程碑可点击跳转

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  BarChart3,
+  Camera,
   Check,
+  Clapperboard,
   Copy,
   Crosshair,
   ExternalLink,
@@ -14,13 +17,18 @@ import {
   Square,
   Users,
   Video,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
+import { GourceSoundEngine } from './audio/soundEngine';
+import { InsightsDrawer } from './components/InsightsDrawer';
 import { NodeSearchPalette } from './components/NodeSearchPalette';
 import { RepoLoaderModal } from './components/RepoLoaderModal';
 import { TimelineBar } from './components/TimelineBar';
 import { MOCK_REPO_DATASET } from './data/mockDemo';
-import { GourceEngine, type EngineSnapshot } from './engine/GourceEngine';
+import { GourceEngine, type AnalysisMode, type EngineSnapshot } from './engine/GourceEngine';
+import { THEME_LIST, isValidThemeId, type VisualThemeId } from './engine/themes';
 import {
   CanvasWebmRecorder,
   buildWebmFilename,
@@ -28,23 +36,32 @@ import {
   formatBytes,
   isWebmRecordingSupported,
 } from './recorder/webmRecorder';
+import { parseLocalRepoText } from './services/gitLogParser';
 import { fetchGitHubRepoDataset, type RateLimitInfo } from './services/github';
-import { fetchOfflineDemoManifest, loadOfflineDemoDataset } from './services/offlineDemos';
+import {
+  fetchOfflineDemoManifest,
+  loadOfflineDemoByFile,
+  loadOfflineDemoDataset,
+} from './services/offlineDemos';
 import type { RepoDataset } from './types/repo';
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<GourceEngine | null>(null);
+  const soundEngineRef = useRef<GourceSoundEngine | null>(null);
   const recorderRef = useRef<CanvasWebmRecorder | null>(null);
   const autoStopTimerRef = useRef<number | null>(null);
 
   const [dataset, setDataset] = useState<RepoDataset>(MOCK_REPO_DATASET);
   const [isMockMode, setIsMockMode] = useState(true);
-  const [sourceBadge, setSourceBadge] = useState<'DEMO' | 'OFFLINE' | 'LIVE' | 'CACHE'>('DEMO');
+  const [sourceBadge, setSourceBadge] = useState<'DEMO' | 'OFFLINE' | 'LOCAL' | 'LIVE' | 'CACHE'>('DEMO');
   const [rateLimit, setRateLimit] = useState<RateLimitInfo | null>(null);
   const [loaderOpen, setLoaderOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [insightsOpen, setInsightsOpen] = useState(false);
+  const [isDragOverFile, setIsDragOverFile] = useState(false);
   const [copiedPath, setCopiedPath] = useState(false);
+  const [soundMuted, setSoundMuted] = useState(false);
 
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -62,6 +79,13 @@ export default function App() {
     activeMilestone: null,
     selectedNode: null,
     topExtensions: [],
+    topAuthors: [],
+    topHotspots: [],
+    theme: 'nebula',
+    analysisMode: 'language',
+    highlightedAuthorId: null,
+    directorMode: true,
+    directorActive: false,
     fileCount: 0,
     dirCount: 0,
     authorCount: 0,
@@ -71,30 +95,69 @@ export default function App() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const soundEngine = new GourceSoundEngine();
+    soundEngineRef.current = soundEngine;
+
+    const unlockAudio = () => {
+      soundEngine.unlock();
+    };
+    window.addEventListener('pointerdown', unlockAudio, { passive: true });
+    window.addEventListener('keydown', unlockAudio, { passive: true });
+
     const engine = new GourceEngine(canvas, {
       onSnapshot: (next) => setSnapshot(next),
+      onCommitVisualized: (event) => soundEngine.playCommitSound(event),
+      getAudioSpectrum: (out) => soundEngine.getSpectrum(out),
       baseCommitsPerSecond: 1.5,
     });
     engineRef.current = engine;
-    engine.loadDataset(MOCK_REPO_DATASET, true);
 
     const handleResize = () => {
       engine.resize(window.innerWidth, window.innerHeight);
     };
     window.addEventListener('resize', handleResize);
 
-    // 支持 URL 参数直达：?demo=zustand 或 ?repo=owner/repo
+    // 支持 URL 参数直达：?demo=zustand、?repo=owner/repo、?theme=matrix|solar
+    // 无参数时默认自动加载并播放 public/demos/zustand.json，失败时回退内置演示剧本
     const params = new URLSearchParams(window.location.search);
     const demoSlug = params.get('demo')?.trim().toLowerCase();
     const repoParam = params.get('repo')?.trim();
+    const themeParam = params.get('theme')?.trim().toLowerCase();
+    if (isValidThemeId(themeParam)) {
+      engine.setTheme(themeParam);
+    }
     const controller = new AbortController();
+
+    const fallbackToMock = () => {
+      if (controller.signal.aborted) return;
+      setDataset(MOCK_REPO_DATASET);
+      setIsMockMode(true);
+      setSourceBadge('DEMO');
+      engine.loadDataset(MOCK_REPO_DATASET, true);
+    };
+
+    const loadDefaultOfflineZustand = async () => {
+      try {
+        const nextDataset = await loadOfflineDemoByFile('zustand.json');
+        if (controller.signal.aborted) return;
+        setDataset(nextDataset);
+        setIsMockMode(false);
+        setSourceBadge('OFFLINE');
+        engine.loadDataset(nextDataset, true);
+      } catch {
+        fallbackToMock();
+      }
+    };
 
     if (demoSlug) {
       void (async () => {
         try {
           const demos = await fetchOfflineDemoManifest();
           const matched = demos.find((d) => d.slug.toLowerCase() === demoSlug);
-          if (!matched || controller.signal.aborted) return;
+          if (!matched) {
+            await loadDefaultOfflineZustand();
+            return;
+          }
           const nextDataset = await loadOfflineDemoDataset(matched);
           if (controller.signal.aborted) return;
           setDataset(nextDataset);
@@ -102,10 +165,12 @@ export default function App() {
           setSourceBadge('OFFLINE');
           engine.loadDataset(nextDataset, true);
         } catch {
-          // 回退到默认内置演示
+          await loadDefaultOfflineZustand();
         }
       })();
     } else if (repoParam) {
+      // 实时拉取 GitHub 仓库耗时较长，先播离线默认数据避免黑屏等待，拉取完成后无缝切换
+      void loadDefaultOfflineZustand();
       void (async () => {
         try {
           const result = await fetchGitHubRepoDataset(repoParam, {
@@ -120,22 +185,49 @@ export default function App() {
           }
           engine.loadDataset(result.dataset, true);
         } catch {
-          // 拉取失败时保持默认内置演示，不阻塞首屏
+          // 拉取失败时保持已播出的默认离线演示，不阻塞首屏
         }
       })();
+    } else {
+      void loadDefaultOfflineZustand();
     }
 
     return () => {
       controller.abort();
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
       if (autoStopTimerRef.current !== null) {
         window.clearTimeout(autoStopTimerRef.current);
       }
       recorderRef.current?.cancel();
       recorderRef.current = null;
+      soundEngine.destroy();
+      soundEngineRef.current = null;
       engine.destroy();
       engineRef.current = null;
     };
+  }, []);
+
+  const handleToggleSound = useCallback(() => {
+    const sound = soundEngineRef.current;
+    if (!sound) return;
+    const nextMuted = sound.toggleMuted();
+    setSoundMuted(nextMuted);
+  }, []);
+
+  const handleSelectTheme = useCallback((themeId: VisualThemeId) => {
+    engineRef.current?.setTheme(themeId);
+  }, []);
+
+  const handleCycleTheme = useCallback(() => {
+    const idx = THEME_LIST.findIndex((t) => t.id === snapshot.theme);
+    const next = THEME_LIST[(idx + 1) % THEME_LIST.length];
+    engineRef.current?.setTheme(next.id);
+  }, [snapshot.theme]);
+
+  const handleToggleDirector = useCallback(() => {
+    engineRef.current?.toggleDirectorMode();
   }, []);
 
   const showRecordNotice = useCallback((type: 'success' | 'error', text: string) => {
@@ -190,9 +282,11 @@ export default function App() {
       }
 
       engine.setRecordingOverlay(true);
+      const audioStream = soundMuted ? null : soundEngineRef.current?.getRecordingStream() ?? null;
       recorderRef.current.start(canvas, {
         fps: 60,
         videoBitsPerSecond: 6_000_000,
+        audioStream,
         onError: (err) => {
           engine.setRecordingOverlay(false);
           setIsRecording(false);
@@ -206,7 +300,7 @@ export default function App() {
       setIsRecording(false);
       showRecordNotice('error', err instanceof Error ? err.message : '无法启动录制。');
     }
-  }, [showRecordNotice, snapshot.commitIndex, snapshot.isPlaying, snapshot.totalCommits]);
+  }, [showRecordNotice, snapshot.commitIndex, snapshot.isPlaying, snapshot.totalCommits, soundMuted]);
 
   // 录制计时器
   useEffect(() => {
@@ -217,7 +311,7 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [isRecording]);
 
-  // 录制期间如果自然播放到最后一条 Commit，保留 1.2 秒余韵后自动停止并导出
+  // 录制期间如果自然播放到最后一条 Commit，保留 3.4 秒以完整收录片尾致谢与 Top 贡献者榜单
   useEffect(() => {
     if (!isRecording) return;
     const reachedEnd =
@@ -229,7 +323,7 @@ export default function App() {
       autoStopTimerRef.current = window.setTimeout(() => {
         autoStopTimerRef.current = null;
         void stopRecordingAndDownload();
-      }, 1200);
+      }, 3400);
     }
   }, [
     isRecording,
@@ -276,6 +370,36 @@ export default function App() {
           engineRef.current?.stepCommit(1);
           return;
         }
+        if (e.key.toLowerCase() === 'm') {
+          e.preventDefault();
+          handleToggleSound();
+          return;
+        }
+        if (e.key.toLowerCase() === 't') {
+          e.preventDefault();
+          handleCycleTheme();
+          return;
+        }
+        if (e.key.toLowerCase() === 'd') {
+          e.preventDefault();
+          handleToggleDirector();
+          return;
+        }
+        if (e.key.toLowerCase() === 'r') {
+          e.preventDefault();
+          engineRef.current?.restart();
+          return;
+        }
+        if (e.key.toLowerCase() === 'i') {
+          e.preventDefault();
+          setInsightsOpen((prev) => !prev);
+          return;
+        }
+        if (e.key.toLowerCase() === 'v') {
+          e.preventDefault();
+          engineRef.current?.cycleAnalysisMode();
+          return;
+        }
       }
 
       if (e.key === 'Escape') {
@@ -291,7 +415,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [loaderOpen, searchOpen]);
+  }, [handleCycleTheme, handleToggleDirector, handleToggleSound, loaderOpen, searchOpen]);
 
   const handleSearchNodes = useCallback((query: string) => {
     return engineRef.current?.searchNodes(query, 24) ?? [];
@@ -339,6 +463,52 @@ export default function App() {
     engineRef.current?.loadDataset(nextDataset, true);
   };
 
+  const handleSelectLocalDataset = (nextDataset: RepoDataset) => {
+    cancelRecordingIfActive();
+    setDataset(nextDataset);
+    setIsMockMode(true);
+    setSourceBadge('LOCAL');
+    engineRef.current?.loadDataset(nextDataset, true);
+    showRecordNotice(
+      'success',
+      `已本地解析 ${nextDataset.repo.fullName}（${nextDataset.commits.length} commits，零数据上传）`
+    );
+  };
+
+  const handleCapturePng = useCallback(async () => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    try {
+      const blob = await engine.captureSnapshotPng();
+      const filename = buildWebmFilename(dataset.repo.fullName).replace(/\.webm$/i, '.png');
+      downloadWebmBlob(blob, filename);
+      showRecordNotice('success', `已保存高清架构海报 ${filename}（${formatBytes(blob.size)}）`);
+    } catch (err) {
+      showRecordNotice('error', err instanceof Error ? err.message : '保存 PNG 失败。');
+    }
+  }, [dataset.repo.fullName, showRecordNotice]);
+
+  const handleChangeAnalysisMode = useCallback((mode: AnalysisMode) => {
+    engineRef.current?.setAnalysisMode(mode);
+  }, []);
+
+  const handleCanvasDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragOverFile(false);
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseLocalRepoText(text, file.name);
+      handleSelectLocalDataset(parsed);
+    } catch (err) {
+      showRecordNotice(
+        'error',
+        err instanceof Error ? err.message : '拖入文件解析失败，请拖入 git log 或 RepoDataset .json。'
+      );
+    }
+  };
+
   const handleCopyPath = async (path: string) => {
     try {
       await navigator.clipboard.writeText(path);
@@ -377,7 +547,29 @@ export default function App() {
   };
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#050811] text-slate-100 select-none">
+    <div
+      className="relative h-screen w-screen overflow-hidden bg-[#050811] text-slate-100 select-none"
+      onDragOver={(e) => {
+        e.preventDefault();
+        if (!isDragOverFile) setIsDragOverFile(true);
+      }}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target) setIsDragOverFile(false);
+      }}
+      onDrop={(e) => void handleCanvasDrop(e)}
+    >
+      {/* 拖入本地 .log / .json 文件时的悬浮引导层 */}
+      {isDragOverFile && (
+        <div className="pointer-events-none fixed inset-4 z-50 flex flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-emerald-400/80 bg-slate-950/80 backdrop-blur-sm">
+          <span className="font-mono text-base font-semibold text-emerald-300">
+            松开鼠标即可本地解析 Git 日志 / JSON 快照
+          </span>
+          <span className="text-xs text-slate-400">
+            100% 浏览器离线运行 · 零数据上传 · 支持私有仓库
+          </span>
+        </div>
+      )}
+
       {/* 核心 Canvas 演化画布 */}
       <canvas ref={canvasRef} className="block h-full w-full cursor-grab active:cursor-grabbing" />
 
@@ -393,7 +585,7 @@ export default function App() {
             </span>
             <span
               className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
-                sourceBadge === 'LIVE'
+                sourceBadge === 'LIVE' || sourceBadge === 'LOCAL'
                   ? 'bg-emerald-500/15 text-emerald-300'
                   : sourceBadge === 'OFFLINE'
                     ? 'bg-cyan-500/15 text-cyan-300'
@@ -429,8 +621,77 @@ export default function App() {
         </div>
       )}
 
-      {/* 右上角：文件定位搜索 + 导出 .webm 视频 + 切换 GitHub 仓库 + 镜头回正按钮 */}
-      <div className="absolute top-5 right-5 flex items-center gap-2">
+      {/* 右上角：风格切换 + 导演运镜 + 音效开关 + 文件定位 + 导出 .webm + 切换仓库 + 镜头回正 */}
+      <div className="absolute top-5 right-5 flex flex-wrap items-center justify-end gap-2">
+        {/* 3 套视觉风格一键切换 */}
+        <div
+          className="hidden items-center gap-0.5 rounded-lg border border-slate-700/70 bg-slate-900/75 p-0.5 backdrop-blur-md md:flex"
+          title="切换视觉主题 (T)"
+        >
+          {THEME_LIST.map((item) => {
+            const active = snapshot.theme === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelectTheme(item.id)}
+                className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium transition ${
+                  active
+                    ? 'bg-slate-800 text-white shadow-xs'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+                title={`${item.label} (${item.shortLabel})`}
+              >
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{
+                    backgroundColor: item.swatch,
+                    boxShadow: active ? `0 0 8px ${item.swatch}` : 'none',
+                  }}
+                />
+                <span>{item.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 自动导演运镜开关 */}
+        <button
+          type="button"
+          onClick={handleToggleDirector}
+          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs backdrop-blur-md transition ${
+            snapshot.directorMode
+              ? 'border-amber-400/45 bg-amber-500/15 text-amber-200 hover:border-amber-400 hover:bg-amber-500/25'
+              : 'border-slate-700/70 bg-slate-900/70 text-slate-400 hover:border-slate-500 hover:text-slate-200'
+          }`}
+          title="电影感自动导演运镜 (D)：里程碑与大提交时自动平滑推近特写再缓缓拉远"
+        >
+          {snapshot.directorActive && (
+            <span className="h-1.5 w-1.5 animate-ping rounded-full bg-amber-300" />
+          )}
+          <Clapperboard className="h-3.5 w-3.5" />
+          <span className="hidden xl:inline">
+            {snapshot.directorActive ? '特写运镜' : snapshot.directorMode ? '导演镜头' : '固定全景'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleToggleSound}
+          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs backdrop-blur-md transition ${
+            soundMuted
+              ? 'border-slate-700/70 bg-slate-900/70 text-slate-400 hover:border-slate-500 hover:text-slate-200'
+              : 'border-purple-400/40 bg-purple-500/15 text-purple-200 hover:border-purple-400 hover:bg-purple-500/25'
+          }`}
+          title={soundMuted ? '开启五声音阶程序化配乐 (M)' : '静音程序化配乐 (M) · 录制时自动混入音轨'}
+        >
+          {soundMuted ? (
+            <VolumeX className="h-3.5 w-3.5" />
+          ) : (
+            <Volume2 className="h-3.5 w-3.5 text-purple-300" />
+          )}
+          <span className="hidden sm:inline">{soundMuted ? '已静音' : '音效'}</span>
+        </button>
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
@@ -443,6 +704,38 @@ export default function App() {
             Ctrl K
           </kbd>
         </button>
+        {/* 代码库洞察驾驶舱开关（热力图 / 作者领地 / 热点榜） */}
+        <button
+          type="button"
+          onClick={() => setInsightsOpen((prev) => !prev)}
+          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs backdrop-blur-md transition ${
+            insightsOpen || snapshot.analysisMode !== 'language' || snapshot.highlightedAuthorId
+              ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30'
+              : 'border-slate-700/70 bg-slate-900/70 text-slate-200 hover:border-cyan-400/50 hover:text-white'
+          }`}
+          title="打开代码库洞察驾驶舱 (I)：切换热力图/作者领地、按作者高亮代码版图、查看高频热点文件"
+        >
+          <BarChart3 className="h-3.5 w-3.5 text-cyan-300" />
+          <span className="hidden sm:inline">
+            {snapshot.analysisMode === 'heatmap'
+              ? '热力图'
+              : snapshot.analysisMode === 'ownership'
+                ? '作者领地'
+                : '洞察'}
+          </span>
+        </button>
+
+        {/* 一键导出高清 PNG 架构快照 */}
+        <button
+          type="button"
+          onClick={() => void handleCapturePng()}
+          className="flex items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-200 backdrop-blur-md transition hover:border-cyan-400/50 hover:text-white"
+          title="一键保存高清 PNG 架构快照海报"
+        >
+          <Camera className="h-3.5 w-3.5 text-sky-300" />
+          <span className="hidden xl:inline">快照</span>
+        </button>
+
         <button
           type="button"
           onClick={() => {
@@ -713,6 +1006,21 @@ export default function App() {
         />
       </div>
 
+      {/* 左侧可折叠：代码库洞察驾驶舱（热力图 / 作者领地 / 高频热点） */}
+      {!isRecording && (
+        <InsightsDrawer
+          open={insightsOpen}
+          analysisMode={snapshot.analysisMode}
+          highlightedAuthorId={snapshot.highlightedAuthorId}
+          topAuthors={snapshot.topAuthors}
+          topHotspots={snapshot.topHotspots}
+          onClose={() => setInsightsOpen(false)}
+          onChangeMode={handleChangeAnalysisMode}
+          onHighlightAuthor={(authorId) => engineRef.current?.setHighlightedAuthor(authorId)}
+          onFocusFile={(nodeId) => engineRef.current?.focusNode(nodeId)}
+        />
+      )}
+
       {/* 节点模糊搜索快捷面板 */}
       <NodeSearchPalette
         open={searchOpen}
@@ -730,6 +1038,7 @@ export default function App() {
         onClose={() => setLoaderOpen(false)}
         onSelectMock={handleSelectMock}
         onSelectOfflineDemo={handleSelectOfflineDemo}
+        onSelectLocalDataset={handleSelectLocalDataset}
         onLoadedDataset={handleLoadedDataset}
       />
     </div>

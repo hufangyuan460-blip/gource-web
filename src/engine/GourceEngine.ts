@@ -7,6 +7,7 @@ import {
   type Simulation,
   type SimulationLinkDatum,
 } from 'd3-force';
+import type { CommitSoundEvent } from '../audio/soundEngine';
 import type {
   FileChangeType,
   GraphLink,
@@ -15,22 +16,52 @@ import type {
   RepoDataset,
   RepoMilestone,
 } from '../types/repo';
+import { getExtension } from './colors';
 import {
-  DIR_NODE_COLOR,
-  ROOT_NODE_COLOR,
-  getColorForExt,
-  getExtension,
-} from './colors';
+  VISUAL_THEMES,
+  getThemeAuthorColor,
+  getThemeFileColor,
+  type VisualThemeConfig,
+  type VisualThemeId,
+} from './themes';
 
 interface AuthorAgent {
   id: string;
   name: string;
+  baseColor: string;
   color: string;
   x: number;
   y: number;
   targetX: number;
   targetY: number;
   lastActiveMs: number;
+  trail: Array<{ x: number; y: number }>;
+}
+
+interface DirectorShot {
+  x: number;
+  y: number;
+  zoom: number;
+  untilMs: number;
+}
+
+interface BranchFlow {
+  fromNodeId: string;
+  toNodeId: string;
+  color: string;
+  bornMs: number;
+  delayMs: number;
+  durationMs: number;
+}
+
+interface Shockwave {
+  x: number;
+  y: number;
+  color: string;
+  bornMs: number;
+  durationMs: number;
+  maxRadius: number;
+  lineWidth: number;
 }
 
 interface LaserBeam {
@@ -71,6 +102,19 @@ interface Star {
   ny: number;
   r: number;
   alpha: number;
+  depth: number;
+  phase: number;
+  twinkleSpeed: number;
+}
+
+interface ShootingStar {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  length: number;
+  bornMs: number;
+  durationMs: number;
 }
 
 export interface SelectedNodeInfo {
@@ -97,12 +141,33 @@ export interface SearchNodeMatch {
   lastTouchedAt: number;
 }
 
+export type AnalysisMode = 'language' | 'heatmap' | 'ownership';
+
+export interface AuthorStat {
+  id: string;
+  name: string;
+  color: string;
+  commits: number;
+  filesOwned: number;
+}
+
+export interface HotspotStat {
+  id: string;
+  name: string;
+  ext: string;
+  color: string;
+  touchCount: number;
+  primaryAuthorName: string;
+}
+
 interface NodeHistoryMeta {
   touchCount: number;
   lastCommitSha: string;
   lastCommitDate: string;
   lastCommitMessage: string;
   lastAuthorName: string;
+  authorTouches: Record<string, number>;
+  primaryAuthorId: string;
 }
 
 export interface ExtensionStat {
@@ -120,6 +185,13 @@ export interface EngineSnapshot {
   activeMilestone: RepoMilestone | null;
   selectedNode: SelectedNodeInfo | null;
   topExtensions: ExtensionStat[];
+  topAuthors: AuthorStat[];
+  topHotspots: HotspotStat[];
+  theme: VisualThemeId;
+  analysisMode: AnalysisMode;
+  highlightedAuthorId: string | null;
+  directorMode: boolean;
+  directorActive: boolean;
   fileCount: number;
   dirCount: number;
   authorCount: number;
@@ -127,6 +199,8 @@ export interface EngineSnapshot {
 
 export interface GourceEngineOptions {
   onSnapshot?: (snapshot: EngineSnapshot) => void;
+  onCommitVisualized?: (event: CommitSoundEvent) => void;
+  getAudioSpectrum?: (out: Float32Array) => boolean;
   /** 基础提交播放速率（每秒推进多少个 commit） */
   baseCommitsPerSecond?: number;
 }
@@ -135,6 +209,8 @@ export class GourceEngine {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private onSnapshot?: (snapshot: EngineSnapshot) => void;
+  private onCommitVisualized?: (event: CommitSoundEvent) => void;
+  private getAudioSpectrum?: (out: Float32Array) => boolean;
   private baseCommitsPerSecond: number;
 
   private dataset: RepoDataset | null = null;
@@ -142,12 +218,26 @@ export class GourceEngine {
   private nodesMap = new Map<string, GraphNode>();
   private linksMap = new Map<string, GraphLink>();
   private authorsMap = new Map<string, AuthorAgent>();
+  private authorCommitCounts = new Map<string, number>();
   private nodeHistory = new Map<string, NodeHistoryMeta>();
 
   private beams: LaserBeam[] = [];
   private pulses: PulseRing[] = [];
   private sparks: SparkParticle[] = [];
+  private branchFlows: BranchFlow[] = [];
+  private shockwaves: Shockwave[] = [];
   private stars: Star[] = [];
+  private shootingStars: ShootingStar[] = [];
+  private nextShootingStarMs = 0;
+
+  // 音频可视化与电影感开场片头 / 片尾致谢
+  private spectrumBuf = new Float32Array(32);
+  private smoothSpectrum = new Float32Array(32);
+  private commitEnergy = 0;
+  private introBornMs = 0;
+  private readonly introDurationMs = 2400;
+  private outroBornMs = 0;
+  private outroDismissed = false;
 
   private width = 1280;
   private height = 720;
@@ -161,6 +251,14 @@ export class GourceEngine {
   private targetCamY = 0;
   private targetCamZoom = 1;
   private userControlledCamera = false;
+  private shakeIntensity = 0;
+
+  // 视觉主题、分析视图模式、作者聚光灯与自动导演运镜
+  private themeId: VisualThemeId = 'nebula';
+  private analysisMode: AnalysisMode = 'language';
+  private highlightedAuthorId: string | null = null;
+  private directorMode = true;
+  private directorShot: DirectorShot | null = null;
 
   // 悬停与点击定位状态
   private hoveredNodeId: string | null = null;
@@ -196,6 +294,8 @@ export class GourceEngine {
     this.canvas = canvas;
     this.ctx = ctx;
     this.onSnapshot = options.onSnapshot;
+    this.onCommitVisualized = options.onCommitVisualized;
+    this.getAudioSpectrum = options.getAudioSpectrum;
     this.baseCommitsPerSecond = options.baseCommitsPerSecond ?? 1.6;
 
     this.initStars();
@@ -236,12 +336,16 @@ export class GourceEngine {
   }
 
   private initStars() {
-    this.stars = Array.from({ length: 90 }, () => ({
+    this.stars = Array.from({ length: 120 }, () => ({
       nx: Math.random(),
       ny: Math.random(),
-      r: 0.6 + Math.random() * 1.2,
-      alpha: 0.12 + Math.random() * 0.28,
+      r: 0.55 + Math.random() * 1.35,
+      alpha: 0.14 + Math.random() * 0.34,
+      depth: 0.25 + Math.random() * 0.75,
+      phase: Math.random() * Math.PI * 2,
+      twinkleSpeed: 0.0012 + Math.random() * 0.0024,
     }));
+    this.nextShootingStarMs = performance.now() + 2600 + Math.random() * 2600;
   }
 
   public loadDataset(dataset: RepoDataset, autoPlay = true) {
@@ -249,6 +353,7 @@ export class GourceEngine {
     this.resetGraph();
     this.userControlledCamera = false;
     this.isPlaying = autoPlay;
+    this.introBornMs = performance.now();
     this.emitSnapshot(true);
   }
 
@@ -256,7 +361,10 @@ export class GourceEngine {
     if (!this.dataset) return;
     if (this.commitIndex >= this.dataset.commits.length - 1) {
       this.resetGraph();
+      this.introBornMs = performance.now();
     }
+    this.outroBornMs = 0;
+    this.outroDismissed = false;
     this.isPlaying = true;
     this.emitSnapshot(true);
   }
@@ -279,6 +387,7 @@ export class GourceEngine {
     this.resetGraph();
     this.userControlledCamera = false;
     this.isPlaying = true;
+    this.introBornMs = performance.now();
     this.emitSnapshot(true);
   }
 
@@ -287,9 +396,92 @@ export class GourceEngine {
     this.emitSnapshot(true);
   }
 
+  private get theme(): VisualThemeConfig {
+    return VISUAL_THEMES[this.themeId];
+  }
+
+  public setTheme(nextTheme: VisualThemeId) {
+    if (this.themeId === nextTheme) return;
+    this.themeId = nextTheme;
+    const theme = this.theme;
+
+    // 实时重算所有现存节点与开发者的配色，实现零延迟无缝换装
+    for (const node of this.nodesMap.values()) {
+      if (node.kind === 'root') {
+        node.color = theme.rootColor;
+      } else if (node.kind === 'dir') {
+        node.color = theme.dirColor;
+      } else {
+        node.color = getThemeFileColor(nextTheme, node.ext);
+      }
+    }
+    for (const agent of this.authorsMap.values()) {
+      agent.color = getThemeAuthorColor(nextTheme, agent.id, agent.baseColor);
+    }
+
+    this.emitSnapshot(true);
+  }
+
+  public setDirectorMode(enabled: boolean) {
+    this.directorMode = enabled;
+    if (!enabled) {
+      this.directorShot = null;
+    } else {
+      this.userControlledCamera = false;
+      this.focusedNodeId = null;
+    }
+    this.emitSnapshot(true);
+  }
+
+  public toggleDirectorMode(): boolean {
+    this.setDirectorMode(!this.directorMode);
+    return this.directorMode;
+  }
+
+  public setAnalysisMode(mode: AnalysisMode) {
+    if (this.analysisMode === mode) return;
+    this.analysisMode = mode;
+    this.emitSnapshot(true);
+  }
+
+  public cycleAnalysisMode(): AnalysisMode {
+    const order: AnalysisMode[] = ['language', 'heatmap', 'ownership'];
+    const next = order[(order.indexOf(this.analysisMode) + 1) % order.length];
+    this.setAnalysisMode(next);
+    return next;
+  }
+
+  public setHighlightedAuthor(authorId: string | null) {
+    if (this.highlightedAuthorId === authorId) return;
+    this.highlightedAuthorId = authorId;
+    this.emitSnapshot(true);
+  }
+
+  /** 导出当前演化星图为高清 PNG 架构快照（自带仓库标题、指标与当前视图模式水印） */
+  public captureSnapshotPng(): Promise<Blob> {
+    const prevOverlay = this.recordingOverlayEnabled;
+    const prevDismissed = this.outroDismissed;
+    this.recordingOverlayEnabled = true;
+    this.outroDismissed = true;
+    this.render(performance.now());
+    this.recordingOverlayEnabled = prevOverlay;
+    this.outroDismissed = prevDismissed;
+
+    return new Promise<Blob>((resolve, reject) => {
+      this.canvas.toBlob((blob) => {
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(new Error('无法生成 PNG 截图，请重试。'));
+        }
+      }, 'image/png');
+    });
+  }
+
   public resetCamera() {
     this.userControlledCamera = false;
     this.focusedNodeId = null;
+    this.directorShot = null;
     this.emitSnapshot(true);
   }
 
@@ -323,10 +515,15 @@ export class GourceEngine {
   }
 
   public clearSelection() {
+    this.outroDismissed = true;
     if (!this.selectedNodeId && !this.focusedNodeId) return;
     this.selectedNodeId = null;
     this.focusedNodeId = null;
     this.emitSnapshot(true);
+  }
+
+  public dismissOutro() {
+    this.outroDismissed = true;
   }
 
   /** 按文件名或路径模糊搜索当前演化树中的节点；空查询时返回最近活跃节点 */
@@ -496,14 +693,22 @@ export class GourceEngine {
     this.nodesMap.clear();
     this.linksMap.clear();
     this.authorsMap.clear();
+    this.authorCommitCounts.clear();
     this.nodeHistory.clear();
     this.beams = [];
     this.pulses = [];
     this.sparks = [];
+    this.branchFlows = [];
+    this.shockwaves = [];
+    this.shakeIntensity = 0;
+    this.directorShot = null;
     this.commitIndex = -1;
     this.commitAccumulator = 0;
     this.activeMilestone = null;
     this.milestoneUntilMs = 0;
+    this.outroBornMs = 0;
+    this.outroDismissed = false;
+    this.highlightedAuthorId = null;
     this.hoveredNodeId = null;
     this.selectedNodeId = null;
     this.focusedNodeId = null;
@@ -515,7 +720,7 @@ export class GourceEngine {
       kind: 'root',
       parentId: null,
       ext: '',
-      color: ROOT_NODE_COLOR,
+      color: this.theme.rootColor,
       createdAt: performance.now(),
       lastTouchedAt: performance.now(),
       radius: 7,
@@ -561,7 +766,7 @@ export class GourceEngine {
       kind: 'dir',
       parentId,
       ext: '',
-      color: DIR_NODE_COLOR,
+      color: this.theme.dirColor,
       createdAt: nowMs,
       lastTouchedAt: nowMs,
       radius: 5,
@@ -592,21 +797,32 @@ export class GourceEngine {
       agent = {
         id: authorMeta.id,
         name: authorMeta.name,
-        color: authorMeta.color,
+        baseColor: authorMeta.color,
+        color: getThemeAuthorColor(this.themeId, authorMeta.id, authorMeta.color),
         x: Math.cos(spawnAngle) * 160,
         y: Math.sin(spawnAngle) * 160,
         targetX: 0,
         targetY: 0,
         lastActiveMs: nowMs,
+        trail: [],
       };
       this.authorsMap.set(authorMeta.id, agent);
     }
     agent.lastActiveMs = nowMs;
+    this.authorCommitCounts.set(
+      authorMeta.id,
+      (this.authorCommitCounts.get(authorMeta.id) ?? 0) + 1
+    );
 
     let graphChanged = false;
     let sumX = 0;
     let sumY = 0;
     let touchedCount = 0;
+    let addedCount = 0;
+    let modifiedCount = 0;
+    let deletedCount = 0;
+    let maxDepth = 1;
+    let branchFlowSpawned = 0;
 
     for (const file of commit.files) {
       const cleanPath = file.path.replace(/^\/+/, '');
@@ -615,8 +831,12 @@ export class GourceEngine {
       const parts = cleanPath.split('/');
       const fileName = parts[parts.length - 1];
       const parentId = parts.length > 1 ? parts.slice(0, -1).join('/') : '';
+      if (parts.length > maxDepth) {
+        maxDepth = parts.length;
+      }
 
       if (file.action === 'D') {
+        deletedCount += 1;
         const target = this.nodesMap.get(cleanPath);
         if (target) {
           const tx = target.x ?? 0;
@@ -652,7 +872,7 @@ export class GourceEngine {
           kind: 'file',
           parentId,
           ext,
-          color: getColorForExt(ext),
+          color: getThemeFileColor(this.themeId, ext),
           createdAt: nowMs,
           lastTouchedAt: nowMs,
           radius: 4.2,
@@ -670,12 +890,27 @@ export class GourceEngine {
       }
 
       const prevHistory = this.nodeHistory.get(cleanPath);
+      const nextAuthorTouches: Record<string, number> = {
+        ...(prevHistory?.authorTouches ?? {}),
+        [authorMeta.id]: (prevHistory?.authorTouches?.[authorMeta.id] ?? 0) + 1,
+      };
+      let primaryAuthorId = authorMeta.id;
+      let maxAuthorCount = -1;
+      for (const [aid, cnt] of Object.entries(nextAuthorTouches)) {
+        if (cnt > maxAuthorCount) {
+          maxAuthorCount = cnt;
+          primaryAuthorId = aid;
+        }
+      }
+
       this.nodeHistory.set(cleanPath, {
         touchCount: (prevHistory?.touchCount ?? 0) + 1,
         lastCommitSha: commit.sha,
         lastCommitDate: commit.date,
         lastCommitMessage: commit.message,
         lastAuthorName: authorMeta.name,
+        authorTouches: nextAuthorTouches,
+        primaryAuthorId,
       });
 
       const fx = fileNode.x ?? 0;
@@ -684,14 +919,25 @@ export class GourceEngine {
       sumY += fy;
       touchedCount += 1;
 
+      if (file.action === 'A') {
+        addedCount += 1;
+      } else {
+        modifiedCount += 1;
+      }
+
       if (spawnEffects) {
         this.spawnEditEffects(agent, cleanPath, fx, fy, fileNode.color, file.action, nowMs);
+        if (branchFlowSpawned < 2) {
+          this.spawnBranchFlow(cleanPath, fileNode.color, nowMs);
+          branchFlowSpawned += 1;
+        }
       }
     }
 
+    const avgX = touchedCount > 0 ? sumX / touchedCount : 0;
+    const avgY = touchedCount > 0 ? sumY / touchedCount : 0;
+
     if (touchedCount > 0) {
-      const avgX = sumX / touchedCount;
-      const avgY = sumY / touchedCount;
       // 开发者停在目标点附近一点偏移，避免完全盖住文件节点
       const offsetAngle = Math.atan2(agent.y - avgY, agent.x - avgX);
       agent.targetX = avgX + Math.cos(offsetAngle) * 42;
@@ -704,12 +950,94 @@ export class GourceEngine {
     }
 
     // 检查是否命中里程碑
+    let hitMilestone = false;
     if (spawnEffects && this.dataset.milestones.length > 0) {
       const hit = this.dataset.milestones.find((m) => m.timestamp === commit.timestamp);
       if (hit) {
         this.activeMilestone = hit;
         this.milestoneUntilMs = nowMs + 4200;
+        hitMilestone = true;
       }
+    }
+
+    const isBurst = commit.files.length >= 5;
+
+    // 大提交或里程碑：触发全屏扩散冲击波 + 轻微震屏 + 导演模式特写运镜
+    if (spawnEffects && (hitMilestone || isBurst)) {
+      this.shakeIntensity = Math.min(11, Math.max(this.shakeIntensity, hitMilestone ? 8.5 : 4.8));
+      this.shockwaves.push({
+        x: avgX,
+        y: avgY,
+        color: hitMilestone ? this.theme.milestonePrimary : agent.color,
+        bornMs: nowMs,
+        durationMs: hitMilestone ? 1250 : 900,
+        maxRadius: hitMilestone ? 340 : 210,
+        lineWidth: hitMilestone ? 2.8 : 2,
+      });
+      if (hitMilestone) {
+        this.shockwaves.push({
+          x: avgX,
+          y: avgY,
+          color: this.theme.milestoneSecondary,
+          bornMs: nowMs + 110,
+          durationMs: 1100,
+          maxRadius: 260,
+          lineWidth: 1.8,
+        });
+      }
+
+      if (
+        this.directorMode &&
+        !this.userControlledCamera &&
+        this.focusedNodeId === null &&
+        touchedCount > 0
+      ) {
+        this.directorShot = {
+          x: avgX,
+          y: avgY,
+          zoom: hitMilestone ? 1.72 : 1.46,
+          untilMs: nowMs + (hitMilestone ? 2800 : 2100),
+        };
+      }
+    }
+
+    // 触发五声音阶程序化音效回调并注入视觉脉冲能量
+    if (spawnEffects && touchedCount > 0) {
+      this.commitEnergy = Math.min(1, this.commitEnergy + (hitMilestone ? 0.95 : isBurst ? 0.65 : 0.35));
+      this.onCommitVisualized?.({
+        addedCount,
+        modifiedCount,
+        deletedCount,
+        maxDepth,
+        isBurst,
+        isMilestone: hitMilestone,
+      });
+    }
+  }
+
+  private spawnBranchFlow(targetNodeId: string, color: string, nowMs: number) {
+    // 沿祖先链收集从根到目标节点的边，逐段发射能量光珠
+    const edges: Array<{ from: string; to: string }> = [];
+    let curr = this.nodesMap.get(targetNodeId);
+    while (curr && curr.parentId !== null && edges.length < 5) {
+      edges.push({ from: curr.parentId, to: curr.id });
+      curr = this.nodesMap.get(curr.parentId);
+    }
+    edges.reverse();
+
+    edges.forEach((edge, idx) => {
+      this.branchFlows.push({
+        fromNodeId: edge.from,
+        toNodeId: edge.to,
+        color,
+        bornMs: nowMs,
+        delayMs: idx * 95,
+        durationMs: 260,
+      });
+    });
+
+    if (this.branchFlows.length > 90) {
+      this.branchFlows.splice(0, this.branchFlows.length - 90);
     }
   }
 
@@ -785,6 +1113,19 @@ export class GourceEngine {
         if (nextIdx >= this.dataset.commits.length) {
           this.isPlaying = false;
           this.commitAccumulator = 0;
+          this.directorShot = null;
+          this.outroBornMs = nowMs;
+          this.outroDismissed = false;
+          // 播完时触发一道柔和全景收尾光环，镜头同步拉远
+          this.shockwaves.push({
+            x: 0,
+            y: 0,
+            color: this.theme.accent,
+            bornMs: nowMs,
+            durationMs: 1400,
+            maxRadius: 360,
+            lineWidth: 2,
+          });
           this.emitSnapshot(true);
           break;
         }
@@ -799,16 +1140,81 @@ export class GourceEngine {
       this.simulation.tick(1);
     }
 
-    // 3. 平滑移动开发者光点
+    // 3. 平滑移动开发者光点并更新彗星拖尾
     const lerp = Math.min(1, (dtMs / 1000) * 5.5);
     for (const agent of this.authorsMap.values()) {
+      const prevX = agent.x;
+      const prevY = agent.y;
       agent.x += (agent.targetX - agent.x) * lerp;
       agent.y += (agent.targetY - agent.y) * lerp;
+
+      const moved = Math.hypot(agent.x - prevX, agent.y - prevY);
+      if (moved > 1.1) {
+        agent.trail.push({ x: agent.x, y: agent.y });
+        if (agent.trail.length > 18) {
+          agent.trail.shift();
+        }
+      } else if (agent.trail.length > 0) {
+        agent.trail.shift();
+      }
     }
 
-    // 4. 更新粒子与清理过期特效
+    // 4. 更新粒子、能量流光、冲击波与震屏衰减
     this.beams = this.beams.filter((b) => nowMs - b.bornMs < b.durationMs);
     this.pulses = this.pulses.filter((p) => nowMs - p.bornMs < p.durationMs);
+    this.branchFlows = this.branchFlows.filter(
+      (f) => nowMs - f.bornMs < f.delayMs + f.durationMs
+    );
+    this.shockwaves = this.shockwaves.filter(
+      (w) => nowMs - w.bornMs < w.durationMs
+    );
+
+    if (this.shakeIntensity > 0) {
+      this.shakeIntensity *= Math.pow(0.012, dtMs / 1000);
+      if (this.shakeIntensity < 0.08) {
+        this.shakeIntensity = 0;
+      }
+    }
+
+    // 更新偶发深空流星
+    if (nowMs >= this.nextShootingStarMs && this.width > 0 && this.height > 0) {
+      const fromLeft = Math.random() > 0.35;
+      const startX = fromLeft
+        ? Math.random() * this.width * 0.65
+        : this.width * (0.35 + Math.random() * 0.65);
+      const startY = Math.random() * this.height * 0.45;
+      const angle = fromLeft ? 0.32 + Math.random() * 0.38 : Math.PI - (0.32 + Math.random() * 0.38);
+      const speed = 520 + Math.random() * 340;
+      this.shootingStars.push({
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        length: 68 + Math.random() * 64,
+        bornMs: nowMs,
+        durationMs: 650 + Math.random() * 420,
+      });
+      this.nextShootingStarMs = nowMs + 3600 + Math.random() * 4200;
+    }
+    this.shootingStars = this.shootingStars.filter((m) => nowMs - m.bornMs < m.durationMs);
+
+    // 更新实时音频频谱与提交能量衰减（用于根节点音频星环）
+    this.commitEnergy *= Math.pow(0.08, dtMs / 1000);
+    if (this.commitEnergy < 0.005) this.commitEnergy = 0;
+
+    const hasLiveAudio = this.getAudioSpectrum?.(this.spectrumBuf) ?? false;
+    const specLerp = Math.min(1, (dtMs / 1000) * 14);
+    for (let i = 0; i < this.smoothSpectrum.length; i += 1) {
+      const fallbackWave =
+        this.commitEnergy > 0.01
+          ? this.commitEnergy * (0.45 + 0.55 * Math.abs(Math.sin(nowMs * 0.006 + i * 0.55)))
+          : 0.04 + 0.03 * Math.sin(nowMs * 0.002 + i * 0.4);
+      const target = hasLiveAudio
+        ? Math.max(this.spectrumBuf[i], fallbackWave * 0.45)
+        : fallbackWave;
+      this.smoothSpectrum[i] += (target - this.smoothSpectrum[i]) * specLerp;
+    }
+
     for (const s of this.sparks) {
       s.x += s.vx;
       s.y += s.vy;
@@ -822,7 +1228,12 @@ export class GourceEngine {
       this.emitSnapshot(true);
     }
 
-    // 5. 自动镜头适配或聚焦节点追踪
+    // 5. 自动镜头适配 / 导演特写运镜 / 聚焦节点追踪
+    if (this.directorShot && nowMs > this.directorShot.untilMs) {
+      this.directorShot = null;
+      this.emitSnapshot(true);
+    }
+
     if (this.focusedNodeId !== null) {
       const target = this.nodesMap.get(this.focusedNodeId);
       if (target) {
@@ -832,9 +1243,18 @@ export class GourceEngine {
         this.focusedNodeId = null;
       }
     } else if (!this.userControlledCamera) {
-      this.computeAutoCamera();
+      if (this.directorMode && this.directorShot) {
+        this.targetCamX = this.directorShot.x;
+        this.targetCamY = this.directorShot.y;
+        this.targetCamZoom = this.directorShot.zoom;
+      } else {
+        this.computeAutoCamera();
+      }
     }
-    const camLerp = Math.min(1, (dtMs / 1000) * 4.2);
+    const isDirectorTracking = Boolean(
+      this.directorMode && this.directorShot && !this.userControlledCamera && this.focusedNodeId === null
+    );
+    const camLerp = Math.min(1, (dtMs / 1000) * (isDirectorTracking ? 2.6 : 4.2));
     this.camX += (this.targetCamX - this.camX) * camLerp;
     this.camY += (this.targetCamY - this.camY) * camLerp;
     this.camZoom += (this.targetCamZoom - this.camZoom) * camLerp;
@@ -875,11 +1295,12 @@ export class GourceEngine {
 
   private render(nowMs: number) {
     const ctx = this.ctx;
+    const theme = this.theme;
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
 
     // 背景
-    ctx.fillStyle = '#050811';
+    ctx.fillStyle = theme.bg;
     ctx.fillRect(0, 0, this.width, this.height);
 
     // 柔和中心径向微光
@@ -891,21 +1312,65 @@ export class GourceEngine {
       this.height / 2,
       Math.max(this.width, this.height) * 0.65
     );
-    bgGrad.addColorStop(0, 'rgba(30, 58, 138, 0.14)');
-    bgGrad.addColorStop(1, 'rgba(5, 8, 17, 0)');
+    bgGrad.addColorStop(0, theme.radialInner);
+    bgGrad.addColorStop(1, theme.radialOuter);
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    // 星空点阵
+    // 3D 视差闪烁星空点阵
     for (const star of this.stars) {
-      ctx.fillStyle = `rgba(148, 163, 184, ${star.alpha})`;
+      const parallax = star.depth * 0.06;
+      const sx = (((star.nx * this.width - this.camX * parallax) % this.width) + this.width) % this.width;
+      const sy = (((star.ny * this.height - this.camY * parallax) % this.height) + this.height) % this.height;
+      const twinkle = 0.65 + 0.35 * Math.sin(nowMs * star.twinkleSpeed + star.phase);
+      ctx.fillStyle = `rgba(${theme.starRgb}, ${star.alpha * twinkle})`;
       ctx.beginPath();
-      ctx.arc(star.nx * this.width, star.ny * this.height, star.r, 0, Math.PI * 2);
+      ctx.arc(sx, sy, star.r, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 进入世界坐标系
-    ctx.translate(this.width / 2, this.height / 2);
+    // 偶发深空流星划过
+    if (this.shootingStars.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      for (const m of this.shootingStars) {
+        const elapsedSec = (nowMs - m.bornMs) / 1000;
+        const progress = (nowMs - m.bornMs) / m.durationMs;
+        const headX = m.x + m.vx * elapsedSec;
+        const headY = m.y + m.vy * elapsedSec;
+        const speedLen = Math.hypot(m.vx, m.vy) || 1;
+        const tailX = headX - (m.vx / speedLen) * m.length;
+        const tailY = headY - (m.vy / speedLen) * m.length;
+        const alpha = Math.sin(progress * Math.PI) * 0.65;
+
+        const grad = ctx.createLinearGradient(tailX, tailY, headX, headY);
+        grad.addColorStop(0, `${theme.accent}00`);
+        grad.addColorStop(0.75, theme.accent);
+        grad.addColorStop(1, '#ffffff');
+        ctx.strokeStyle = grad;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(headX, headY);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Matrix 主题专属极细 CRT 扫描线纹理
+    if (theme.scanlines) {
+      ctx.fillStyle = 'rgba(34, 197, 94, 0.032)';
+      for (let y = 0; y < this.height; y += 4) {
+        ctx.fillRect(0, y, this.width, 1);
+      }
+    }
+
+    // 进入世界坐标系（叠加轻微震屏偏移）
+    const shakeX = this.shakeIntensity > 0 ? (Math.random() - 0.5) * 2 * this.shakeIntensity : 0;
+    const shakeY = this.shakeIntensity > 0 ? (Math.random() - 0.5) * 2 * this.shakeIntensity : 0;
+    ctx.translate(this.width / 2 + shakeX, this.height / 2 + shakeY);
     ctx.scale(this.camZoom, this.camZoom);
     ctx.translate(-this.camX, -this.camY);
 
@@ -926,7 +1391,67 @@ export class GourceEngine {
       }
     }
 
-    // 1. 绘制树枝连线
+    // 计算热力图归一化上限与当前作者聚光灯高亮集合
+    let maxTouchCount = 1;
+    const authorSpotlightNodes = new Set<string>();
+    const authorSpotlightLinks = new Set<string>();
+    const hasAuthorSpotlight = this.highlightedAuthorId !== null;
+
+    for (const [nodeId, meta] of this.nodeHistory.entries()) {
+      if (meta.touchCount > maxTouchCount) {
+        maxTouchCount = meta.touchCount;
+      }
+      if (hasAuthorSpotlight && this.highlightedAuthorId && meta.authorTouches[this.highlightedAuthorId]) {
+        let curr: GraphNode | undefined = this.nodesMap.get(nodeId);
+        while (curr) {
+          authorSpotlightNodes.add(curr.id);
+          if (curr.parentId !== null) {
+            authorSpotlightLinks.add(`${curr.parentId}->${curr.id}`);
+            curr = this.nodesMap.get(curr.parentId);
+          } else {
+            break;
+          }
+        }
+      }
+    }
+
+    // 0. 目录星云光域（为包含多个子文件的目录绘制极柔和的星云聚合氛围）
+    const dirClusterCounts = new Map<string, number>();
+    const dirClusterColor = new Map<string, string>();
+    for (const node of this.nodesMap.values()) {
+      if (node.kind === 'file' && node.parentId) {
+        dirClusterCounts.set(node.parentId, (dirClusterCounts.get(node.parentId) ?? 0) + 1);
+        if (!dirClusterColor.has(node.parentId)) {
+          dirClusterColor.set(
+            node.parentId,
+            this.resolveFileDisplayColor(node, maxTouchCount)
+          );
+        }
+      }
+    }
+
+    ctx.save();
+    for (const [dirId, childFiles] of dirClusterCounts.entries()) {
+      if (childFiles < 2) continue;
+      const dirNode = this.nodesMap.get(dirId);
+      if (!dirNode) continue;
+      const dimmed = hasAuthorSpotlight && !authorSpotlightNodes.has(dirId);
+      const dx = dirNode.x ?? 0;
+      const dy = dirNode.y ?? 0;
+      const haloR = Math.min(105, 32 + Math.sqrt(childFiles) * 18);
+      const tint = dirClusterColor.get(dirId) ?? theme.accent;
+      const grad = ctx.createRadialGradient(dx, dy, 4, dx, dy, haloR);
+      grad.addColorStop(0, `${tint}${dimmed ? '07' : '1c'}`);
+      grad.addColorStop(0.65, `${tint}${dimmed ? '03' : '0a'}`);
+      grad.addColorStop(1, `${tint}00`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(dx, dy, haloR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 1. 绘制有机贝塞尔曲线树枝连线
     for (const [linkKey, link] of this.linksMap.entries()) {
       const src = typeof link.source === 'string' ? this.nodesMap.get(link.source) : link.source;
       const dst = typeof link.target === 'string' ? this.nodesMap.get(link.target) : link.target;
@@ -936,24 +1461,31 @@ export class GourceEngine {
       const sy = src.y ?? 0;
       const dx = dst.x ?? 0;
       const dy = dst.y ?? 0;
+      const { cx, cy } = this.getCurveControlPoint(sx, sy, dx, dy, linkKey);
 
       const isPathHighlighted = highlightedLinkKeys.has(linkKey);
+      const isAuthorLink = hasAuthorSpotlight && authorSpotlightLinks.has(linkKey);
+      const isDimmed = hasAuthorSpotlight && !isAuthorLink && !isPathHighlighted;
       const age = nowMs - dst.lastTouchedAt;
       const glow = Math.max(0, 1 - age / 2400);
 
       if (isPathHighlighted) {
         ctx.lineWidth = 2.2 / Math.max(0.7, this.camZoom * 0.75);
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
+        ctx.strokeStyle = theme.accentGlow;
+      } else if (isAuthorLink) {
+        const spotlightAuthor = this.highlightedAuthorId
+          ? this.authorsMap.get(this.highlightedAuthorId)
+          : undefined;
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = `${spotlightAuthor?.color ?? theme.accent}b8`;
       } else {
-        ctx.lineWidth = 1.1;
-        ctx.strokeStyle =
-          dst.kind === 'dir'
-            ? `rgba(148, 163, 184, ${0.18 + glow * 0.25})`
-            : `rgba(148, 163, 184, ${0.12 + glow * 0.35})`;
+        ctx.lineWidth = dst.kind === 'dir' ? 1.25 : 1.05;
+        const baseAlpha = dst.kind === 'dir' ? 0.2 + glow * 0.28 : 0.14 + glow * 0.36;
+        ctx.strokeStyle = `rgba(${theme.linkRgb}, ${isDimmed ? baseAlpha * 0.2 : baseAlpha})`;
       }
       ctx.beginPath();
       ctx.moveTo(sx, sy);
-      ctx.lineTo(dx, dy);
+      ctx.quadraticCurveTo(cx, cy, dx, dy);
       ctx.stroke();
     }
 
@@ -968,9 +1500,32 @@ export class GourceEngine {
       const isInChain = highlightedNodeIds.has(node.id);
 
       if (node.kind === 'root') {
-        ctx.fillStyle = isHovered || isSelected ? 'rgba(56, 189, 248, 0.35)' : 'rgba(226, 232, 240, 0.22)';
+        // 根节点实时音频律动星环（随 Web Audio 频谱或提交能量呼吸旋转）
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const bars = this.smoothSpectrum.length;
+        const baseRingR = 16;
+        const rotOffset = nowMs * 0.00035;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < bars; i += 1) {
+          const amp = this.smoothSpectrum[i];
+          const angle = rotOffset + (i / bars) * Math.PI * 2;
+          const barLen = 3 + amp * 24;
+          const r0 = baseRingR;
+          const r1 = baseRingR + barLen;
+          ctx.strokeStyle = i % 3 === 0 ? theme.milestoneSecondary : theme.accent;
+          ctx.globalAlpha = 0.22 + amp * 0.68;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x + Math.cos(angle) * r0, y + Math.sin(angle) * r0);
+          ctx.lineTo(x + Math.cos(angle) * r1, y + Math.sin(angle) * r1);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.fillStyle = isHovered || isSelected ? `${theme.accent}55` : `${theme.accent}24`;
         ctx.beginPath();
-        ctx.arc(x, y, isHovered || isSelected ? 16 : 13, 0, Math.PI * 2);
+        ctx.arc(x, y, isHovered || isSelected ? 17 : 14, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = node.color;
@@ -982,15 +1537,15 @@ export class GourceEngine {
 
       if (node.kind === 'dir') {
         ctx.fillStyle = isInChain
-          ? 'rgba(56, 189, 248, 0.4)'
-          : `rgba(100, 116, 139, ${0.25 + glow * 0.35})`;
+          ? `${theme.accent}66`
+          : `rgba(${theme.linkRgb}, ${0.22 + glow * 0.32})`;
         ctx.beginPath();
         ctx.arc(x, y, node.radius + (isHovered || isSelected ? 4 : 2.5), 0, Math.PI * 2);
         ctx.fill();
 
         ctx.strokeStyle = isInChain
-          ? '#38bdf8'
-          : `rgba(203, 213, 225, ${0.4 + glow * 0.4})`;
+          ? theme.accent
+          : `rgba(${theme.dirStrokeRgb}, ${0.4 + glow * 0.4})`;
         ctx.lineWidth = isHovered || isSelected ? 1.8 : 1;
         ctx.beginPath();
         ctx.arc(x, y, node.radius, 0, Math.PI * 2);
@@ -1002,25 +1557,41 @@ export class GourceEngine {
             ? '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace'
             : '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
           ctx.fillStyle = isInChain
-            ? '#e0f2fe'
-            : `rgba(203, 213, 225, ${0.48 + glow * 0.4})`;
+            ? '#ffffff'
+            : `rgba(${theme.dirLabelRgb}, ${0.48 + glow * 0.4})`;
           ctx.textAlign = 'center';
           ctx.fillText(node.name, x, y - node.radius - 6);
         }
         continue;
       }
 
-      // 文件节点：外圈柔和光晕 + 实心亮点
-      if (glow > 0.02 || isHovered || isSelected) {
+      // 热点文件：按历史改动次数轻微放大并附加缓慢呼吸光晕，并按当前分析视图模式着色
+      const touchCount = this.nodeHistory.get(node.id)?.touchCount ?? 1;
+      const displayColor = this.resolveFileDisplayColor(node, maxTouchCount);
+      const isAuthorHit = hasAuthorSpotlight && authorSpotlightNodes.has(node.id);
+      const isDimmed = hasAuthorSpotlight && !isAuthorHit && !isHovered && !isSelected;
+      const hotspotBoost = touchCount >= 2 ? Math.min(3.4, Math.log2(touchCount) * 1.3) : 0;
+      const breathPhase = ((x * 0.03 + y * 0.03) % (Math.PI * 2)) + nowMs * 0.0026;
+      const breath = touchCount >= 2 ? 0.5 + 0.5 * Math.sin(breathPhase) : 0;
+      const effectiveRadius = node.radius + hotspotBoost;
+
+      // 文件节点：外圈柔和光晕 + 热点呼吸光晕 + 实心亮点
+      if (!isDimmed && (glow > 0.02 || isHovered || isSelected || isAuthorHit || touchCount >= 2)) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.fillStyle = node.color;
-        ctx.globalAlpha = isHovered || isSelected ? 0.65 : glow * 0.42;
+        ctx.fillStyle = displayColor;
+        const ambientAlpha =
+          touchCount >= 2
+            ? (this.analysisMode === 'heatmap' ? 0.22 : 0.12) + breath * 0.2
+            : isAuthorHit
+              ? 0.22
+              : 0;
+        ctx.globalAlpha = isHovered || isSelected ? 0.7 : Math.max(ambientAlpha, glow * 0.46);
         ctx.beginPath();
         ctx.arc(
           x,
           y,
-          node.radius + (isHovered || isSelected ? 9 : 5 + glow * 4),
+          effectiveRadius + (isHovered || isSelected ? 9 : 4.5 + glow * 4.5 + breath * 3.8),
           0,
           Math.PI * 2
         );
@@ -1028,36 +1599,92 @@ export class GourceEngine {
         ctx.restore();
       }
 
-      ctx.fillStyle = node.color;
-      ctx.globalAlpha = isHovered || isSelected ? 1 : 0.72 + glow * 0.28;
+      ctx.fillStyle = displayColor;
+      ctx.globalAlpha = isDimmed ? 0.16 : isHovered || isSelected || isAuthorHit ? 1 : 0.76 + glow * 0.24;
       ctx.beginPath();
-      ctx.arc(x, y, node.radius + (isHovered || isSelected ? 2 : glow * 1.4), 0, Math.PI * 2);
+      ctx.arc(x, y, effectiveRadius + (isHovered || isSelected ? 2 : glow * 1.4), 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
 
       // 悬停或选中外圈高亮环
       if (isHovered || isSelected) {
-        ctx.strokeStyle = isSelected ? '#ffffff' : '#38bdf8';
+        ctx.strokeStyle = isSelected ? '#ffffff' : theme.accent;
         ctx.lineWidth = isSelected ? 1.8 : 1.4;
         ctx.beginPath();
-        ctx.arc(x, y, node.radius + 5.5, 0, Math.PI * 2);
+        ctx.arc(x, y, effectiveRadius + 5.5, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // 最近刚改动的文件显示文件名（悬停时由顶部悬浮 Tooltip 展示完整路径，避免重影）
-      if (!isHovered && (glow > 0.35 || isSelected) && this.camZoom > 0.65) {
+      // 最近刚改动的文件或聚光灯高频文件显示文件名
+      if (!isDimmed && !isHovered && (glow > 0.35 || isSelected) && this.camZoom > 0.65) {
         ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx.fillStyle = isSelected
           ? '#ffffff'
           : `rgba(241, 245, 249, ${Math.min(0.9, glow)})`;
         ctx.textAlign = 'left';
-        ctx.fillText(node.name, x + node.radius + 5, y + 3);
+        ctx.fillText(node.name, x + effectiveRadius + 5, y + 3);
       }
     }
 
-    // 3. 霓虹叠加层：激光束、扩散光环、火花粒子
+    // 3. 霓虹叠加层：树枝能量流光、大提交冲击波、激光束、扩散光环、火花粒子
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
+
+    // 树枝能量流光（光珠顺着树枝从根流向改动文件）
+    for (const flow of this.branchFlows) {
+      const elapsed = nowMs - flow.bornMs - flow.delayMs;
+      if (elapsed < 0 || elapsed > flow.durationMs) continue;
+      const fromNode = this.nodesMap.get(flow.fromNodeId);
+      const toNode = this.nodesMap.get(flow.toNodeId);
+      if (!fromNode || !toNode) continue;
+
+      const t = elapsed / flow.durationMs;
+      const fx = fromNode.x ?? 0;
+      const fy = fromNode.y ?? 0;
+      const tx = toNode.x ?? 0;
+      const ty = toNode.y ?? 0;
+      const { cx, cy } = this.getCurveControlPoint(fx, fy, tx, ty, `${flow.fromNodeId}->${flow.toNodeId}`);
+      const head = this.evalQuadBezier(fx, fy, cx, cy, tx, ty, t);
+      const tail = this.evalQuadBezier(fx, fy, cx, cy, tx, ty, Math.max(0, t - 0.32));
+      const headX = head.x;
+      const headY = head.y;
+      const tailX = tail.x;
+      const tailY = tail.y;
+
+      const grad = ctx.createLinearGradient(tailX, tailY, headX, headY);
+      grad.addColorStop(0, `${flow.color}00`);
+      grad.addColorStop(1, '#ffffff');
+      ctx.strokeStyle = grad;
+      ctx.globalAlpha = Math.sin(t * Math.PI) * 0.9;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(tailX, tailY);
+      ctx.lineTo(headX, headY);
+      ctx.stroke();
+
+      ctx.fillStyle = flow.color;
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath();
+      ctx.arc(headX, headY, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 大提交 & 里程碑扩散冲击波
+    for (const wave of this.shockwaves) {
+      const elapsed = nowMs - wave.bornMs;
+      if (elapsed < 0 || elapsed > wave.durationMs) continue;
+      const progress = elapsed / wave.durationMs;
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const alpha = Math.max(0, 1 - progress);
+      const radius = 12 + wave.maxRadius * eased;
+
+      ctx.strokeStyle = wave.color;
+      ctx.globalAlpha = alpha * 0.55;
+      ctx.lineWidth = wave.lineWidth * (1 - progress * 0.5);
+      ctx.beginPath();
+      ctx.arc(wave.x, wave.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     for (const beam of this.beams) {
       const progress = (nowMs - beam.bornMs) / beam.durationMs;
@@ -1107,10 +1734,30 @@ export class GourceEngine {
 
     ctx.restore();
 
-    // 4. 开发者光点与名称标签
+    // 4. 开发者彗星拖尾、光点与名称标签
     for (const agent of this.authorsMap.values()) {
       const idleMs = nowMs - agent.lastActiveMs;
       const visibility = Math.max(0.18, 1 - idleMs / 7500);
+
+      // 彗星流光尾迹
+      if (agent.trail.length >= 2) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        for (let i = 1; i < agent.trail.length; i += 1) {
+          const p0 = agent.trail[i - 1];
+          const p1 = agent.trail[i];
+          const ratio = i / agent.trail.length;
+          ctx.strokeStyle = agent.color;
+          ctx.globalAlpha = ratio * ratio * visibility * 0.65;
+          ctx.lineWidth = 1.2 + ratio * 4.5;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
 
       ctx.save();
       ctx.globalAlpha = visibility;
@@ -1159,6 +1806,267 @@ export class GourceEngine {
     if (this.recordingOverlayEnabled && this.dataset) {
       this.renderRecordingOverlay();
     }
+
+    // 7. 电影感开场片头字幕（2.4 秒，自动录进 .webm，不阻塞背后演化树生长）
+    if (this.dataset && this.introBornMs > 0) {
+      const introElapsed = nowMs - this.introBornMs;
+      if (introElapsed >= 0 && introElapsed < this.introDurationMs) {
+        this.renderIntroTitleCard(introElapsed);
+      }
+    }
+
+    // 8. 电影感片尾致谢与 Top 3 贡献者榜单（播完自然浮现，自动录进 .webm 结尾）
+    if (
+      this.dataset &&
+      !this.isPlaying &&
+      !this.outroDismissed &&
+      this.outroBornMs > 0 &&
+      this.commitIndex >= this.dataset.commits.length - 1
+    ) {
+      const outroElapsed = nowMs - this.outroBornMs;
+      if (outroElapsed >= 180) {
+        this.renderOutroCreditsCard(outroElapsed - 180);
+      }
+    }
+  }
+
+  private renderOutroCreditsCard(elapsedMs: number) {
+    if (!this.dataset) return;
+    const t = Math.min(1, elapsedMs / 750);
+    const eased = 1 - Math.pow(1 - t, 3);
+    if (eased <= 0.01) return;
+
+    const ctx = this.ctx;
+    const theme = this.theme;
+
+    let fileCount = 0;
+    for (const node of this.nodesMap.values()) {
+      if (node.kind === 'file') fileCount += 1;
+    }
+
+    const totalCommits = this.dataset.commits.length;
+    const topAuthors = Array.from(this.authorCommitCounts.entries())
+      .map(([id, count]) => {
+        const agent = this.authorsMap.get(id);
+        const meta = this.dataset?.authors[id];
+        return {
+          id,
+          name: agent?.name ?? meta?.name ?? id,
+          color: agent?.color ?? meta?.color ?? theme.accent,
+          count,
+        };
+      })
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 3);
+
+    const maxAuthorCommits = topAuthors[0]?.count ?? 1;
+    const cardW = Math.min(430, this.width - 40);
+    const cardH = 196 + topAuthors.length * 30;
+    const cx = this.width / 2;
+    const cy = Math.max(cardH / 2 + 24, this.height * 0.44);
+    const bx = cx - cardW / 2;
+    const by = cy - cardH / 2 + (1 - eased) * 16;
+
+    ctx.save();
+    ctx.scale(this.dpr, this.dpr);
+    ctx.globalAlpha = eased;
+
+    // 卡片背景（毛玻璃质感深色层）
+    ctx.beginPath();
+    ctx.roundRect(bx, by, cardW, cardH, 18);
+    ctx.fillStyle = 'rgba(7, 11, 22, 0.86)';
+    ctx.fill();
+    ctx.strokeStyle = `${theme.accent}66`;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // 顶部霓虹高光条
+    const topGrad = ctx.createLinearGradient(bx + 24, by, bx + cardW - 24, by);
+    topGrad.addColorStop(0, `${theme.accent}00`);
+    topGrad.addColorStop(0.5, theme.accent);
+    topGrad.addColorStop(1, `${theme.accent}00`);
+    ctx.strokeStyle = topGrad;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bx + 24, by + 1);
+    ctx.lineTo(bx + cardW - 24, by + 1);
+    ctx.stroke();
+
+    // 眉标与主标题
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = theme.accent;
+    ctx.fillText('DOCUMENTARY COMPLETE', cx, by + 26);
+
+    ctx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(this.dataset.repo.fullName, cx, by + 52, cardW - 40);
+
+    // 三项核心指标
+    const stats = [
+      { label: 'COMMITS', value: String(totalCommits) },
+      { label: 'FILES', value: String(fileCount) },
+      { label: 'AUTHORS', value: String(this.authorsMap.size) },
+    ];
+    const colW = (cardW - 48) / 3;
+    const statY = by + 92;
+    stats.forEach((item, idx) => {
+      const sx = bx + 24 + colW * idx + colW / 2;
+      ctx.font = '700 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(item.value, sx, statY);
+
+      ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+      ctx.fillText(item.label, sx, statY + 18);
+    });
+
+    // 分割线
+    const divY = by + 128;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(bx + 24, divY);
+    ctx.lineTo(bx + cardW - 24, divY);
+    ctx.stroke();
+
+    // Top Contributors 标题
+    ctx.textAlign = 'left';
+    ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+    ctx.fillText('TOP CONTRIBUTORS', bx + 24, divY + 18);
+
+    // Top 3 贡献者条目与比例能量条
+    const barMaxW = cardW - 48;
+    topAuthors.forEach((author, idx) => {
+      const rowY = divY + 42 + idx * 30;
+      const ratio = Math.max(0.08, author.count / maxAuthorCommits);
+
+      // 颜色圆点
+      ctx.fillStyle = author.color;
+      ctx.beginPath();
+      ctx.arc(bx + 30, rowY, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 名称与提交数
+      ctx.textAlign = 'left';
+      ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillText(`${idx + 1}. ${author.name}`, bx + 42, rowY, cardW - 140);
+
+      ctx.textAlign = 'right';
+      ctx.font = '500 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.85)';
+      ctx.fillText(`${author.count} commits`, bx + cardW - 24, rowY);
+
+      // 底部能量进度条
+      const barY = rowY + 10;
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+      ctx.beginPath();
+      ctx.roundRect(bx + 24, barY, barMaxW, 3.5, 2);
+      ctx.fill();
+
+      ctx.fillStyle = author.color;
+      ctx.beginPath();
+      ctx.roundRect(bx + 24, barY, barMaxW * ratio * eased, 3.5, 2);
+      ctx.fill();
+    });
+
+    // 底部提示（录制时仅保留品牌标识，非录制时提示操作）
+    ctx.textAlign = 'center';
+    ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
+    const footerText = this.recordingOverlayEnabled
+      ? 'DIRECTED BY GOURCE WEB'
+      : 'SPACE 重播  ·  点击画布自由探索演化树';
+    ctx.fillText(footerText, cx, by + cardH - 18);
+
+    ctx.restore();
+  }
+
+  private renderIntroTitleCard(elapsedMs: number) {
+    if (!this.dataset) return;
+    const progress = elapsedMs / this.introDurationMs;
+
+    // 0~0.18 淡入，0.18~0.72 停留，0.72~1 淡出
+    let alpha = 1;
+    if (progress < 0.18) {
+      alpha = progress / 0.18;
+    } else if (progress > 0.72) {
+      alpha = Math.max(0, (1 - progress) / 0.28);
+    }
+    const easedAlpha = alpha * alpha * (3 - 2 * alpha);
+    if (easedAlpha <= 0.01) return;
+
+    const ctx = this.ctx;
+    const theme = this.theme;
+    const cx = this.width / 2;
+    const cy = this.height * 0.44;
+    const slideY = (1 - easedAlpha) * 14;
+
+    const commits = this.dataset.commits;
+    const firstDate = commits[0]?.date.slice(0, 7).replace('-', '.') ?? '';
+    const lastDate = commits[commits.length - 1]?.date.slice(0, 7).replace('-', '.') ?? '';
+    const spanText = firstDate && lastDate
+      ? firstDate === lastDate
+        ? firstDate
+        : `${firstDate} — ${lastDate}`
+      : '';
+    const stars = this.dataset.repo.stars;
+    const starText = stars && stars > 0
+      ? `★ ${stars >= 1000 ? `${(stars / 1000).toFixed(1)}k` : stars}`
+      : '';
+    const metaParts = [spanText, `${commits.length} Commits`, starText].filter(Boolean);
+
+    ctx.save();
+    ctx.scale(this.dpr, this.dpr);
+    ctx.globalAlpha = easedAlpha;
+
+    // 柔和暗角渐变衬底
+    const vignette = ctx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(this.width, this.height) * 0.55);
+    vignette.addColorStop(0, 'rgba(5, 8, 17, 0.62)');
+    vignette.addColorStop(1, 'rgba(5, 8, 17, 0)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    // 顶部眉标
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = theme.accent;
+    ctx.fillText('OPEN SOURCE DOCUMENTARY', cx, cy - 42 + slideY);
+
+    // 主标题：owner / repo
+    const titleSize = Math.max(24, Math.min(44, this.width * 0.04));
+    ctx.font = `700 ${titleSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.fillStyle = '#f8fafc';
+    ctx.shadowColor = theme.accent;
+    ctx.shadowBlur = 18;
+    ctx.fillText(this.dataset.repo.fullName, cx, cy + slideY, this.width - 80);
+    ctx.shadowBlur = 0;
+
+    // 霓虹扫描分割线
+    const lineHalfW = Math.min(160, this.width * 0.2) * Math.min(1, progress * 3.2);
+    const lineGrad = ctx.createLinearGradient(cx - lineHalfW, cy + 32, cx + lineHalfW, cy + 32);
+    lineGrad.addColorStop(0, `${theme.accent}00`);
+    lineGrad.addColorStop(0.5, theme.accent);
+    lineGrad.addColorStop(1, `${theme.accent}00`);
+    ctx.strokeStyle = lineGrad;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx - lineHalfW, cy + 32 + slideY);
+    ctx.lineTo(cx + lineHalfW, cy + 32 + slideY);
+    ctx.stroke();
+
+    // 副标题指标
+    if (metaParts.length > 0) {
+      ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.88)';
+      ctx.fillText(metaParts.join('  ·  '), cx, cy + 54 + slideY);
+    }
+
+    ctx.restore();
   }
 
   private renderRecordingOverlay() {
@@ -1185,7 +2093,7 @@ export class GourceEngine {
     ctx.fillText(this.dataset.repo.fullName, 24, 22);
 
     ctx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = this.theme.accent;
     ctx.fillText(displayDate, 24, 44);
 
     ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
@@ -1367,6 +2275,44 @@ export class GourceEngine {
       .sort((a, b) => b.count - a.count)
       .slice(0, 6);
 
+    // 统计各作者当前主导的文件数与提交数（驱动领地洞察面板）
+    const ownedCounts = new Map<string, number>();
+    const hotspots: HotspotStat[] = [];
+    for (const node of this.nodesMap.values()) {
+      if (node.kind !== 'file') continue;
+      const meta = this.nodeHistory.get(node.id);
+      if (!meta) continue;
+      ownedCounts.set(meta.primaryAuthorId, (ownedCounts.get(meta.primaryAuthorId) ?? 0) + 1);
+      const primaryAuthor = this.authorsMap.get(meta.primaryAuthorId);
+      hotspots.push({
+        id: node.id,
+        name: node.name,
+        ext: node.ext,
+        color: node.color,
+        touchCount: meta.touchCount,
+        primaryAuthorName: primaryAuthor?.name ?? meta.lastAuthorName,
+      });
+    }
+
+    const topAuthors: AuthorStat[] = Array.from(this.authorCommitCounts.entries())
+      .map(([id, commits]) => {
+        const agent = this.authorsMap.get(id);
+        const meta = this.dataset?.authors[id];
+        return {
+          id,
+          name: agent?.name ?? meta?.name ?? id,
+          color: agent?.color ?? meta?.color ?? this.theme.accent,
+          commits,
+          filesOwned: ownedCounts.get(id) ?? 0,
+        };
+      })
+      .sort((a, b) => b.commits - a.commits)
+      .slice(0, 8);
+
+    const topHotspots = hotspots
+      .sort((a, b) => b.touchCount - a.touchCount || a.id.length - b.id.length)
+      .slice(0, 8);
+
     const currentCommit =
       this.dataset && this.commitIndex >= 0
         ? this.dataset.commits[this.commitIndex] ?? null
@@ -1381,10 +2327,83 @@ export class GourceEngine {
       activeMilestone: this.activeMilestone,
       selectedNode: this.buildSelectedNodeInfo(),
       topExtensions,
+      topAuthors,
+      topHotspots,
+      theme: this.themeId,
+      analysisMode: this.analysisMode,
+      highlightedAuthorId: this.highlightedAuthorId,
+      directorMode: this.directorMode,
+      directorActive: Boolean(
+        this.directorMode &&
+          this.directorShot &&
+          !this.userControlledCamera &&
+          this.focusedNodeId === null
+      ),
       fileCount,
       dirCount,
       authorCount: this.authorsMap.size,
     });
+  }
+
+  private resolveFileDisplayColor(node: GraphNode, maxTouchCount: number): string {
+    if (this.analysisMode === 'language') {
+      return node.color;
+    }
+
+    const meta = this.nodeHistory.get(node.id);
+    if (this.analysisMode === 'ownership') {
+      if (!meta) return node.color;
+      return this.authorsMap.get(meta.primaryAuthorId)?.color ?? node.color;
+    }
+
+    // heatmap 模式：按改动频次从冷蓝 → 青 → 琥珀 → 炽红渐变
+    const count = meta?.touchCount ?? 1;
+    const ratio = maxTouchCount <= 1 ? 0 : Math.min(1, (count - 1) / Math.max(1, maxTouchCount - 1));
+    if (ratio < 0.25) return '#38bdf8';
+    if (ratio < 0.5) return '#2dd4bf';
+    if (ratio < 0.78) return '#fbbf24';
+    return '#f43f5e';
+  }
+
+  private getCurveControlPoint(
+    sx: number,
+    sy: number,
+    dx: number,
+    dy: number,
+    key: string
+  ): { cx: number; cy: number } {
+    const mx = (sx + dx) * 0.5;
+    const my = (sy + dy) * 0.5;
+    const vx = dx - sx;
+    const vy = dy - sy;
+    const len = Math.hypot(vx, vy) || 1;
+    // 用边 key 确定稳定弯曲方向，避免帧间抖动
+    let hash = 0;
+    for (let i = 0; i < key.length; i += 1) {
+      hash = (hash * 31 + key.charCodeAt(i)) | 0;
+    }
+    const sign = (hash & 1) === 0 ? 1 : -1;
+    const bend = Math.min(18, len * 0.16) * sign;
+    return {
+      cx: mx + (-vy / len) * bend,
+      cy: my + (vx / len) * bend,
+    };
+  }
+
+  private evalQuadBezier(
+    x0: number,
+    y0: number,
+    cx: number,
+    cy: number,
+    x1: number,
+    y1: number,
+    t: number
+  ): { x: number; y: number } {
+    const inv = 1 - t;
+    return {
+      x: inv * inv * x0 + 2 * inv * t * cx + t * t * x1,
+      y: inv * inv * y0 + 2 * inv * t * cy + t * t * y1,
+    };
   }
 
   // ===== 鼠标悬停、点击定位、拖拽平移与滚轮缩放 =====
@@ -1419,6 +2438,7 @@ export class GourceEngine {
   }
 
   private handlePointerDown = (e: PointerEvent) => {
+    this.outroDismissed = true;
     this.isDragging = true;
     this.hasDragged = false;
     this.dragStartX = e.clientX;
@@ -1436,6 +2456,7 @@ export class GourceEngine {
         this.hasDragged = true;
         this.userControlledCamera = true;
         this.focusedNodeId = null;
+        this.directorShot = null;
         this.hoveredNodeId = null;
         this.canvas.style.cursor = 'grabbing';
       }
@@ -1485,6 +2506,7 @@ export class GourceEngine {
   private handleWheel = (e: WheelEvent) => {
     e.preventDefault();
     this.userControlledCamera = true;
+    this.directorShot = null;
     const factor = e.deltaY < 0 ? 1.12 : 0.89;
     this.targetCamZoom = Math.max(0.25, Math.min(3.5, this.targetCamZoom * factor));
   };

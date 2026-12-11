@@ -2,7 +2,15 @@
  * 基于 Canvas captureStream + MediaRecorder 的纯本地 .webm 视频录制器
  */
 
-const PREFERRED_MIME_TYPES = [
+const PREFERRED_VIDEO_ONLY_MIME_TYPES = [
+  'video/webm;codecs=vp9',
+  'video/webm;codecs=vp8',
+  'video/webm',
+];
+
+const PREFERRED_AV_MIME_TYPES = [
+  'video/webm;codecs=vp9,opus',
+  'video/webm;codecs=vp8,opus',
   'video/webm;codecs=vp9',
   'video/webm;codecs=vp8',
   'video/webm',
@@ -14,9 +22,10 @@ export function isWebmRecordingSupported(): boolean {
   return typeof HTMLCanvasElement !== 'undefined' && 'captureStream' in HTMLCanvasElement.prototype;
 }
 
-export function pickSupportedWebmMimeType(): string {
+export function pickSupportedWebmMimeType(hasAudio = false): string {
   if (typeof MediaRecorder === 'undefined') return '';
-  for (const mime of PREFERRED_MIME_TYPES) {
+  const candidates = hasAudio ? PREFERRED_AV_MIME_TYPES : PREFERRED_VIDEO_ONLY_MIME_TYPES;
+  for (const mime of candidates) {
     if (MediaRecorder.isTypeSupported(mime)) {
       return mime;
     }
@@ -27,12 +36,14 @@ export function pickSupportedWebmMimeType(): string {
 export interface WebmRecorderOptions {
   fps?: number;
   videoBitsPerSecond?: number;
+  /** 可选音频流（如 Web Audio MediaStreamAudioDestinationNode.stream），混入 .webm 音轨 */
+  audioStream?: MediaStream | null;
   onError?: (error: Error) => void;
 }
 
 export class CanvasWebmRecorder {
   private mediaRecorder: MediaRecorder | null = null;
-  private stream: MediaStream | null = null;
+  private ownedVideoStream: MediaStream | null = null;
   private chunks: Blob[] = [];
   private mimeType = 'video/webm';
   private stopPromiseResolver: ((blob: Blob) => void) | null = null;
@@ -52,18 +63,27 @@ export class CanvasWebmRecorder {
 
     const fps = options.fps ?? 60;
     const videoBitsPerSecond = options.videoBitsPerSecond ?? 6_000_000;
-    const mimeType = pickSupportedWebmMimeType();
+
+    const videoStream = canvas.captureStream(fps);
+    this.ownedVideoStream = videoStream;
+
+    const audioTracks = options.audioStream?.getAudioTracks().filter((t) => t.readyState === 'live') ?? [];
+    const hasAudio = audioTracks.length > 0;
+    const combinedStream = hasAudio
+      ? new MediaStream([...videoStream.getVideoTracks(), ...audioTracks])
+      : videoStream;
+
+    const mimeType = pickSupportedWebmMimeType(hasAudio);
 
     this.chunks = [];
     this.mimeType = mimeType || 'video/webm';
-    this.stream = canvas.captureStream(fps);
 
     const recorderOptions: MediaRecorderOptions = { videoBitsPerSecond };
     if (mimeType) {
       recorderOptions.mimeType = mimeType;
     }
 
-    const recorder = new MediaRecorder(this.stream, recorderOptions);
+    const recorder = new MediaRecorder(combinedStream, recorderOptions);
     this.mediaRecorder = recorder;
 
     recorder.ondataavailable = (event: BlobEvent) => {
@@ -125,11 +145,11 @@ export class CanvasWebmRecorder {
   }
 
   private cleanupStream(): void {
-    if (this.stream) {
-      for (const track of this.stream.getTracks()) {
+    if (this.ownedVideoStream) {
+      for (const track of this.ownedVideoStream.getTracks()) {
         track.stop();
       }
-      this.stream = null;
+      this.ownedVideoStream = null;
     }
   }
 }

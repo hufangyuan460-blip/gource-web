@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
+  Check,
+  Copy,
   Database,
+  FileUp,
   Github,
   HardDriveDownload,
   KeyRound,
@@ -10,10 +13,15 @@ import {
   Search,
   Sparkles,
   Star,
+  Terminal,
   Trash2,
   X,
 } from 'lucide-react';
 import type { RepoDataset } from '../types/repo';
+import {
+  GIT_LOG_EXPORT_COMMAND,
+  parseLocalRepoText,
+} from '../services/gitLogParser';
 import {
   GitHubApiError,
   clearRepoCache,
@@ -41,6 +49,7 @@ interface RepoLoaderModalProps {
   onClose: () => void;
   onSelectMock: () => void;
   onSelectOfflineDemo: (dataset: RepoDataset) => void;
+  onSelectLocalDataset: (dataset: RepoDataset) => void;
   onLoadedDataset: (dataset: RepoDataset, meta: { fromCache: boolean; rateLimit: RateLimitInfo }) => void;
 }
 
@@ -51,12 +60,18 @@ export function RepoLoaderModal({
   onClose,
   onSelectMock,
   onSelectOfflineDemo,
+  onSelectLocalDataset,
   onLoadedDataset,
 }: RepoLoaderModalProps) {
+  const [activeTab, setActiveTab] = useState<'github' | 'local'>('github');
   const [repoInput, setRepoInput] = useState(isMockMode ? '' : currentRepoFullName);
   const [token, setToken] = useState(() => getSavedGitHubToken());
   const [showTokenField, setShowTokenField] = useState(false);
   const [commitLimit, setCommitLimit] = useState(() => (getSavedGitHubToken() ? 50 : 25));
+
+  const [localRepoName, setLocalRepoName] = useState('local/my-project');
+  const [localLogText, setLocalLogText] = useState('');
+  const [copiedCmd, setCopiedCmd] = useState(false);
 
   const [offlineDemos, setOfflineDemos] = useState<OfflineDemoEntry[]>([]);
   const [loadingOfflineSlug, setLoadingOfflineSlug] = useState<string | null>(null);
@@ -67,6 +82,7 @@ export function RepoLoaderModal({
   const [cacheClearedHint, setCacheClearedHint] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -159,6 +175,37 @@ export function RepoLoaderModal({
     setTimeout(() => setCacheClearedHint(false), 2000);
   };
 
+  const handleCopyGitCommand = async () => {
+    try {
+      await navigator.clipboard.writeText(GIT_LOG_EXPORT_COMMAND);
+      setCopiedCmd(true);
+      setTimeout(() => setCopiedCmd(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleParseLocalText = (text: string, fallbackName?: string) => {
+    setError(null);
+    try {
+      const dataset = parseLocalRepoText(text, fallbackName || localRepoName);
+      onSelectLocalDataset(dataset);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '解析本地日志失败。');
+    }
+  };
+
+  const handleLocalFileChange = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      handleParseLocalText(text, file.name);
+    } catch {
+      setError('读取本地文件失败，请确认文件为 UTF-8 文本格式。');
+    }
+  };
+
   const pct =
     progress && progress.total > 0
       ? Math.min(100, Math.round((progress.loaded / progress.total) * 100))
@@ -174,10 +221,10 @@ export function RepoLoaderModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* 标题栏 */}
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Github className="h-5 w-5 text-cyan-400" />
-            <h2 className="text-base font-semibold text-white">加载 GitHub 仓库</h2>
+            <h2 className="text-base font-semibold text-white">切换或导入仓库</h2>
           </div>
           <button
             type="button"
@@ -189,8 +236,114 @@ export function RepoLoaderModal({
           </button>
         </div>
 
-        {/* 搜索输入框 */}
-        <form
+        {/* 双模式标签页：GitHub / 离线快照 vs 本地私有仓库 Git 日志 */}
+        <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-900/90 p-1 text-xs">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('github');
+              setError(null);
+            }}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 font-medium transition ${
+              activeTab === 'github'
+                ? 'bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/35'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Github className="h-3.5 w-3.5" />
+            GitHub 与离线库
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('local');
+              setError(null);
+            }}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 font-medium transition ${
+              activeTab === 'local'
+                ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/35'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Terminal className="h-3.5 w-3.5" />
+            本地 / 私有库导入
+          </button>
+        </div>
+
+        {activeTab === 'local' ? (
+          <div className="flex flex-col gap-3">
+            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3">
+              <div className="mb-1.5 flex items-center justify-between text-xs text-emerald-200">
+                <span className="font-medium">1. 在任意本地仓库根目录执行命令</span>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyGitCommand()}
+                  className="flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] text-emerald-200 transition hover:bg-emerald-500/25"
+                >
+                  {copiedCmd ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  {copiedCmd ? '已复制' : '复制命令'}
+                </button>
+              </div>
+              <pre className="overflow-x-auto rounded-lg bg-slate-950/90 p-2 font-mono text-[11px] text-slate-300">
+                {GIT_LOG_EXPORT_COMMAND}
+              </pre>
+              <p className="mt-1.5 text-[11px] text-slate-400">
+                100% 浏览器本地解析、零数据上传、无限流，完美支持公司内网与私有仓库。
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={localRepoName}
+                onChange={(e) => setLocalRepoName(e.target.value)}
+                placeholder="展示名称，如 team/core-service"
+                className="flex-1 rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 font-mono text-xs text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              />
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".log,.txt,.json"
+                className="hidden"
+                onChange={(e) => void handleLocalFileChange(e.target.files?.[0])}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-medium text-emerald-200 transition hover:bg-emerald-500/25"
+              >
+                <FileUp className="h-3.5 w-3.5" />
+                选择 .log / .json
+              </button>
+            </div>
+
+            <textarea
+              rows={4}
+              value={localLogText}
+              onChange={(e) => setLocalLogText(e.target.value)}
+              placeholder="或者直接把 repo.log 内容粘贴到这里，点击下方按钮立即生成纪录片..."
+              className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 p-2.5 font-mono text-[11px] text-slate-200 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+            />
+
+            {error && (
+              <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => handleParseLocalText(localLogText)}
+              className="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+            >
+              解析并立即播放
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* 搜索输入框 */}
+            <form
           onSubmit={(e) => {
             e.preventDefault();
             void handleLoad();
@@ -400,6 +553,8 @@ export function RepoLoaderModal({
             </button>
           </div>
         </div>
+          </>
+        )}
       </div>
     </div>
   );

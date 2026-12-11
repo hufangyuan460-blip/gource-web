@@ -1,5 +1,15 @@
 # Gource Web — 开源项目纪录片生成器
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-在线体验-06b6d4?style=for-the-badge&logo=githubpages&logoColor=white)](https://hufangyuan460-blip.github.io/gource-web/)
+[![Tech Stack](https://img.shields.io/badge/React%2019%20%2B%20Canvas%202D%20%2B%20D3--force-0f172a?style=for-the-badge)](https://hufangyuan460-blip.github.io/gource-web/)
+
+> **在线体验**：[https://hufangyuan460-blip.github.io/gource-web/](https://hufangyuan460-blip.github.io/gource-web/)（打开即自动播放 `pmndrs/zustand` 演化纪录片，0 API 消耗）
+>
+> 快捷直达：[pmndrs/zustand](https://hufangyuan460-blip.github.io/gource-web/?demo=zustand) · [colinhacks/zod](https://hufangyuan460-blip.github.io/gource-web/?demo=zod) · [preactjs/preact](https://hufangyuan460-blip.github.io/gource-web/?demo=preact)
+
+<!-- 演示动图展示位：录制 .webm 后转为 GIF 保存到 docs/demo.gif，或直接粘贴 GitHub 上传的视频/动图链接 -->
+<!-- ![Gource Web Demo](./docs/demo.gif) -->
+
 > 把任意 GitHub 仓库的提交历史，在浏览器里实时渲染成一部暗黑霓虹演化树纪录片 —— **零后端、开箱即播、支持一键导出 60fps `.webm` 片花**。
 >
 > Merry Shipmas 黑客松作品。
@@ -8,17 +18,20 @@
 
 ## 核心亮点
 
-* **Canvas 2D + D3-force 高帧率演化引擎**：目录树随 Commit 时间线动态生长与裁剪，按文件后缀自动分配霓虹配色，贡献者光点平滑飞向目标文件并触发激光束、扩散脉冲与火花粒子。
-* **双数据源 + 三层防限流保障**：
-  * **离线秒开（0 API 消耗）**：内置演示剧本 + `public/demos/` 预置经典开源仓库快照（`pmndrs/zustand`、`colinhacks/zod`、`preactjs/preact`），断网或无 Token 也能 1 秒开播。
-  * **实时拉取任意 GitHub 仓库**：输入 `owner/repo` 或完整链接即可实时解析提交树，自动 4 并发控制、`localStorage` 6 小时缓存，并支持本地配置可选 GitHub Token（解锁 5000 次/小时配额）。
-* **电影级交互与探索**：
-  * 鼠标悬停节点高亮从文件到根目录的整条祖先链路，并显示不随缩放模糊的完整路径 Tooltip。
-  * 单击任意节点平滑推近聚焦并弹出详情卡片（支持一键复制路径、查看改动次数与最近 Commit、直达 GitHub 文件页）。
-  * **`Ctrl+K` / `/`** 命令面板支持按文件名或路径多级模糊搜索，一键飞往目标节点。
-* **里程碑时间轴与单步控制**：时间轴自动标注版本发布与代码爆发高光点，悬停预览、点击跳转；支持倍速（`0.5x / 1x / 2x / 5x`）与逐条 Commit 步进。
-* **纯本地 60fps `.webm` 导出**：基于原生 `canvas.captureStream(60)` + `MediaRecorder`（自适应 VP9/VP8），录制期间自动在画布内嵌仓库标题、日期、里程碑与实时字幕，播完自动留白 1.2 秒并触发下载。
-* **链接直达参数**：支持通过 `?demo=zustand` 或 `?repo=owner/repo` 直接分享指定仓库的演化视图。
+* **Canvas 2D + D3-force 星际神经网络引擎**：采用**有机贝塞尔曲线树枝 + 目录星云光域**，支持 **Nebula（深空星云）/ Matrix（黑客终端，含 CRT 扫描线）/ Solar（日珥熔岩）** 三套主题无缝换装；内置**3D 视差闪烁星空、偶发流星、开发者彗星拖尾、沿曲流奔涌的树枝能量光珠、热点文件呼吸光晕、大提交/里程碑扩散冲击波与微震屏**。
+* **代码库洞察驾驶舱（快捷键 `I` / `V`）**：不止是演化动画，更是实用的代码分析工具：
+  * **三大着色模式一键切换**：**语言（Language）** / **热力图（Heatmap，高频改动文件渐变为琥珀与炽红）** / **作者领地（Ownership，按核心维护者着色）**。
+  * **作者聚光灯**：点击任意贡献者，画布仅高亮其参与过的所有文件与沿途目录树枝，其余节点优雅压暗，直观呈现个人代码版图。
+  * **高频热点榜**：实时统计改动最频繁的核心文件，点击一键飞往聚焦定位。
+* **Web Audio 五声音阶程序化配乐 + 32 柱音频星环**：零音频文件依赖，实时将新增/修改/删除文件与里程碑合成为 D 小调五声音阶宇宙氛围电子乐，驱动根节点外围 32 柱实时频谱星环跳动，并在导出 `.webm` 时**自动混入视频音轨**。
+* **电影感自动导演运镜 + 片头片尾闭环**：加载即播 2.4 秒纪录片片头，高能提交与里程碑时自动平滑推近特写再缓缓拉远；播完自动拉回全景并淡入**片尾致谢与 Top 3 贡献者榜单**。
+* **三数据源支持（离线 / GitHub / 本地私有库）**：
+  * **离线秒开（0 API 消耗）**：内置演示剧本 + `public/demos/` 预置经典开源仓库快照（`pmndrs/zustand`、`colinhacks/zod`、`preactjs/preact`）。
+  * **实时拉取任意 GitHub 仓库**：输入 `owner/repo` 或完整链接即可解析提交树，自动 4 并发控制、`localStorage` 6 小时缓存，支持本地配置可选 Token（解锁 5000 次/小时）。
+  * **本地 / 私有库 `git log` 拖拽导入**：执行一行 `git log` 命令生成日志文件，直接拖入画布或粘贴即可 100% 浏览器本地解析、零数据上传、无限流。
+* **活跃度波形时间轴 + 交互探索**：时间轴上方内置 **Commit 活跃度面积波形图（Sparkline）** 与里程碑高光菱形打点，点击波峰或里程碑直达高潮；支持悬停祖先链路高亮、单击查看详情与 **`Ctrl+K` / `/`** 模糊搜索飞往定位。
+* **一键导出 `.webm` 纪录片 & 高清 `.png` 架构海报**：支持纯本地 60fps 视频+音轨混录（自带片头、字幕、水印与片尾榜单），也可随时点击右上角「快照」保存高清 PNG 架构海报。
+* **链接直达参数**：支持通过 `?demo=zustand`、`?repo=owner/repo`、`?theme=matrix|solar` 直接分享指定视图。
 
 ---
 
@@ -29,6 +42,12 @@
 | `Space` | 播放 / 暂停演化动画 |
 | `←` / `→` | 逐条回退 / 前进 Commit（前进一步保留激光特效） |
 | `Ctrl+K` / `Cmd+K` / `/` | 打开节点模糊搜索面板，一键飞往定位 |
+| `I` | 打开 / 收起代码库洞察驾驶舱（热力图、作者领地、热点榜） |
+| `V` | 循环切换着色模式（语言 / 热力图 / 作者领地） |
+| `T` | 循环切换 Nebula / Matrix / Solar 视觉主题 |
+| `D` | 开启 / 关闭电影感自动导演运镜 |
+| `M` | 开启 / 静音五声音阶程序化配乐 |
+| `R` | 从头重播当前仓库纪录片 |
 | `Esc` | 关闭弹窗或取消当前节点选中 |
 | 滚轮 / 拖拽 / 双击空白 | 缩放画布 / 平移视角 / 恢复自动镜头追踪 |
 
@@ -77,18 +96,23 @@ npm run build
 ├── public/demos/                  # 离线演示数据集与 manifest 索引
 ├── scripts/fetch-demo.mjs         # GitHub 仓库离线抓取脚本
 └── src/
+    ├── audio/
+    │   └── soundEngine.ts         # Web Audio D 小调五声音阶合成器与实时 FFT 频谱分析
     ├── engine/
-    │   ├── GourceEngine.ts        # Canvas 2D + D3-force 核心渲染、相机、命中检测与录制字幕层
+    │   ├── GourceEngine.ts        # Canvas 2D + D3-force 核心渲染、曲线树枝、星云光域、运镜与片头片尾
+    │   ├── themes.ts              # Nebula / Matrix / Solar 三套视觉主题配置
     │   └── colors.ts              # 文件扩展名霓虹配色映射
     ├── components/
-    │   ├── TimelineBar.tsx        # 里程碑打点时间轴与单步控制条
+    │   ├── InsightsDrawer.tsx     # 代码库洞察驾驶舱（热力图、作者领地、聚光灯与热点榜）
+    │   ├── TimelineBar.tsx        # Commit 活跃度波形图、里程碑打点时间轴与单步控制条
     │   ├── NodeSearchPalette.tsx  # Ctrl+K 节点模糊搜索面板
-    │   └── RepoLoaderModal.tsx    # 离线切换 + 实时 GitHub 仓库加载弹窗
+    │   └── RepoLoaderModal.tsx    # 离线切换 + GitHub 实时加载 + 本地 git log 拖拽导入弹窗
     ├── services/
     │   ├── github.ts              # GitHub REST API 拉取、限流保护与 localStorage 缓存
+    │   ├── gitLogParser.ts        # 本地 git log / RepoDataset JSON 纯前端离线解析器
     │   └── offlineDemos.ts        # 离线 Demo 清单与按需加载
     ├── recorder/
-    │   └── webmRecorder.ts        # Canvas captureStream + MediaRecorder 导出封装
+    │   └── webmRecorder.ts        # Canvas captureStream + 音轨混录 MediaRecorder 导出封装
     ├── data/mockDemo.ts           # 首屏零依赖内置演示剧本
     └── types/repo.ts              # 统一数据协议
 ```

@@ -50,23 +50,28 @@ export async function fetchOfflineDemoManifest(forceRefresh = false): Promise<Of
   }
 }
 
-/** 按文件名加载 public/demos/*.json 离线数据集（0 GitHub API 消耗） */
-export async function loadOfflineDemoDataset(entry: OfflineDemoEntry): Promise<RepoDataset> {
-  const cached = datasetMemoryCache.get(entry.file);
+/** 按文件名直接加载 public/demos/*.json 离线数据集（0 GitHub API 消耗） */
+export async function loadOfflineDemoByFile(file: string): Promise<RepoDataset> {
+  const cached = datasetMemoryCache.get(file);
   if (cached) {
     return cached;
   }
 
-  const res = await fetch(resolvePublicDemoUrl(entry.file));
+  const res = await fetch(resolvePublicDemoUrl(file));
   if (!res.ok) {
-    throw new Error(`离线数据 public/demos/${entry.file} 加载失败（HTTP ${res.status}）`);
+    throw new Error(`离线数据 public/demos/${file} 加载失败（HTTP ${res.status}）`);
   }
 
   const dataset = (await res.json()) as RepoDataset;
   if (!dataset || dataset.schemaVersion !== 1 || !Array.isArray(dataset.commits)) {
-    throw new Error(`离线数据 ${entry.file} 格式无效，请重新运行 npm run fetch:demos 生成。`);
+    throw new Error(`离线数据 ${file} 格式无效，请重新运行 npm run fetch:demos 生成。`);
   }
 
-  datasetMemoryCache.set(entry.file, dataset);
+  datasetMemoryCache.set(file, dataset);
   return dataset;
+}
+
+/** 按清单项加载 public/demos/*.json 离线数据集（0 GitHub API 消耗） */
+export async function loadOfflineDemoDataset(entry: OfflineDemoEntry): Promise<RepoDataset> {
+  return loadOfflineDemoByFile(entry.file);
 }
