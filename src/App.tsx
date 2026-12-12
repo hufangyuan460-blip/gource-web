@@ -64,6 +64,7 @@ export default function App() {
   const [soundMuted, setSoundMuted] = useState(false);
 
   const [isRecording, setIsRecording] = useState(false);
+  const [recordingRestarted, setRecordingRestarted] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [recordNotice, setRecordNotice] = useState<{
     type: 'success' | 'error';
@@ -248,6 +249,7 @@ export default function App() {
 
     engineRef.current?.setRecordingOverlay(false);
     setIsRecording(false);
+    setRecordingRestarted(false);
 
     try {
       const blob = await recorder.stop();
@@ -275,7 +277,8 @@ export default function App() {
 
     try {
       // 如果已播完则从头重播；如果暂停则自动开始播放，保证录到完整动态画面
-      if (snapshot.totalCommits > 0 && snapshot.commitIndex >= snapshot.totalCommits - 1) {
+      const willRestart = snapshot.totalCommits > 0 && snapshot.commitIndex >= snapshot.totalCommits - 1;
+      if (willRestart) {
         engine.restart();
       } else if (!snapshot.isPlaying) {
         engine.play();
@@ -290,14 +293,17 @@ export default function App() {
         onError: (err) => {
           engine.setRecordingOverlay(false);
           setIsRecording(false);
+          setRecordingRestarted(false);
           showRecordNotice('error', err.message);
         },
       });
+      setRecordingRestarted(willRestart);
       setRecordingSeconds(0);
       setIsRecording(true);
     } catch (err) {
       engine.setRecordingOverlay(false);
       setIsRecording(false);
+      setRecordingRestarted(false);
       showRecordNotice('error', err instanceof Error ? err.message : 'Unable to start recording.');
     }
   }, [showRecordNotice, snapshot.commitIndex, snapshot.isPlaying, snapshot.totalCommits, soundMuted]);
@@ -583,19 +589,40 @@ export default function App() {
             <span className="font-mono text-sm font-medium text-slate-200">
               {dataset.repo.fullName}
             </span>
-            <span
-              className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
+            <button
+              type="button"
+              onClick={() => setLoaderOpen(true)}
+              title={
+                sourceBadge === 'OFFLINE'
+                  ? 'Pre-loaded demo snapshot (0 GitHub API usage) — click to switch or load any repo'
+                  : sourceBadge === 'DEMO'
+                    ? 'Built-in sample repository (0 API usage) — click to switch or load any repo'
+                    : sourceBadge === 'LOCAL'
+                      ? 'Parsed locally in your browser (zero upload) — click to load another repo'
+                      : sourceBadge === 'LIVE'
+                        ? 'Fetched live from GitHub API — click to switch repo'
+                        : 'Loaded from 6h browser cache — click to switch or refresh repo'
+              }
+              className={`pointer-events-auto cursor-pointer rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium transition ${
                 sourceBadge === 'LIVE' || sourceBadge === 'LOCAL'
-                  ? 'bg-emerald-500/15 text-emerald-300'
+                  ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
                   : sourceBadge === 'OFFLINE'
-                    ? 'bg-cyan-500/15 text-cyan-300'
+                    ? 'border-cyan-500/30 bg-cyan-500/15 text-cyan-300 hover:bg-cyan-500/25'
                     : sourceBadge === 'CACHE'
-                      ? 'bg-amber-500/15 text-amber-300'
-                      : 'bg-slate-800 text-slate-400'
+                      ? 'border-amber-500/30 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
+                      : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
               }`}
             >
-              {sourceBadge}
-            </span>
+              {sourceBadge === 'OFFLINE'
+                ? 'OFFLINE DEMO'
+                : sourceBadge === 'DEMO'
+                  ? 'BUILT-IN DEMO'
+                  : sourceBadge === 'LOCAL'
+                    ? 'LOCAL GIT LOG'
+                    : sourceBadge === 'LIVE'
+                      ? 'LIVE GITHUB'
+                      : 'CACHED GITHUB'}
+            </button>
           </div>
 
           <div className="flex items-center gap-4 font-mono text-xs text-slate-400">
@@ -752,8 +779,8 @@ export default function App() {
           }`}
           title={
             isRecording
-              ? 'Click to stop & download .webm video (also auto-exports at the end)'
-              : 'Record a 60fps .webm documentary locally in your browser'
+              ? 'Click to stop & download .webm video (also auto-downloads at the end)'
+              : 'Record 60fps .webm locally — replays from start if finished and auto-downloads when done'
           }
         >
           {isRecording ? (
@@ -790,11 +817,17 @@ export default function App() {
 
       {/* 录制状态或导出结果提示 */}
       {(isRecording || recordNotice) && (
-        <div className="pointer-events-none absolute top-24 left-5 z-20">
+        <div className="pointer-events-none absolute top-24 left-5 z-20 max-w-[calc(100vw-2.5rem)]">
           {isRecording ? (
-            <div className="flex items-center gap-2 rounded-lg border border-rose-500/35 bg-rose-950/70 px-3 py-1.5 text-xs text-rose-200 backdrop-blur-md">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" />
-              <span>Recording 60fps .webm locally · Auto-downloads at the end, or click Stop anytime</span>
+            <div className="flex items-center gap-2.5 rounded-xl border border-rose-400/50 bg-rose-950/85 px-3.5 py-2 text-xs text-rose-100 shadow-lg shadow-rose-950/50 backdrop-blur-md">
+              <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-rose-400" />
+              <span>
+                <strong className="font-mono font-semibold text-rose-200">REC</strong>
+                {' · '}
+                {recordingRestarted
+                  ? 'Recording from Commit #1 — .webm auto-downloads when playback ends, or click Stop anytime'
+                  : 'Recording 60fps .webm — file auto-downloads when playback ends, or click Stop anytime'}
+              </span>
             </div>
           ) : recordNotice ? (
             <div
