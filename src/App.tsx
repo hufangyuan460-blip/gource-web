@@ -579,269 +579,278 @@ export default function App() {
       {/* 核心 Canvas 演化画布 */}
       <canvas ref={canvasRef} className="block h-full w-full cursor-grab active:cursor-grabbing" />
 
-      {/* 左上角：仓库元信息与实时统计（录制时由 Canvas 内嵌字幕层绘制，避免画面重影） */}
-      {!isRecording && (
-        <div className="pointer-events-none absolute top-5 left-5 flex flex-col gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-[11px] font-semibold tracking-wider text-cyan-300">
-              GOURCE WEB
-            </span>
-            <span className="font-mono text-sm font-medium text-slate-200">
-              {dataset.repo.fullName}
-            </span>
-            <button
-              type="button"
-              onClick={() => setLoaderOpen(true)}
-              title={
-                sourceBadge === 'OFFLINE'
-                  ? 'Pre-loaded demo snapshot (0 GitHub API usage) — click to switch or load any repo'
-                  : sourceBadge === 'DEMO'
-                    ? 'Built-in sample repository (0 API usage) — click to switch or load any repo'
+      {/* 顶部统一响应式栏：左侧仓库元信息/状态提示 + 右侧工具栏（避免窄屏重叠） */}
+      <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex flex-col gap-2.5 sm:inset-x-5 sm:top-5 lg:flex-row lg:items-start lg:justify-between lg:gap-4">
+        {/* 左侧：仓库元信息、Demo 引导与实时统计（录制时由 Canvas 内嵌字幕层绘制，避免画面重影） */}
+        <div className="flex min-w-0 flex-col gap-2">
+          {!isRecording && (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="shrink-0 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-[11px] font-semibold tracking-wider text-cyan-300">
+                  GOURCE WEB
+                </span>
+                <span className="truncate font-mono text-sm font-medium text-slate-200">
+                  {sourceBadge === 'OFFLINE' || sourceBadge === 'DEMO'
+                    ? `Demo: ${dataset.repo.fullName}`
+                    : dataset.repo.fullName}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLoaderOpen(true)}
+                  title={
+                    sourceBadge === 'OFFLINE'
+                      ? 'Viewing pre-loaded demo snapshot (0 GitHub API usage) — click to paste your own GitHub repo or drop a local git log'
+                      : sourceBadge === 'DEMO'
+                        ? 'Viewing built-in sample repo (0 API usage) — click to paste your own GitHub repo'
+                        : sourceBadge === 'LOCAL'
+                          ? 'Parsed locally in your browser (zero upload) — click to load another repo'
+                          : sourceBadge === 'LIVE'
+                            ? 'Fetched live from GitHub API — click to switch repo'
+                            : 'Loaded from 6h browser cache — click to switch or refresh repo'
+                  }
+                  className={`pointer-events-auto shrink-0 cursor-pointer rounded border px-2 py-0.5 font-mono text-[10px] font-medium transition ${
+                    sourceBadge === 'LIVE' || sourceBadge === 'LOCAL'
+                      ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+                      : sourceBadge === 'OFFLINE' || sourceBadge === 'DEMO'
+                        ? 'border-cyan-400/40 bg-cyan-500/15 text-cyan-200 hover:border-cyan-300 hover:bg-cyan-500/25'
+                        : 'border-amber-500/30 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
+                  }`}
+                >
+                  {sourceBadge === 'OFFLINE' || sourceBadge === 'DEMO'
+                    ? 'Try your repo →'
                     : sourceBadge === 'LOCAL'
-                      ? 'Parsed locally in your browser (zero upload) — click to load another repo'
+                      ? 'LOCAL GIT LOG'
                       : sourceBadge === 'LIVE'
-                        ? 'Fetched live from GitHub API — click to switch repo'
-                        : 'Loaded from 6h browser cache — click to switch or refresh repo'
-              }
-              className={`pointer-events-auto cursor-pointer rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium transition ${
-                sourceBadge === 'LIVE' || sourceBadge === 'LOCAL'
-                  ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
-                  : sourceBadge === 'OFFLINE'
-                    ? 'border-cyan-500/30 bg-cyan-500/15 text-cyan-300 hover:bg-cyan-500/25'
-                    : sourceBadge === 'CACHE'
-                      ? 'border-amber-500/30 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
-                      : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
-              }`}
-            >
-              {sourceBadge === 'OFFLINE'
-                ? 'OFFLINE DEMO'
-                : sourceBadge === 'DEMO'
-                  ? 'BUILT-IN DEMO'
-                  : sourceBadge === 'LOCAL'
-                    ? 'LOCAL GIT LOG'
-                    : sourceBadge === 'LIVE'
-                      ? 'LIVE GITHUB'
-                      : 'CACHED GITHUB'}
-            </button>
+                        ? 'LIVE GITHUB'
+                        : 'CACHED GITHUB'}
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono text-xs text-slate-400">
+                <span className="text-sm font-semibold tracking-wider text-white sm:text-base">
+                  {displayDate}
+                </span>
+                <span className="flex items-center gap-1">
+                  <GitCommitHorizontal className="h-3.5 w-3.5 text-cyan-400" />
+                  {Math.max(0, snapshot.commitIndex + 1)} / {snapshot.totalCommits}
+                </span>
+                <span className="flex items-center gap-1">
+                  <FolderTree className="h-3.5 w-3.5 text-emerald-400" />
+                  {snapshot.fileCount} files
+                </span>
+                <span className="flex items-center gap-1">
+                  <Users className="h-3.5 w-3.5 text-purple-400" />
+                  {snapshot.authorCount}
+                </span>
+                {rateLimit?.remaining !== null && rateLimit && (
+                  <span className="hidden text-[11px] text-slate-500 sm:inline">
+                    API {rateLimit.remaining}/{rateLimit.limit ?? '?'}
+                  </span>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* 录制状态或导出结果提示（跟随文档流，不与顶栏重叠） */}
+          {(isRecording || recordNotice) && (
+            <div className="max-w-xl">
+              {isRecording ? (
+                <div className="inline-flex items-center gap-2.5 rounded-xl border border-rose-400/50 bg-rose-950/85 px-3.5 py-2 text-xs text-rose-100 shadow-lg shadow-rose-950/50 backdrop-blur-md">
+                  <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-rose-400" />
+                  <span>
+                    <strong className="font-mono font-semibold text-rose-200">REC</strong>
+                    {' · '}
+                    {recordingRestarted
+                      ? 'Recording from Commit #1 — .webm auto-downloads when playback ends, or click Stop anytime'
+                      : 'Recording 60fps .webm — file auto-downloads when playback ends, or click Stop anytime'}
+                  </span>
+                </div>
+              ) : recordNotice ? (
+                <div
+                  className={`inline-block rounded-lg border px-3 py-1.5 text-xs backdrop-blur-md ${
+                    recordNotice.type === 'success'
+                      ? 'border-emerald-500/40 bg-emerald-950/75 text-emerald-200'
+                      : 'border-rose-500/40 bg-rose-950/75 text-rose-200'
+                  }`}
+                >
+                  {recordNotice.text}
+                </div>
+              ) : null}
+            </div>
+          )}
+        </div>
+
+        {/* 右侧：窄屏精简工具栏，大屏完整展开 */}
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2 lg:shrink-0 lg:justify-end">
+          {/* 3 套视觉风格一键切换（超宽屏直接展示，窄屏可用快捷键 T） */}
+          <div
+            className="hidden items-center gap-0.5 rounded-lg border border-slate-700/70 bg-slate-900/75 p-0.5 backdrop-blur-md xl:flex"
+            title="Switch visual theme (T)"
+          >
+            {THEME_LIST.map((item) => {
+              const active = snapshot.theme === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelectTheme(item.id)}
+                  className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium transition ${
+                    active
+                      ? 'bg-slate-800 text-white shadow-xs'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                  title={`${item.label} (${item.shortLabel})`}
+                >
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{
+                      backgroundColor: item.swatch,
+                      boxShadow: active ? `0 0 8px ${item.swatch}` : 'none',
+                    }}
+                  />
+                  <span>{item.shortLabel}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex items-center gap-4 font-mono text-xs text-slate-400">
-            <span className="text-base font-semibold tracking-wider text-white">{displayDate}</span>
-            <span className="flex items-center gap-1">
-              <GitCommitHorizontal className="h-3.5 w-3.5 text-cyan-400" />
-              {Math.max(0, snapshot.commitIndex + 1)} / {snapshot.totalCommits}
-            </span>
-            <span className="flex items-center gap-1">
-              <FolderTree className="h-3.5 w-3.5 text-emerald-400" />
-              {snapshot.fileCount} files
-            </span>
-            <span className="flex items-center gap-1">
-              <Users className="h-3.5 w-3.5 text-purple-400" />
-              {snapshot.authorCount}
-            </span>
-            {rateLimit?.remaining !== null && rateLimit && (
-              <span className="text-[11px] text-slate-500">
-                API {rateLimit.remaining}/{rateLimit.limit ?? '?'}
-              </span>
+          {/* 自动导演运镜开关 */}
+          <button
+            type="button"
+            onClick={handleToggleDirector}
+            className={`hidden items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs backdrop-blur-md transition md:flex ${
+              snapshot.directorMode
+                ? 'border-amber-400/45 bg-amber-500/15 text-amber-200 hover:border-amber-400 hover:bg-amber-500/25'
+                : 'border-slate-700/70 bg-slate-900/70 text-slate-400 hover:border-slate-500 hover:text-slate-200'
+            }`}
+            title="Cinematic Auto-Director Camera (D): smoothly zooms in on milestones and major commits, then pulls back"
+          >
+            {snapshot.directorActive && (
+              <span className="h-1.5 w-1.5 animate-ping rounded-full bg-amber-300" />
             )}
-          </div>
-        </div>
-      )}
+            <Clapperboard className="h-3.5 w-3.5" />
+            <span className="hidden 2xl:inline">
+              {snapshot.directorActive ? 'Close-up' : snapshot.directorMode ? 'Director' : 'Overview'}
+            </span>
+          </button>
 
-      {/* 右上角：风格切换 + 导演运镜 + 音效开关 + 文件定位 + 导出 .webm + 切换仓库 + 镜头回正 */}
-      <div className="absolute top-5 right-5 flex flex-wrap items-center justify-end gap-2">
-        {/* 3 套视觉风格一键切换 */}
-        <div
-          className="hidden items-center gap-0.5 rounded-lg border border-slate-700/70 bg-slate-900/75 p-0.5 backdrop-blur-md md:flex"
-          title="Switch visual theme (T)"
-        >
-          {THEME_LIST.map((item) => {
-            const active = snapshot.theme === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectTheme(item.id)}
-                className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium transition ${
-                  active
-                    ? 'bg-slate-800 text-white shadow-xs'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-                title={`${item.label} (${item.shortLabel})`}
-              >
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{
-                    backgroundColor: item.swatch,
-                    boxShadow: active ? `0 0 8px ${item.swatch}` : 'none',
-                  }}
-                />
-                <span>{item.shortLabel}</span>
-              </button>
-            );
-          })}
-        </div>
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs backdrop-blur-md transition ${
+              soundMuted
+                ? 'border-slate-700/70 bg-slate-900/70 text-slate-400 hover:border-slate-500 hover:text-slate-200'
+                : 'border-purple-400/40 bg-purple-500/15 text-purple-200 hover:border-purple-400 hover:bg-purple-500/25'
+            }`}
+            title={soundMuted ? 'Enable pentatonic procedural audio (M)' : 'Mute procedural audio (M) · Mixed into .webm recordings'}
+          >
+            {soundMuted ? (
+              <VolumeX className="h-3.5 w-3.5" />
+            ) : (
+              <Volume2 className="h-3.5 w-3.5 text-purple-300" />
+            )}
+            <span className="hidden xl:inline">{soundMuted ? 'Muted' : 'Audio'}</span>
+          </button>
 
-        {/* 自动导演运镜开关 */}
-        <button
-          type="button"
-          onClick={handleToggleDirector}
-          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs backdrop-blur-md transition ${
-            snapshot.directorMode
-              ? 'border-amber-400/45 bg-amber-500/15 text-amber-200 hover:border-amber-400 hover:bg-amber-500/25'
-              : 'border-slate-700/70 bg-slate-900/70 text-slate-400 hover:border-slate-500 hover:text-slate-200'
-          }`}
-          title="Cinematic Auto-Director Camera (D): smoothly zooms in on milestones and major commits, then pulls back"
-        >
-          {snapshot.directorActive && (
-            <span className="h-1.5 w-1.5 animate-ping rounded-full bg-amber-300" />
-          )}
-          <Clapperboard className="h-3.5 w-3.5" />
-          <span className="hidden xl:inline">
-            {snapshot.directorActive ? 'Close-up' : snapshot.directorMode ? 'Director' : 'Overview'}
-          </span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="hidden items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-200 backdrop-blur-md transition hover:border-cyan-400/50 hover:text-white sm:flex"
+            title="Fuzzy search nodes & fly to location (Ctrl+K or /)"
+          >
+            <Search className="h-3.5 w-3.5 text-cyan-400" />
+            <span className="hidden lg:inline">Find File</span>
+            <kbd className="hidden rounded border border-slate-700 bg-slate-950/80 px-1 py-0.5 font-mono text-[10px] leading-none text-slate-400 2xl:inline">
+              Ctrl K
+            </kbd>
+          </button>
 
-        <button
-          type="button"
-          onClick={handleToggleSound}
-          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs backdrop-blur-md transition ${
-            soundMuted
-              ? 'border-slate-700/70 bg-slate-900/70 text-slate-400 hover:border-slate-500 hover:text-slate-200'
-              : 'border-purple-400/40 bg-purple-500/15 text-purple-200 hover:border-purple-400 hover:bg-purple-500/25'
-          }`}
-          title={soundMuted ? 'Enable pentatonic procedural audio (M)' : 'Mute procedural audio (M) · Mixed into .webm recordings'}
-        >
-          {soundMuted ? (
-            <VolumeX className="h-3.5 w-3.5" />
-          ) : (
-            <Volume2 className="h-3.5 w-3.5 text-purple-300" />
-          )}
-          <span className="hidden sm:inline">{soundMuted ? 'Muted' : 'Audio'}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          className="flex items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-200 backdrop-blur-md transition hover:border-cyan-400/50 hover:text-white"
-          title="Fuzzy search nodes & fly to location (Ctrl+K or /)"
-        >
-          <Search className="h-3.5 w-3.5 text-cyan-400" />
-          <span>Find File</span>
-          <kbd className="hidden rounded border border-slate-700 bg-slate-950/80 px-1 py-0.5 font-mono text-[10px] leading-none text-slate-400 sm:inline">
-            Ctrl K
-          </kbd>
-        </button>
-        {/* 代码库洞察驾驶舱开关（热力图 / 作者领地 / 热点榜） */}
-        <button
-          type="button"
-          onClick={() => setInsightsOpen((prev) => !prev)}
-          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs backdrop-blur-md transition ${
-            insightsOpen || snapshot.analysisMode !== 'language' || snapshot.highlightedAuthorId
-              ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30'
-              : 'border-slate-700/70 bg-slate-900/70 text-slate-200 hover:border-cyan-400/50 hover:text-white'
-          }`}
-          title="Open Codebase Insights (I): toggle heatmap/ownership, spotlight author territory, and browse hotspots"
-        >
-          <BarChart3 className="h-3.5 w-3.5 text-cyan-300" />
-          <span className="hidden sm:inline">
-            {snapshot.analysisMode === 'heatmap'
-              ? 'Heatmap'
-              : snapshot.analysisMode === 'ownership'
-                ? 'Ownership'
-                : 'Insights'}
-          </span>
-        </button>
+          {/* 代码库洞察驾驶舱开关（热力图 / 作者领地 / 热点榜） */}
+          <button
+            type="button"
+            onClick={() => setInsightsOpen((prev) => !prev)}
+            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs backdrop-blur-md transition ${
+              insightsOpen || snapshot.analysisMode !== 'language' || snapshot.highlightedAuthorId
+                ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30'
+                : 'border-slate-700/70 bg-slate-900/70 text-slate-200 hover:border-cyan-400/50 hover:text-white'
+            }`}
+            title="Open Codebase Insights (I): toggle heatmap/ownership, spotlight author territory, and browse hotspots"
+          >
+            <BarChart3 className="h-3.5 w-3.5 text-cyan-300" />
+            <span className="hidden md:inline">
+              {snapshot.analysisMode === 'heatmap'
+                ? 'Heatmap'
+                : snapshot.analysisMode === 'ownership'
+                  ? 'Ownership'
+                  : 'Insights'}
+            </span>
+          </button>
 
-        {/* 一键导出高清 PNG 架构快照 */}
-        <button
-          type="button"
-          onClick={() => void handleCapturePng()}
-          className="flex items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-200 backdrop-blur-md transition hover:border-cyan-400/50 hover:text-white"
-          title="Save HD PNG architecture snapshot"
-        >
-          <Camera className="h-3.5 w-3.5 text-sky-300" />
-          <span className="hidden xl:inline">Snapshot</span>
-        </button>
+          {/* 一键导出高清 PNG 架构快照 */}
+          <button
+            type="button"
+            onClick={() => void handleCapturePng()}
+            className="hidden items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-200 backdrop-blur-md transition hover:border-cyan-400/50 hover:text-white md:flex"
+            title="Save HD PNG architecture snapshot"
+          >
+            <Camera className="h-3.5 w-3.5 text-sky-300" />
+            <span className="hidden 2xl:inline">Snapshot</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            if (isRecording) {
-              void stopRecordingAndDownload();
-            } else {
-              startWebmRecording();
+          <button
+            type="button"
+            onClick={() => {
+              if (isRecording) {
+                void stopRecordingAndDownload();
+              } else {
+                startWebmRecording();
+              }
+            }}
+            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium backdrop-blur-md transition sm:px-3 ${
+              isRecording
+                ? 'border-rose-400/70 bg-rose-500/25 text-rose-100 hover:bg-rose-500/35'
+                : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/25'
+            }`}
+            title={
+              isRecording
+                ? 'Click to stop & download .webm video (also auto-downloads at the end)'
+                : 'Record 60fps .webm locally — replays from start if finished and auto-downloads when done'
             }
-          }}
-          className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition ${
-            isRecording
-              ? 'border-rose-400/70 bg-rose-500/25 text-rose-100 hover:bg-rose-500/35'
-              : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/25'
-          }`}
-          title={
-            isRecording
-              ? 'Click to stop & download .webm video (also auto-downloads at the end)'
-              : 'Record 60fps .webm locally — replays from start if finished and auto-downloads when done'
-          }
-        >
-          {isRecording ? (
-            <>
-              <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" />
-              <Square className="h-3 w-3 fill-current" />
-              <span className="font-mono">Stop {formatDuration(recordingSeconds)}</span>
-            </>
-          ) : (
-            <>
-              <Video className="h-3.5 w-3.5" />
-              <span>Export .webm</span>
-            </>
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={() => setLoaderOpen(true)}
-          className="flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-medium text-cyan-200 backdrop-blur-md transition hover:border-cyan-400 hover:bg-cyan-500/25"
-        >
-          <Github className="h-3.5 w-3.5" />
-          Repos
-        </button>
-        <button
-          type="button"
-          onClick={() => engineRef.current?.resetCamera()}
-          className="flex items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-300 backdrop-blur-md transition hover:border-cyan-400/50 hover:text-white"
-          title="Reset to automatic camera tracking"
-        >
-          <Crosshair className="h-3.5 w-3.5" />
-          Auto Cam
-        </button>
-      </div>
+          >
+            {isRecording ? (
+              <>
+                <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" />
+                <Square className="h-3 w-3 fill-current" />
+                <span className="font-mono">Stop {formatDuration(recordingSeconds)}</span>
+              </>
+            ) : (
+              <>
+                <Video className="h-3.5 w-3.5" />
+                <span>Export .webm</span>
+              </>
+            )}
+          </button>
 
-      {/* 录制状态或导出结果提示 */}
-      {(isRecording || recordNotice) && (
-        <div className="pointer-events-none absolute top-24 left-5 z-20 max-w-[calc(100vw-2.5rem)]">
-          {isRecording ? (
-            <div className="flex items-center gap-2.5 rounded-xl border border-rose-400/50 bg-rose-950/85 px-3.5 py-2 text-xs text-rose-100 shadow-lg shadow-rose-950/50 backdrop-blur-md">
-              <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-rose-400" />
-              <span>
-                <strong className="font-mono font-semibold text-rose-200">REC</strong>
-                {' · '}
-                {recordingRestarted
-                  ? 'Recording from Commit #1 — .webm auto-downloads when playback ends, or click Stop anytime'
-                  : 'Recording 60fps .webm — file auto-downloads when playback ends, or click Stop anytime'}
-              </span>
-            </div>
-          ) : recordNotice ? (
-            <div
-              className={`rounded-lg border px-3 py-1.5 text-xs backdrop-blur-md ${
-                recordNotice.type === 'success'
-                  ? 'border-emerald-500/40 bg-emerald-950/75 text-emerald-200'
-                  : 'border-rose-500/40 bg-rose-950/75 text-rose-200'
-              }`}
-            >
-              {recordNotice.text}
-            </div>
-          ) : null}
+          <button
+            type="button"
+            onClick={() => setLoaderOpen(true)}
+            className="flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1.5 text-xs font-medium text-cyan-200 backdrop-blur-md transition hover:border-cyan-400 hover:bg-cyan-500/25 sm:px-3"
+          >
+            <Github className="h-3.5 w-3.5" />
+            Repos
+          </button>
+
+          <button
+            type="button"
+            onClick={() => engineRef.current?.resetCamera()}
+            className="hidden items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-300 backdrop-blur-md transition hover:border-cyan-400/50 hover:text-white sm:flex"
+            title="Reset to automatic camera tracking"
+          >
+            <Crosshair className="h-3.5 w-3.5" />
+            <span className="hidden xl:inline">Auto Cam</span>
+          </button>
         </div>
-      )}
+      </div>
 
       {/* 右上角下方：点击节点后的定位与路径详情卡片 */}
       {selectedNode && (
