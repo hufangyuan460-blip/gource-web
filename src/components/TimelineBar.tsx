@@ -182,7 +182,7 @@ export function TimelineBar({
           type="button"
           onClick={onTogglePlay}
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cyan-500 text-slate-950 transition hover:bg-cyan-400"
-          title={isPlaying ? '暂停 (Space)' : '播放 (Space)'}
+          title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
         >
           {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 pl-0.5" />}
         </button>
@@ -194,7 +194,7 @@ export function TimelineBar({
             disabled={!canStepPrev}
             onClick={() => onStepCommit(-1)}
             className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-800 text-slate-300 transition hover:border-slate-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
-            title="上一条 Commit (←)"
+            title="Previous commit (←)"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -203,7 +203,7 @@ export function TimelineBar({
             disabled={!canStepNext}
             onClick={() => onStepCommit(1)}
             className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-800 text-slate-300 transition hover:border-slate-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
-            title="下一条 Commit (→)"
+            title="Next commit (→)"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -214,7 +214,7 @@ export function TimelineBar({
           type="button"
           onClick={onRestart}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-700/80 text-slate-300 transition hover:border-slate-500 hover:text-white"
-          title="从头重播"
+          title="Restart from beginning (R)"
         >
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
@@ -305,7 +305,7 @@ export function TimelineBar({
                   e.preventDefault();
                 }
               }}
-              aria-label="Commit 时间轴进度"
+              aria-label="Commit timeline progress"
               className="timeline-range absolute inset-0 z-10 h-full w-full cursor-pointer appearance-none bg-transparent accent-cyan-400"
             />
 
@@ -343,7 +343,7 @@ export function TimelineBar({
                       </p>
                     )}
                     <div className="mt-1 font-mono text-[10px] text-cyan-400/90">
-                      点击跳至 Commit #{item.commitIndex + 1}
+                      Click to jump to Commit #{item.commitIndex + 1}
                     </div>
                   </div>
                 )}
@@ -354,7 +354,7 @@ export function TimelineBar({
                     e.stopPropagation();
                     onSeekToCommit(item.commitIndex);
                   }}
-                  aria-label={`跳至里程碑：${item.milestone.title}`}
+                  aria-label={`Jump to milestone: ${item.milestone.title}`}
                   className={`flex h-3.5 w-3.5 items-center justify-center rounded-full transition-transform hover:scale-135 ${
                     isActive ? 'scale-125' : ''
                   }`}
@@ -392,10 +392,10 @@ export function TimelineBar({
 
       {/* 底部极简快捷键与里程碑提示 */}
       <div className="flex items-center justify-between px-1 font-mono text-[10px] text-slate-500">
-        <span>Space 播放 · ←/→ 步进 · I 洞察 · V 热力/领地 · T 主题 · D 导演 · M 音效 · Ctrl+K 定位</span>
+        <span>Space Play · ←/→ Step · I Insights · V Color · T Theme · D Director · M Audio · Ctrl+K Search</span>
         {resolvedMilestones.length > 0 && (
           <span className="text-amber-300/80">
-            ◆ {resolvedMilestones.length} 个里程碑可点击跳转
+            ◆ {resolvedMilestones.length} {resolvedMilestones.length === 1 ? 'milestone' : 'milestones'} (click to jump)
           </span>
         )}
       </div>

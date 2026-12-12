@@ -253,9 +253,9 @@ export default function App() {
       const blob = await recorder.stop();
       const filename = buildWebmFilename(dataset.repo.fullName);
       downloadWebmBlob(blob, filename);
-      showRecordNotice('success', `已导出 ${filename}（${formatBytes(blob.size)}）`);
+      showRecordNotice('success', `Exported ${filename} (${formatBytes(blob.size)})`);
     } catch (err) {
-      showRecordNotice('error', err instanceof Error ? err.message : '导出视频失败，请重试。');
+      showRecordNotice('error', err instanceof Error ? err.message : 'Failed to export video. Please try again.');
     }
   }, [dataset.repo.fullName, showRecordNotice]);
 
@@ -265,7 +265,7 @@ export default function App() {
     if (!canvas || !engine) return;
 
     if (!isWebmRecordingSupported()) {
-      showRecordNotice('error', '当前浏览器不支持 Canvas 录制，请使用新版 Chrome / Edge / Firefox。');
+      showRecordNotice('error', 'Canvas recording is not supported in this browser. Please use the latest Chrome, Edge, or Firefox.');
       return;
     }
 
@@ -298,7 +298,7 @@ export default function App() {
     } catch (err) {
       engine.setRecordingOverlay(false);
       setIsRecording(false);
-      showRecordNotice('error', err instanceof Error ? err.message : '无法启动录制。');
+      showRecordNotice('error', err instanceof Error ? err.message : 'Unable to start recording.');
     }
   }, [showRecordNotice, snapshot.commitIndex, snapshot.isPlaying, snapshot.totalCommits, soundMuted]);
 
@@ -471,7 +471,7 @@ export default function App() {
     engineRef.current?.loadDataset(nextDataset, true);
     showRecordNotice(
       'success',
-      `已本地解析 ${nextDataset.repo.fullName}（${nextDataset.commits.length} commits，零数据上传）`
+      `Parsed ${nextDataset.repo.fullName} locally (${nextDataset.commits.length} commits, zero upload)`
     );
   };
 
@@ -482,9 +482,9 @@ export default function App() {
       const blob = await engine.captureSnapshotPng();
       const filename = buildWebmFilename(dataset.repo.fullName).replace(/\.webm$/i, '.png');
       downloadWebmBlob(blob, filename);
-      showRecordNotice('success', `已保存高清架构海报 ${filename}（${formatBytes(blob.size)}）`);
+      showRecordNotice('success', `Saved HD snapshot ${filename} (${formatBytes(blob.size)})`);
     } catch (err) {
-      showRecordNotice('error', err instanceof Error ? err.message : '保存 PNG 失败。');
+      showRecordNotice('error', err instanceof Error ? err.message : 'Failed to save PNG snapshot.');
     }
   }, [dataset.repo.fullName, showRecordNotice]);
 
@@ -504,7 +504,7 @@ export default function App() {
     } catch (err) {
       showRecordNotice(
         'error',
-        err instanceof Error ? err.message : '拖入文件解析失败，请拖入 git log 或 RepoDataset .json。'
+        err instanceof Error ? err.message : 'Failed to parse dropped file. Please drop a git log or RepoDataset .json.'
       );
     }
   };
@@ -562,10 +562,10 @@ export default function App() {
       {isDragOverFile && (
         <div className="pointer-events-none fixed inset-4 z-50 flex flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-emerald-400/80 bg-slate-950/80 backdrop-blur-sm">
           <span className="font-mono text-base font-semibold text-emerald-300">
-            松开鼠标即可本地解析 Git 日志 / JSON 快照
+            Drop to parse Git log / JSON snapshot locally
           </span>
           <span className="text-xs text-slate-400">
-            100% 浏览器离线运行 · 零数据上传 · 支持私有仓库
+            100% offline in-browser · Zero data upload · Private repos supported
           </span>
         </div>
       )}
@@ -626,7 +626,7 @@ export default function App() {
         {/* 3 套视觉风格一键切换 */}
         <div
           className="hidden items-center gap-0.5 rounded-lg border border-slate-700/70 bg-slate-900/75 p-0.5 backdrop-blur-md md:flex"
-          title="切换视觉主题 (T)"
+          title="Switch visual theme (T)"
         >
           {THEME_LIST.map((item) => {
             const active = snapshot.theme === item.id;
@@ -664,14 +664,14 @@ export default function App() {
               ? 'border-amber-400/45 bg-amber-500/15 text-amber-200 hover:border-amber-400 hover:bg-amber-500/25'
               : 'border-slate-700/70 bg-slate-900/70 text-slate-400 hover:border-slate-500 hover:text-slate-200'
           }`}
-          title="电影感自动导演运镜 (D)：里程碑与大提交时自动平滑推近特写再缓缓拉远"
+          title="Cinematic Auto-Director Camera (D): smoothly zooms in on milestones and major commits, then pulls back"
         >
           {snapshot.directorActive && (
             <span className="h-1.5 w-1.5 animate-ping rounded-full bg-amber-300" />
           )}
           <Clapperboard className="h-3.5 w-3.5" />
           <span className="hidden xl:inline">
-            {snapshot.directorActive ? '特写运镜' : snapshot.directorMode ? '导演镜头' : '固定全景'}
+            {snapshot.directorActive ? 'Close-up' : snapshot.directorMode ? 'Director' : 'Overview'}
           </span>
         </button>
 
@@ -683,23 +683,23 @@ export default function App() {
               ? 'border-slate-700/70 bg-slate-900/70 text-slate-400 hover:border-slate-500 hover:text-slate-200'
               : 'border-purple-400/40 bg-purple-500/15 text-purple-200 hover:border-purple-400 hover:bg-purple-500/25'
           }`}
-          title={soundMuted ? '开启五声音阶程序化配乐 (M)' : '静音程序化配乐 (M) · 录制时自动混入音轨'}
+          title={soundMuted ? 'Enable pentatonic procedural audio (M)' : 'Mute procedural audio (M) · Mixed into .webm recordings'}
         >
           {soundMuted ? (
             <VolumeX className="h-3.5 w-3.5" />
           ) : (
             <Volume2 className="h-3.5 w-3.5 text-purple-300" />
           )}
-          <span className="hidden sm:inline">{soundMuted ? '已静音' : '音效'}</span>
+          <span className="hidden sm:inline">{soundMuted ? 'Muted' : 'Audio'}</span>
         </button>
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
           className="flex items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-200 backdrop-blur-md transition hover:border-cyan-400/50 hover:text-white"
-          title="模糊搜索节点并飞往定位 (Ctrl+K 或 /)"
+          title="Fuzzy search nodes & fly to location (Ctrl+K or /)"
         >
           <Search className="h-3.5 w-3.5 text-cyan-400" />
-          <span>定位文件</span>
+          <span>Find File</span>
           <kbd className="hidden rounded border border-slate-700 bg-slate-950/80 px-1 py-0.5 font-mono text-[10px] leading-none text-slate-400 sm:inline">
             Ctrl K
           </kbd>
@@ -713,15 +713,15 @@ export default function App() {
               ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30'
               : 'border-slate-700/70 bg-slate-900/70 text-slate-200 hover:border-cyan-400/50 hover:text-white'
           }`}
-          title="打开代码库洞察驾驶舱 (I)：切换热力图/作者领地、按作者高亮代码版图、查看高频热点文件"
+          title="Open Codebase Insights (I): toggle heatmap/ownership, spotlight author territory, and browse hotspots"
         >
           <BarChart3 className="h-3.5 w-3.5 text-cyan-300" />
           <span className="hidden sm:inline">
             {snapshot.analysisMode === 'heatmap'
-              ? '热力图'
+              ? 'Heatmap'
               : snapshot.analysisMode === 'ownership'
-                ? '作者领地'
-                : '洞察'}
+                ? 'Ownership'
+                : 'Insights'}
           </span>
         </button>
 
@@ -730,10 +730,10 @@ export default function App() {
           type="button"
           onClick={() => void handleCapturePng()}
           className="flex items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 px-2.5 py-1.5 text-xs text-slate-200 backdrop-blur-md transition hover:border-cyan-400/50 hover:text-white"
-          title="一键保存高清 PNG 架构快照海报"
+          title="Save HD PNG architecture snapshot"
         >
           <Camera className="h-3.5 w-3.5 text-sky-300" />
-          <span className="hidden xl:inline">快照</span>
+          <span className="hidden xl:inline">Snapshot</span>
         </button>
 
         <button
@@ -752,20 +752,20 @@ export default function App() {
           }`}
           title={
             isRecording
-              ? '点击立即停止并下载 .webm 视频（播完也会自动导出）'
-              : '使用浏览器本地录制高清 .webm 纪录片片花'
+              ? 'Click to stop & download .webm video (also auto-exports at the end)'
+              : 'Record a 60fps .webm documentary locally in your browser'
           }
         >
           {isRecording ? (
             <>
               <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" />
               <Square className="h-3 w-3 fill-current" />
-              <span className="font-mono">停止导出 {formatDuration(recordingSeconds)}</span>
+              <span className="font-mono">Stop {formatDuration(recordingSeconds)}</span>
             </>
           ) : (
             <>
               <Video className="h-3.5 w-3.5" />
-              <span>导出 .webm 视频</span>
+              <span>Export .webm</span>
             </>
           )}
         </button>
@@ -775,16 +775,16 @@ export default function App() {
           className="flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-medium text-cyan-200 backdrop-blur-md transition hover:border-cyan-400 hover:bg-cyan-500/25"
         >
           <Github className="h-3.5 w-3.5" />
-          切换仓库
+          Repos
         </button>
         <button
           type="button"
           onClick={() => engineRef.current?.resetCamera()}
           className="flex items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/70 px-3 py-1.5 text-xs text-slate-300 backdrop-blur-md transition hover:border-cyan-400/50 hover:text-white"
-          title="恢复自动镜头追踪"
+          title="Reset to automatic camera tracking"
         >
           <Crosshair className="h-3.5 w-3.5" />
-          自动镜头
+          Auto Cam
         </button>
       </div>
 
@@ -794,7 +794,7 @@ export default function App() {
           {isRecording ? (
             <div className="flex items-center gap-2 rounded-lg border border-rose-500/35 bg-rose-950/70 px-3 py-1.5 text-xs text-rose-200 backdrop-blur-md">
               <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" />
-              <span>正在本地录制 60fps .webm · 播完自动下载，或点击右上角随时停止</span>
+              <span>Recording 60fps .webm locally · Auto-downloads at the end, or click Stop anytime</span>
             </div>
           ) : recordNotice ? (
             <div
@@ -849,7 +849,7 @@ export default function App() {
               type="button"
               onClick={() => engineRef.current?.clearSelection()}
               className="rounded-md p-1 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-              title="取消选中 (Esc)"
+              title="Clear selection (Esc)"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -864,7 +864,7 @@ export default function App() {
               type="button"
               onClick={() => void handleCopyPath(selectedFullPath)}
               className="shrink-0 rounded p-1 text-slate-400 transition hover:bg-slate-800 hover:text-cyan-300"
-              title="复制完整路径"
+              title="Copy full path"
             >
               {copiedPath ? (
                 <Check className="h-3.5 w-3.5 text-emerald-400" />
@@ -879,8 +879,8 @@ export default function App() {
             {selectedNode.kind === 'file' ? (
               <>
                 <div className="flex items-center justify-between font-mono">
-                  <span>改动次数</span>
-                  <span className="text-slate-200">{selectedNode.touchCount} 次</span>
+                  <span>Changes</span>
+                  <span className="text-slate-200">{selectedNode.touchCount}×</span>
                 </div>
                 {selectedNode.lastCommitSha && (
                   <div className="mt-1 rounded-lg bg-slate-900/60 p-2">
@@ -898,8 +898,8 @@ export default function App() {
               </>
             ) : (
               <div className="flex items-center justify-between font-mono">
-                <span>直属子节点</span>
-                <span className="text-slate-200">{selectedNode.childCount ?? 0} 项</span>
+                <span>Direct children</span>
+                <span className="text-slate-200">{selectedNode.childCount ?? 0}</span>
               </div>
             )}
           </div>
@@ -912,7 +912,7 @@ export default function App() {
               className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-cyan-500/20 px-2.5 py-1.5 text-xs font-medium text-cyan-200 transition hover:bg-cyan-500/30"
             >
               <Crosshair className="h-3.5 w-3.5" />
-              重新居中
+              Refocus
             </button>
             {selectedGithubUrl && (
               <a

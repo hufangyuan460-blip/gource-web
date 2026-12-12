@@ -5,7 +5,7 @@
     {
       "slug": "zustand",
       "fullName": "pmndrs/zustand",
-      "tag": "极简 React 状态管理",
+      "tag": "Minimal React State",
       "description": "Bear necessities for state management in React",
       "stars": 52400,
       "commitCount": 14,
@@ -15,7 +15,7 @@
     {
       "slug": "zod",
       "fullName": "colinhacks/zod",
-      "tag": "TypeScript Schema 校验",
+      "tag": "TypeScript Schema Validation",
       "description": "TypeScript-first schema validation with static type inference",
       "stars": 38200,
       "commitCount": 14,
@@ -25,7 +25,7 @@
     {
       "slug": "preact",
       "fullName": "preactjs/preact",
-      "tag": "轻量级 React 替代",
+      "tag": "Lightweight React Alternative",
       "description": "Fast 3kB React alternative with the same modern API",
       "stars": 37900,
       "commitCount": 14,

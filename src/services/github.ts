@@ -268,9 +268,9 @@ function parseRateLimit(headers: Headers): RateLimitInfo {
 }
 
 function formatResetTime(resetAt: number | null): string {
-  if (!resetAt) return '稍后';
+  if (!resetAt) return 'shortly';
   const diffMin = Math.max(1, Math.ceil((resetAt - Date.now()) / 60000));
-  return `约 ${diffMin} 分钟后`;
+  return `in ~${diffMin} min`;
 }
 
 async function githubFetchJson<T>(
@@ -290,22 +290,22 @@ async function githubFetchJson<T>(
 
   if (!res.ok) {
     if (res.status === 404) {
-      throw new GitHubApiError('未找到该仓库，请检查 owner/repo 是否拼写正确（私有仓库需填 Token）。', 404, rateLimit);
+      throw new GitHubApiError('Repository not found. Check the owner/repo spelling (private repos require a Token).', 404, rateLimit);
     }
     if (res.status === 401) {
-      throw new GitHubApiError('GitHub Token 无效或已过期，请检查或清空 Token 后重试。', 401, rateLimit);
+      throw new GitHubApiError('Invalid or expired GitHub Token. Please check or clear your Token and try again.', 401, rateLimit);
     }
     if (res.status === 403 || res.status === 429) {
       if (rateLimit.remaining === 0) {
         throw new GitHubApiError(
-          `触发 GitHub API 频率限制（${formatResetTime(rateLimit.resetAt)}重置）。填入个人 Token 可提升至 5000 次/小时。`,
+          `GitHub API rate limit exceeded (resets ${formatResetTime(rateLimit.resetAt)}). Add a personal Token for 5,000 req/hr.`,
           res.status,
           rateLimit
         );
       }
-      throw new GitHubApiError('GitHub API 访问受限，请稍后重试或填入 Token。', res.status, rateLimit);
+      throw new GitHubApiError('GitHub API access restricted. Please retry later or add a Token.', res.status, rateLimit);
     }
-    throw new GitHubApiError(`GitHub API 请求失败（HTTP ${res.status}）`, res.status, rateLimit);
+    throw new GitHubApiError(`GitHub API request failed (HTTP ${res.status})`, res.status, rateLimit);
   }
 
   const data = (await res.json()) as T;
@@ -323,7 +323,7 @@ function buildAutoMilestones(commits: RepoCommit[]): RepoMilestone[] {
     if (releaseRegex.test(commit.message) && milestones.length < 3) {
       milestones.push({
         timestamp: commit.timestamp,
-        title: '版本节点',
+        title: 'Release',
         description: commit.message.slice(0, 48),
         kind: 'release',
       });
@@ -342,7 +342,7 @@ function buildAutoMilestones(commits: RepoCommit[]): RepoMilestone[] {
   if (peakCommit && peakCommit.files.length >= 6) {
     milestones.push({
       timestamp: peakCommit.timestamp,
-      title: `代码爆发 (${peakCommit.files.length} files)`,
+      title: `Code Burst (${peakCommit.files.length} files)`,
       description: peakCommit.message.slice(0, 48),
       kind: 'burst',
     });
@@ -360,7 +360,7 @@ export async function fetchGitHubRepoDataset(
 ): Promise<FetchRepoResult> {
   const parsed = parseRepoInput(repoInput);
   if (!parsed) {
-    throw new GitHubApiError('仓库格式不正确，请输入 owner/repo 或 GitHub 仓库链接。', 400);
+    throw new GitHubApiError('Invalid repository format. Enter owner/repo or a GitHub URL.', 400);
   }
 
   const token = (options.token ?? getSavedGitHubToken()).trim();
@@ -373,7 +373,7 @@ export async function fetchGitHubRepoDataset(
         phase: 'done',
         loaded: cached.commits.length,
         total: cached.commits.length,
-        message: '命中本地缓存，秒速加载完成',
+        message: 'Loaded instantly from local cache',
       });
       return {
         dataset: cached,
@@ -390,7 +390,7 @@ export async function fetchGitHubRepoDataset(
     phase: 'meta',
     loaded: 0,
     total: limit,
-    message: `正在连接 ${parsed.owner}/${parsed.repo}...`,
+    message: `Connecting to ${parsed.owner}/${parsed.repo}...`,
   });
 
   const metaRes = await githubFetchJson<GitHubRepoResponse>(
@@ -406,7 +406,7 @@ export async function fetchGitHubRepoDataset(
     phase: 'commits',
     loaded: 0,
     total: limit,
-    message: `正在获取最近 ${limit} 条提交索引...`,
+    message: `Fetching latest ${limit} commits...`,
   });
 
   const listRes = await githubFetchJson<GitHubCommitListItem[]>(
@@ -418,7 +418,7 @@ export async function fetchGitHubRepoDataset(
 
   const commitItems = listRes.data;
   if (!Array.isArray(commitItems) || commitItems.length === 0) {
-    throw new GitHubApiError('该仓库暂无可渲染的提交记录。', 404, latestRateLimit);
+    throw new GitHubApiError('No renderable commits found in this repository.', 404, latestRateLimit);
   }
 
   // 3. 受控并发拉取每条提交的文件变更详情（并发 4，避免瞬时触发风控）
@@ -458,7 +458,7 @@ export async function fetchGitHubRepoDataset(
         phase: 'details',
         loaded: completed,
         total: commitItems.length,
-        message: `正在解析提交文件树 (${completed}/${commitItems.length})...`,
+        message: `Parsing commit file trees (${completed}/${commitItems.length})...`,
       });
     }
   };
@@ -523,7 +523,7 @@ export async function fetchGitHubRepoDataset(
   commits.sort((a, b) => a.timestamp - b.timestamp);
 
   if (commits.length === 0) {
-    throw new GitHubApiError('拉取到的提交中没有可展示的文件变更记录。', 422, latestRateLimit);
+    throw new GitHubApiError('No displayable file changes found in the fetched commits.', 422, latestRateLimit);
   }
 
   const dataset: RepoDataset = {
@@ -549,7 +549,7 @@ export async function fetchGitHubRepoDataset(
     phase: 'done',
     loaded: commits.length,
     total: commits.length,
-    message: `已加载 ${commits.length} 条提交`,
+    message: `Loaded ${commits.length} commits`,
   });
 
   return {

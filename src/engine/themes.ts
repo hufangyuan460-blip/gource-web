@@ -26,7 +26,7 @@ export interface VisualThemeConfig {
 export const VISUAL_THEMES: Record<VisualThemeId, VisualThemeConfig> = {
   nebula: {
     id: 'nebula',
-    label: '深空星云',
+    label: 'Deep Space Nebula',
     shortLabel: 'Nebula',
     bg: '#050811',
     radialInner: 'rgba(30, 58, 138, 0.16)',
@@ -46,7 +46,7 @@ export const VISUAL_THEMES: Record<VisualThemeId, VisualThemeConfig> = {
   },
   matrix: {
     id: 'matrix',
-    label: '黑客终端',
+    label: 'Hacker Terminal',
     shortLabel: 'Matrix',
     bg: '#020905',
     radialInner: 'rgba(16, 185, 129, 0.14)',
@@ -66,7 +66,7 @@ export const VISUAL_THEMES: Record<VisualThemeId, VisualThemeConfig> = {
   },
   solar: {
     id: 'solar',
-    label: '日珥熔岩',
+    label: 'Solar Flare',
     shortLabel: 'Solar',
     bg: '#0c0507',
     radialInner: 'rgba(194, 65, 12, 0.18)',

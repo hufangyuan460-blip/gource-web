@@ -190,13 +190,13 @@
   "milestones": [
     {
       "timestamp": 1730851200000,
-      "title": "虚拟 DOM Diff 引擎落地 (6 files)",
-      "description": "diff / children / props / component 核心完成",
+      "title": "Virtual DOM Diff Engine (6 files)",
+      "description": "diff / children / props / component core completed",
       "kind": "burst"
     },
     {
       "timestamp": 1735862400000,
-      "title": "v10.25.4 发布",
+      "title": "v10.25.4 Release",
       "description": "release: v10.25.4",
       "kind": "release"
     }

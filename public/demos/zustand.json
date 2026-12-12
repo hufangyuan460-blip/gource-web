@@ -191,13 +191,13 @@
   "milestones": [
     {
       "timestamp": 1730937600000,
-      "title": "中间件生态爆发 (6 files)",
-      "description": "persist / devtools / immer / redux 同步落地",
+      "title": "Middleware Ecosystem Burst (6 files)",
+      "description": "persist / devtools / immer / redux shipped together",
       "kind": "burst"
     },
     {
       "timestamp": 1735689600000,
-      "title": "v5.0.2 正式发布",
+      "title": "v5.0.2 Stable Release",
       "description": "release: v5.0.2 stable",
       "kind": "release"
     }

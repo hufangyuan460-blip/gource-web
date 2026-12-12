@@ -59,12 +59,12 @@ export async function loadOfflineDemoByFile(file: string): Promise<RepoDataset> 
 
   const res = await fetch(resolvePublicDemoUrl(file));
   if (!res.ok) {
-    throw new Error(`离线数据 public/demos/${file} 加载失败（HTTP ${res.status}）`);
+    throw new Error(`Failed to load offline dataset public/demos/${file} (HTTP ${res.status})`);
   }
 
   const dataset = (await res.json()) as RepoDataset;
   if (!dataset || dataset.schemaVersion !== 1 || !Array.isArray(dataset.commits)) {
-    throw new Error(`离线数据 ${file} 格式无效，请重新运行 npm run fetch:demos 生成。`);
+    throw new Error(`Invalid offline dataset format in ${file}. Please run "npm run fetch:demos" to regenerate.`);
   }
 
   datasetMemoryCache.set(file, dataset);

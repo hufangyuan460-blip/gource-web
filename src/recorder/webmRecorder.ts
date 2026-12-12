@@ -55,10 +55,10 @@ export class CanvasWebmRecorder {
 
   public start(canvas: HTMLCanvasElement, options: WebmRecorderOptions = {}): void {
     if (!isWebmRecordingSupported()) {
-      throw new Error('当前浏览器不支持 Canvas 视频录制（请使用最新版 Chrome / Edge / Firefox）。');
+      throw new Error('Canvas video recording is not supported in this browser. Please use the latest Chrome, Edge, or Firefox.');
     }
     if (this.isRecording) {
-      throw new Error('已在录制中。');
+      throw new Error('Recording is already in progress.');
     }
 
     const fps = options.fps ?? 60;
@@ -93,7 +93,7 @@ export class CanvasWebmRecorder {
     };
 
     recorder.onerror = () => {
-      const err = new Error('视频录制过程中发生编码错误。');
+      const err = new Error('An encoding error occurred during video recording.');
       this.cleanupStream();
       this.stopPromiseRejecter?.(err);
       this.stopPromiseResolver = null;
@@ -117,7 +117,7 @@ export class CanvasWebmRecorder {
 
   public stop(): Promise<Blob> {
     if (!this.mediaRecorder || this.mediaRecorder.state === 'inactive') {
-      return Promise.reject(new Error('当前未在录制状态。'));
+      return Promise.reject(new Error('No active recording to stop.'));
     }
 
     return new Promise<Blob>((resolve, reject) => {

@@ -189,13 +189,13 @@
   "milestones": [
     {
       "timestamp": 1731110400000,
-      "title": "核心解析工具链落地 (6 files)",
-      "description": "parseUtil / errorUtil / locales 同步完成",
+      "title": "Core Parsing Utilities (6 files)",
+      "description": "parseUtil / errorUtil / locales completed together",
       "kind": "burst"
     },
     {
       "timestamp": 1735776000000,
-      "title": "v3.24.1 发布",
+      "title": "v3.24.1 Release",
       "description": "release: v3.24.1 & zod/mini preview",
       "kind": "release"
     }

@@ -41,7 +41,7 @@ function buildAutoMilestones(commits: RepoCommit[]): RepoMilestone[] {
     if (releaseRegex.test(commit.message) && milestones.length < 4) {
       milestones.push({
         timestamp: commit.timestamp,
-        title: '版本节点',
+        title: 'Release',
         description: commit.message.slice(0, 48),
         kind: 'release',
       });
@@ -59,7 +59,7 @@ function buildAutoMilestones(commits: RepoCommit[]): RepoMilestone[] {
   if (peak && peak.files.length >= 6) {
     milestones.push({
       timestamp: peak.timestamp,
-      title: `代码爆发 (${peak.files.length} files)`,
+      title: `Code Burst (${peak.files.length} files)`,
       description: peak.message.slice(0, 48),
       kind: 'burst',
     });
@@ -75,7 +75,7 @@ function buildAutoMilestones(commits: RepoCommit[]): RepoMilestone[] {
 export function parseLocalRepoText(rawText: string, repoLabel = 'local/repository'): RepoDataset {
   const trimmed = rawText.trim();
   if (!trimmed) {
-    throw new Error('导入内容为空，请粘贴 git log 输出或选择 .log / .json 文件。');
+    throw new Error('Import content is empty. Paste git log output or choose a .log / .json file.');
   }
 
   // 1. 兼容直接拖入标准 RepoDataset JSON
@@ -164,7 +164,7 @@ export function parseLocalRepoText(rawText: string, repoLabel = 'local/repositor
 
   if (commits.length === 0) {
     throw new Error(
-      '未解析到有效的提交记录。请使用弹窗中提供的 git log 命令生成日志文件，或拖入标准 .json 快照。'
+      'No valid commits parsed. Use the git log command shown in the modal to generate a log file, or drop a standard .json snapshot.'
     );
   }
 
@@ -184,7 +184,7 @@ export function parseLocalRepoText(rawText: string, repoLabel = 'local/repositor
       owner,
       name,
       fullName: `${owner}/${name}`,
-      description: '本地 Git 日志离线解析（100% 浏览器本地处理，零数据上传）',
+      description: 'Local Git log parsed offline (100% in-browser, zero data uploaded)',
       defaultBranch: 'main',
       url: '',
     },

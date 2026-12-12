@@ -472,7 +472,7 @@ export class GourceEngine {
         if (blob) {
           resolve(blob);
         } else {
-          reject(new Error('无法生成 PNG 截图，请重试。'));
+          reject(new Error('Failed to generate PNG snapshot. Please try again.'));
         }
       }, 'image/png');
     });
@@ -1979,7 +1979,7 @@ export class GourceEngine {
     ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
     const footerText = this.recordingOverlayEnabled
       ? 'DIRECTED BY GOURCE WEB'
-      : 'SPACE 重播  ·  点击画布自由探索演化树';
+      : 'SPACE to replay  ·  Click canvas to explore';
     ctx.fillText(footerText, cx, by + cardH - 18);
 
     ctx.restore();

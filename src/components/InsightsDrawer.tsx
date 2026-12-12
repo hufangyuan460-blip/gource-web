@@ -19,9 +19,9 @@ const MODE_OPTIONS: Array<{
   desc: string;
   Icon: typeof Layers;
 }> = [
-  { id: 'language', label: '语言', desc: '按后缀配色', Icon: Layers },
-  { id: 'heatmap', label: '热力图', desc: '高频改动发红', Icon: Flame },
-  { id: 'ownership', label: '作者领地', desc: '按核心维护者着色', Icon: ShieldCheck },
+  { id: 'language', label: 'Language', desc: 'Color by extension', Icon: Layers },
+  { id: 'heatmap', label: 'Heatmap', desc: 'High churn glows red', Icon: Flame },
+  { id: 'ownership', label: 'Ownership', desc: 'Color by top author', Icon: ShieldCheck },
 ];
 
 export function InsightsDrawer({
@@ -47,14 +47,14 @@ export function InsightsDrawer({
         <div className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />
           <h3 className="font-mono text-xs font-semibold tracking-wide text-white">
-            代码库洞察驾驶舱
+            Codebase Insights
           </h3>
         </div>
         <button
           type="button"
           onClick={onClose}
           className="rounded-md p-1 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-          title="收起洞察面板 (I)"
+          title="Close insights drawer (I)"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -63,7 +63,7 @@ export function InsightsDrawer({
       {/* 三大分析视图切换 */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between text-[10px] text-slate-400">
-          <span className="font-mono uppercase">着色模式 (V)</span>
+          <span className="font-mono uppercase">Color Mode (V)</span>
           <span className="text-slate-500">
             {MODE_OPTIONS.find((m) => m.id === analysisMode)?.desc}
           </span>
@@ -93,9 +93,9 @@ export function InsightsDrawer({
         {/* 热力图图例 */}
         {analysisMode === 'heatmap' && (
           <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-900/60 px-2.5 py-1.5 font-mono text-[10px] text-slate-400">
-            <span>稳定</span>
+            <span>Stable</span>
             <div className="h-1.5 flex-1 rounded-full bg-gradient-to-r from-sky-400 via-teal-400 via-amber-400 to-rose-500" />
-            <span className="text-rose-300">高频震荡</span>
+            <span className="text-rose-300">High Churn</span>
           </div>
         )}
       </div>
@@ -105,7 +105,7 @@ export function InsightsDrawer({
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1 font-mono text-[10px] tracking-wide text-slate-400 uppercase">
             <UserCheck className="h-3 w-3 text-cyan-400" />
-            贡献者领地（点击锁定）
+            Contributors (click to focus)
           </span>
           {highlightedAuthorId && (
             <button
@@ -113,13 +113,13 @@ export function InsightsDrawer({
               onClick={() => onHighlightAuthor(null)}
               className="text-[10px] text-cyan-300 hover:underline"
             >
-              清除高亮
+              Clear
             </button>
           )}
         </div>
 
         {topAuthors.length === 0 ? (
-          <div className="py-2 text-center text-[11px] text-slate-500">等待提交数据...</div>
+          <div className="py-2 text-center text-[11px] text-slate-500">Waiting for commits...</div>
         ) : (
           <div className="flex flex-col gap-1">
             {topAuthors.map((author) => {
@@ -168,11 +168,11 @@ export function InsightsDrawer({
       <div className="flex flex-col gap-1.5 border-t border-slate-800/80 pt-2.5">
         <span className="flex items-center gap-1 font-mono text-[10px] tracking-wide text-slate-400 uppercase">
           <Flame className="h-3 w-3 text-rose-400" />
-          代码热点文件（点击定位）
+          Hotspot Files (click to focus)
         </span>
 
         {topHotspots.length === 0 ? (
-          <div className="py-2 text-center text-[11px] text-slate-500">暂无热点文件</div>
+          <div className="py-2 text-center text-[11px] text-slate-500">No hotspots yet</div>
         ) : (
           <div className="flex flex-col gap-1">
             {topHotspots.map((file) => {
@@ -189,7 +189,7 @@ export function InsightsDrawer({
                   type="button"
                   onClick={() => onFocusFile(file.id)}
                   className="flex items-center justify-between gap-2 rounded-lg bg-slate-900/45 px-2.5 py-1.5 text-left transition hover:bg-slate-800/75"
-                  title={`${file.id} · 核心维护者: ${file.primaryAuthorName}`}
+                  title={`${file.id} · Primary author: ${file.primaryAuthorName}`}
                 >
                   <div className="flex min-w-0 flex-col">
                     <span className="truncate font-mono text-[11px] font-medium text-slate-200">

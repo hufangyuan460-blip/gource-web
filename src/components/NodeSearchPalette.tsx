@@ -101,7 +101,7 @@ export function NodeSearchPalette({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="模糊搜索当前演化树文件名或路径（如 Gource / .ts / src）..."
+            placeholder="Fuzzy search files or paths (e.g. Gource / .ts / src)..."
             className="w-full bg-transparent font-mono text-sm text-white placeholder:text-slate-500 focus:outline-none"
           />
           {query && (
@@ -112,7 +112,7 @@ export function NodeSearchPalette({
                 inputRef.current?.focus();
               }}
               className="rounded-md p-1 text-slate-400 transition hover:bg-slate-800 hover:text-white"
-              title="清空"
+              title="Clear"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -124,8 +124,8 @@ export function NodeSearchPalette({
 
         {/* 列表标题 */}
         <div className="flex items-center justify-between border-b border-slate-800/60 bg-slate-950/50 px-4 py-1.5 text-[11px] text-slate-400">
-          <span>{query.trim() ? `匹配结果 (${results.length})` : '最近活跃节点'}</span>
-          <span className="font-mono text-[10px] text-slate-500">↑↓ 切换 · Enter 飞往定位</span>
+          <span>{query.trim() ? `Matches (${results.length})` : 'Recently Active Nodes'}</span>
+          <span className="font-mono text-[10px] text-slate-500">↑↓ Navigate · Enter Fly to</span>
         </div>
 
         {/* 候选节点列表 */}
@@ -133,8 +133,8 @@ export function NodeSearchPalette({
           {results.length === 0 ? (
             <div className="px-4 py-10 text-center text-xs text-slate-500">
               {query.trim()
-                ? '当前演化树中未找到匹配的节点（可能尚未播放到该文件出现的时间点）'
-                : '当前画布暂无可定位的文件节点'}
+                ? 'No matching nodes in the current tree (the file may appear in a later commit)'
+                : 'No file nodes available on the canvas yet'}
             </div>
           ) : (
             results.map((node, index) => {
@@ -184,7 +184,7 @@ export function NodeSearchPalette({
                   <div className="flex shrink-0 items-center gap-2">
                     {node.kind === 'file' && node.touchCount > 0 && (
                       <span className="font-mono text-[10px] text-slate-500">
-                        {node.touchCount} 次改动
+                        {node.touchCount} {node.touchCount === 1 ? 'edit' : 'edits'}
                       </span>
                     )}
                     <span

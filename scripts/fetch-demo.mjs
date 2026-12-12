@@ -21,9 +21,9 @@ const MANIFEST_PATH = path.join(OUTPUT_DIR, 'manifest.json');
 const GITHUB_API_BASE = 'https://api.github.com';
 
 const DEFAULT_TARGETS = [
-  { repo: 'pmndrs/zustand', slug: 'zustand', tag: '极简 React 状态管理' },
-  { repo: 'colinhacks/zod', slug: 'zod', tag: 'TypeScript Schema 校验' },
-  { repo: 'preactjs/preact', slug: 'preact', tag: '轻量级 React 替代' },
+  { repo: 'pmndrs/zustand', slug: 'zustand', tag: 'Minimal React State' },
+  { repo: 'colinhacks/zod', slug: 'zod', tag: 'TypeScript Schema Validation' },
+  { repo: 'preactjs/preact', slug: 'preact', tag: 'Lightweight React Alternative' },
 ];
 
 const AUTHOR_PALETTE = [
@@ -77,7 +77,7 @@ function normalizeRepo(raw) {
     .replace(/^\/+|\/+$/g, '');
   const parts = cleaned.split('/').filter(Boolean);
   if (parts.length < 2) {
-    throw new Error(`无效仓库格式: "${raw}"，请使用 owner/repo`);
+    throw new Error(`Invalid repository format: "${raw}". Use owner/repo.`);
   }
   const [owner, name] = parts;
   const slug = name.toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
@@ -115,10 +115,10 @@ async function githubGetJson(url, token) {
     const body = await res.text().catch(() => '');
     if (res.status === 403 && remaining === '0') {
       throw new Error(
-        `触发 GitHub API 限流（剩余 0/${limitHeader ?? '?'}）。请设置环境变量 GITHUB_TOKEN 后重试。`
+        `GitHub API rate limit exceeded (remaining 0/${limitHeader ?? '?'}). Set GITHUB_TOKEN and retry.`
       );
     }
-    throw new Error(`GitHub API 请求失败 (${res.status}) ${url}: ${body.slice(0, 160)}`);
+    throw new Error(`GitHub API request failed (${res.status}) ${url}: ${body.slice(0, 160)}`);
   }
 
   return {
@@ -138,7 +138,7 @@ function buildAutoMilestones(commits) {
     if (releaseRegex.test(commit.message) && milestones.length < 3) {
       milestones.push({
         timestamp: commit.timestamp,
-        title: '版本节点',
+        title: 'Release',
         description: commit.message.slice(0, 48),
         kind: 'release',
       });
@@ -156,7 +156,7 @@ function buildAutoMilestones(commits) {
   if (peak && peak.files.length >= 6) {
     milestones.push({
       timestamp: peak.timestamp,
-      title: `代码爆发 (${peak.files.length} files)`,
+      title: `Code Burst (${peak.files.length} files)`,
       description: peak.message.slice(0, 48),
       kind: 'burst',
     });
@@ -167,7 +167,7 @@ function buildAutoMilestones(commits) {
 
 async function fetchRepoDataset(target, limit, token) {
   const { owner, name } = normalizeRepo(target.repo);
-  console.log(`\n[fetch-demo] 正在抓取 ${owner}/${name}（最近 ${limit} 条提交）...`);
+  console.log(`\n[fetch-demo] Fetching ${owner}/${name} (latest ${limit} commits)...`);
 
   const metaRes = await githubGetJson(`${GITHUB_API_BASE}/repos/${owner}/${name}`, token);
   const repoMeta = metaRes.data;
@@ -178,7 +178,7 @@ async function fetchRepoDataset(target, limit, token) {
   );
   const commitItems = Array.isArray(listRes.data) ? listRes.data : [];
   if (commitItems.length === 0) {
-    throw new Error(`${owner}/${name} 未获取到任何提交记录`);
+    throw new Error(`No commits found for ${owner}/${name}`);
   }
 
   const concurrency = 4;
@@ -198,10 +198,10 @@ async function fetchRepoDataset(target, limit, token) {
         );
         details[idx] = res.data;
       } catch (err) {
-        console.warn(`  ! 跳过 commit ${item.sha.slice(0, 7)}: ${err.message}`);
+        console.warn(`  ! Skipped commit ${item.sha.slice(0, 7)}: ${err.message}`);
       }
       done += 1;
-      process.stdout.write(`\r  进度: ${done}/${commitItems.length}`);
+      process.stdout.write(`\r  Progress: ${done}/${commitItems.length}`);
     }
   }
 
@@ -260,7 +260,7 @@ async function fetchRepoDataset(target, limit, token) {
   commits.sort((a, b) => a.timestamp - b.timestamp);
 
   if (commits.length === 0) {
-    throw new Error(`${owner}/${name} 没有可用的文件变更提交`);
+    throw new Error(`No usable file-change commits found for ${owner}/${name}`);
   }
 
   return {
@@ -299,13 +299,13 @@ async function main() {
     repos.length > 0
       ? repos.map((r) => {
           const info = normalizeRepo(r);
-          return { repo: info.fullName, slug: info.slug, tag: '离线开源仓库快照' };
+          return { repo: info.fullName, slug: info.slug, tag: 'Offline Repo Snapshot' };
         })
       : DEFAULT_TARGETS;
 
   if (!token) {
     console.log(
-      `[fetch-demo] 未检测到 GITHUB_TOKEN，将以匿名模式抓取（每仓库 ${limit} 条以节省 60 次/小时配额）。`
+      `[fetch-demo] No GITHUB_TOKEN detected; fetching anonymously (${limit} commits/repo to preserve the 60 req/hr quota).`
     );
   }
 
@@ -331,10 +331,10 @@ async function main() {
       });
 
       console.log(
-        `  ✓ 已写入 public/demos/${filename}（${dataset.commits.length} commits, ${Object.keys(dataset.authors).length} authors）`
+        `  ✓ Wrote public/demos/${filename} (${dataset.commits.length} commits, ${Object.keys(dataset.authors).length} authors)`
       );
     } catch (err) {
-      console.error(`  ✗ 抓取 ${target.repo} 失败: ${err.message}`);
+      console.error(`  ✗ Failed to fetch ${target.repo}: ${err.message}`);
     }
   }
 
@@ -344,10 +344,10 @@ async function main() {
     demos: Array.from(manifestMap.values()),
   };
   await fs.writeFile(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
-  console.log(`\n[fetch-demo] 完成！已更新 public/demos/manifest.json（共 ${manifest.demos.length} 个离线仓库）。`);
+  console.log(`\n[fetch-demo] Done! Updated public/demos/manifest.json (${manifest.demos.length} offline repos).`);
 }
 
 main().catch((err) => {
-  console.error('[fetch-demo] 执行异常:', err);
+  console.error('[fetch-demo] Execution error:', err);
   process.exit(1);
 });
