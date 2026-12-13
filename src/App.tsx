@@ -109,7 +109,7 @@ export default function App() {
       onSnapshot: (next) => setSnapshot(next),
       onCommitVisualized: (event) => soundEngine.playCommitSound(event),
       getAudioSpectrum: (out) => soundEngine.getSpectrum(out),
-      baseCommitsPerSecond: 1.5,
+      baseCommitsPerSecond: 1.4,
     });
     engineRef.current = engine;
 
