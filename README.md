@@ -7,8 +7,7 @@
 >
 > Quick Links: [pmndrs/zustand](https://hufangyuan460-blip.github.io/gource-web/?demo=zustand) · [colinhacks/zod](https://hufangyuan460-blip.github.io/gource-web/?demo=zod) · [preactjs/preact](https://hufangyuan460-blip.github.io/gource-web/?demo=preact)
 
-<!-- Demo GIF placeholder: convert your exported .webm to GIF at docs/demo.gif -->
-<!-- ![Gource Web Demo](./docs/demo.gif) -->
+![Gource Web Demo](./docs/demo.gif)
 
 > Turn any GitHub repository's commit history into a real-time dark-neon evolution tree documentary right in your browser — **zero backend, instant playback, and one-click 60fps `.webm` video export**.
 >
