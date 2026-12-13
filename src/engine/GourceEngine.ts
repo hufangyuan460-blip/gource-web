@@ -167,9 +167,56 @@ interface NodeHistoryMeta {
   lastCommitSha: string;
   lastCommitDate: string;
   lastCommitMessage: string;
+  lastAuthorId?: string;
   lastAuthorName: string;
   authorTouches: Record<string, number>;
   primaryAuthorId: string;
+}
+
+type LabelSlot =
+  | 'top'
+  | 'bottom'
+  | 'right'
+  | 'left'
+  | 'top-right'
+  | 'top-left'
+  | 'bottom-right'
+  | 'bottom-left';
+
+interface LabelBox {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+interface LabelObstacle {
+  id: string;
+  x: number;
+  y: number;
+  r: number;
+  kind: 'author' | 'dir' | 'file';
+}
+
+interface LabelCandidate {
+  id: string;
+  kind: 'author' | 'dir' | 'file';
+  text: string;
+  compactText: string;
+  screenX: number;
+  screenY: number;
+  anchorRadius: number;
+  priority: number;
+  alpha: number;
+  color: string;
+  accentColor?: string;
+  pillBg?: boolean;
+  mustShow?: boolean;
+  fullFont: string;
+  fullHeight: number;
+  compactFont: string;
+  compactHeight: number;
+  preferredSlots: LabelSlot[];
 }
 
 export interface ExtensionStat {
@@ -265,6 +312,7 @@ export class GourceEngine {
 
   // 悬停与点击定位状态
   private hoveredNodeId: string | null = null;
+  private hoveredAuthorId: string | null = null;
   private selectedNodeId: string | null = null;
   private focusedNodeId: string | null = null;
   private recordingOverlayEnabled = false;
@@ -723,6 +771,7 @@ export class GourceEngine {
     this.outroDismissed = false;
     this.highlightedAuthorId = null;
     this.hoveredNodeId = null;
+    this.hoveredAuthorId = null;
     this.selectedNodeId = null;
     this.focusedNodeId = null;
 
@@ -955,6 +1004,7 @@ export class GourceEngine {
         lastCommitSha: commit.sha,
         lastCommitDate: commit.date,
         lastCommitMessage: commit.message,
+        lastAuthorId: authorMeta.id,
         lastAuthorName: authorMeta.name,
         authorTouches: nextAuthorTouches,
         primaryAuthorId,
@@ -1482,6 +1532,34 @@ export class GourceEngine {
     ctx.scale(this.camZoom, this.camZoom);
     ctx.translate(-this.camX, -this.camY);
 
+    const worldToScreen = (wx: number, wy: number) => ({
+      x: (wx - this.camX) * this.camZoom + this.width / 2 + shakeX,
+      y: (wy - this.camY) * this.camZoom + this.height / 2 + shakeY,
+    });
+
+    // 当前提交上下文（优先保住当前提交的作者名与文件名）
+    const currentCommit =
+      this.dataset && this.commitIndex >= 0 && this.commitIndex < this.dataset.commits.length
+        ? this.dataset.commits[this.commitIndex]
+        : null;
+    const currentCommitAuthorId = currentCommit?.authorId ?? null;
+    const currentCommitFileSet = new Set<string>();
+    const currentCommitDirSet = new Set<string>();
+    if (currentCommit) {
+      for (const file of currentCommit.files) {
+        const cleanPath = file.path.replace(/^\/+/, '');
+        if (!cleanPath) continue;
+        currentCommitFileSet.add(cleanPath);
+        const parts = cleanPath.split('/');
+        for (let i = 1; i < parts.length; i += 1) {
+          currentCommitDirSet.add(parts.slice(0, i).join('/'));
+        }
+      }
+    }
+
+    const labelCandidates: LabelCandidate[] = [];
+    const labelObstacles: LabelObstacle[] = [];
+
     // 收集悬停或选中节点的祖先链路，用于高亮路径
     const activeNodeId = this.hoveredNodeId ?? this.selectedNodeId;
     const highlightedNodeIds = new Set<string>();
@@ -1657,6 +1735,15 @@ export class GourceEngine {
         ctx.beginPath();
         ctx.arc(x, y, node.radius, 0, Math.PI * 2);
         ctx.fill();
+
+        const rootSp = worldToScreen(x, y);
+        labelObstacles.push({
+          id: node.id,
+          x: rootSp.x,
+          y: rootSp.y,
+          r: Math.max(10, node.radius * this.camZoom + 4),
+          kind: 'dir',
+        });
         continue;
       }
 
@@ -1678,19 +1765,59 @@ export class GourceEngine {
         ctx.beginPath();
         ctx.arc(x, y, dirRadius, 0, Math.PI * 2);
         ctx.stroke();
-
-        // 目录名称标注
-        if (this.camZoom > 0.55 || isInChain) {
-          ctx.font = isInChain
-            ? '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace'
-            : '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-          ctx.fillStyle = isInChain
-            ? '#ffffff'
-            : `rgba(${theme.dirLabelRgb}, ${0.48 + glow * 0.4})`;
-          ctx.textAlign = 'center';
-          ctx.fillText(node.name, x, y - dirRadius - 6);
-        }
         ctx.restore();
+
+        const dirSp = worldToScreen(x, y);
+        const dirScreenR = Math.max(6, dirRadius * this.camZoom);
+        if (
+          dirSp.x >= -60 &&
+          dirSp.x <= this.width + 60 &&
+          dirSp.y >= -60 &&
+          dirSp.y <= this.height + 60
+        ) {
+          labelObstacles.push({
+            id: node.id,
+            x: dirSp.x,
+            y: dirSp.y,
+            r: dirScreenR + 3.5,
+            kind: 'dir',
+          });
+
+          const isCurrentCommitDir = currentCommitDirSet.has(node.id);
+          if (!isHovered && (this.camZoom > 0.5 || isInChain || isSelected || isCurrentCommitDir)) {
+            const depth = node.id ? node.id.split('/').length : 0;
+            const priority = isSelected
+              ? 930
+              : isInChain
+                ? 680
+                : isCurrentCommitDir
+                  ? 620 - Math.min(20, depth * 4)
+                  : 500 + Math.min(75, glow * 65) - Math.min(36, depth * 9);
+            const dirCompact =
+              node.name.length > 14 ? `${node.name.slice(0, 12)}…` : node.name;
+            labelCandidates.push({
+              id: `dir:${node.id}`,
+              kind: 'dir',
+              text: node.name,
+              compactText: dirCompact,
+              screenX: dirSp.x,
+              screenY: dirSp.y,
+              anchorRadius: dirScreenR,
+              priority,
+              alpha: growth.alpha * (isInChain || isSelected ? 0.96 : 0.65 + glow * 0.3),
+              color: isInChain || isSelected ? '#ffffff' : `rgb(${theme.dirLabelRgb})`,
+              pillBg: isInChain || isSelected || isCurrentCommitDir,
+              fullFont:
+                isInChain || isSelected
+                  ? '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace'
+                  : '500 10px ui-monospace, SFMono-Regular, Menlo, monospace',
+              fullHeight: 12,
+              compactFont: '500 9px ui-monospace, SFMono-Regular, Menlo, monospace',
+              compactHeight: 10,
+              preferredSlots: ['top', 'bottom', 'right', 'left', 'top-right', 'top-left'],
+            });
+          }
+        }
         continue;
       }
 
@@ -1754,14 +1881,78 @@ export class GourceEngine {
         ctx.stroke();
       }
 
-      // 最近刚改动的文件或聚光灯高频文件显示文件名
-      if (!isDimmed && !isHovered && (glow > 0.35 || isSelected) && this.camZoom > 0.65) {
-        ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.fillStyle = isSelected
-          ? '#ffffff'
-          : `rgba(241, 245, 249, ${Math.min(0.9, glow)})`;
-        ctx.textAlign = 'left';
-        ctx.fillText(node.name, x + effectiveRadius + 5, y + 3);
+      // 收集屏幕空间节点障碍与文件名标签候选（绘制在所有节点之上，避免文件名被节点遮挡）
+      const fileSp = worldToScreen(x, y);
+      const fileScreenR = Math.max(
+        4.5,
+        (effectiveRadius + (isHovered || isSelected ? 1.8 : glow * 1.15)) * this.camZoom
+      );
+      if (
+        fileSp.x >= -60 &&
+        fileSp.x <= this.width + 60 &&
+        fileSp.y >= -60 &&
+        fileSp.y <= this.height + 60
+      ) {
+        labelObstacles.push({
+          id: node.id,
+          x: fileSp.x,
+          y: fileSp.y,
+          r: fileScreenR + 3,
+          kind: 'file',
+        });
+
+        const isCurrentCommitFile = currentCommitFileSet.has(node.id);
+        const shouldConsiderLabel =
+          !isDimmed &&
+          !isHovered &&
+          (isSelected ||
+            (isCurrentCommitFile && this.camZoom > 0.38) ||
+            (glow > 0.3 && this.camZoom > 0.58));
+
+        if (shouldConsiderLabel) {
+          const priority = isSelected
+            ? 960
+            : isCurrentCommitFile
+              ? 820 + Math.min(35, glow * 35)
+              : 360 + Math.min(115, glow * 115);
+          const fileCompact =
+            node.name.length > 18 ? `${node.name.slice(0, 15)}…` : node.name;
+          labelCandidates.push({
+            id: `file:${node.id}`,
+            kind: 'file',
+            text: node.name,
+            compactText: fileCompact,
+            screenX: fileSp.x,
+            screenY: fileSp.y,
+            anchorRadius: Math.max(5.5, fileScreenR),
+            priority,
+            alpha: isSelected
+              ? 1
+              : isCurrentCommitFile
+                ? Math.max(0.88, Math.min(0.98, 0.74 + glow * 0.24))
+                : Math.min(0.88, glow * 0.95),
+            color: isSelected || isCurrentCommitFile ? '#f8fafc' : '#e2e8f0',
+            accentColor: isCurrentCommitFile ? displayColor : undefined,
+            pillBg: isSelected || isCurrentCommitFile,
+            fullFont:
+              isSelected || isCurrentCommitFile
+                ? '500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace'
+                : '500 10px ui-monospace, SFMono-Regular, Menlo, monospace',
+            fullHeight: 12,
+            compactFont: '500 9px ui-monospace, SFMono-Regular, Menlo, monospace',
+            compactHeight: 10,
+            preferredSlots: [
+              'right',
+              'top',
+              'left',
+              'bottom',
+              'top-right',
+              'bottom-right',
+              'top-left',
+              'bottom-left',
+            ],
+          });
+        }
       }
     }
 
@@ -1969,22 +2160,84 @@ export class GourceEngine {
       ctx.arc(agent.x, agent.y, 7, 0, Math.PI * 2);
       ctx.stroke();
 
-      // 开发者名字
-      ctx.font = '600 11px system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = '#f8fafc';
-      ctx.textAlign = 'center';
-      ctx.fillText(agent.name, agent.x, agent.y - 13);
-
       ctx.restore();
+
+      const agentSp = worldToScreen(agent.x, agent.y);
+      const agentScreenR = Math.max(8, 7.5 * this.camZoom);
+      if (
+        agentSp.x >= -80 &&
+        agentSp.x <= this.width + 80 &&
+        agentSp.y >= -80 &&
+        agentSp.y <= this.height + 80
+      ) {
+        labelObstacles.push({
+          id: `author:${agent.id}`,
+          x: agentSp.x,
+          y: agentSp.y,
+          r: agentScreenR + 4,
+          kind: 'author',
+        });
+
+        if (this.hoveredAuthorId !== agent.id) {
+          const isCurrentAuthor = currentCommitAuthorId === agent.id;
+          const isHighlighted = this.highlightedAuthorId === agent.id;
+          const priority = isCurrentAuthor
+            ? 1000
+            : isHighlighted
+              ? 900
+              : 700 + Math.min(90, visibility * 90);
+          const compactAuthor =
+            agent.name.length > 15 ? `${agent.name.slice(0, 13)}…` : agent.name;
+          labelCandidates.push({
+            id: `author:${agent.id}`,
+            kind: 'author',
+            text: agent.name,
+            compactText: compactAuthor,
+            screenX: agentSp.x,
+            screenY: agentSp.y,
+            anchorRadius: agentScreenR,
+            priority,
+            alpha: isCurrentAuthor || isHighlighted ? 0.98 : Math.max(0.45, visibility),
+            color: '#f8fafc',
+            accentColor: agent.color,
+            pillBg: true,
+            mustShow: isCurrentAuthor || isHighlighted,
+            fullFont: isCurrentAuthor
+              ? '600 11.5px system-ui, -apple-system, sans-serif'
+              : '600 11px system-ui, -apple-system, sans-serif',
+            fullHeight: 13,
+            compactFont: '600 9.5px system-ui, -apple-system, sans-serif',
+            compactHeight: 11,
+            preferredSlots: [
+              'top',
+              'bottom',
+              'right',
+              'left',
+              'top-right',
+              'top-left',
+              'bottom-right',
+              'bottom-left',
+            ],
+          });
+        }
+      }
     }
 
     ctx.restore();
 
-    // 5. 屏幕空间绘制悬停节点的完整文件路径 Tooltip（不随缩放模糊）
+    // 4.5 屏幕空间统一绘制防重叠避让标签（作者名 > 选中/当前提交文件 > 次要作者/目录/文件，永不被节点遮挡）
+    this.renderResolvedLabels(labelCandidates, labelObstacles);
+
+    // 5. 屏幕空间绘制悬停节点或悬停作者的完整信息 Tooltip（不随缩放模糊）
     if (this.hoveredNodeId !== null) {
       const hovered = this.nodesMap.get(this.hoveredNodeId);
       if (hovered) {
         this.renderHoverTooltip(hovered);
+      }
+    } else if (this.hoveredAuthorId !== null) {
+      const hoveredAuthor = this.authorsMap.get(this.hoveredAuthorId);
+      if (hoveredAuthor) {
+        this.renderAuthorHoverTooltip(hoveredAuthor);
       }
     }
 
@@ -2340,6 +2593,290 @@ export class GourceEngine {
     ctx.restore();
   }
 
+  private computeLabelSlotBox(
+    cx: number,
+    cy: number,
+    offset: number,
+    width: number,
+    height: number,
+    slot: LabelSlot
+  ): LabelBox {
+    const diag = offset * 0.78;
+    switch (slot) {
+      case 'top':
+        return { x0: cx - width / 2, y0: cy - offset - height, x1: cx + width / 2, y1: cy - offset };
+      case 'bottom':
+        return { x0: cx - width / 2, y0: cy + offset, x1: cx + width / 2, y1: cy + offset + height };
+      case 'right':
+        return { x0: cx + offset, y0: cy - height / 2, x1: cx + offset + width, y1: cy + height / 2 };
+      case 'left':
+        return { x0: cx - offset - width, y0: cy - height / 2, x1: cx - offset, y1: cy + height / 2 };
+      case 'top-right':
+        return { x0: cx + diag, y0: cy - diag - height, x1: cx + diag + width, y1: cy - diag };
+      case 'top-left':
+        return { x0: cx - diag - width, y0: cy - diag - height, x1: cx - diag, y1: cy - diag };
+      case 'bottom-right':
+        return { x0: cx + diag, y0: cy + diag, x1: cx + diag + width, y1: cy + diag + height };
+      case 'bottom-left':
+        return { x0: cx - diag - width, y0: cy + diag, x1: cx - diag, y1: cy + diag + height };
+    }
+  }
+
+  private boxesOverlap(a: LabelBox, b: LabelBox, marginX: number, marginY: number): boolean {
+    return !(
+      a.x1 + marginX <= b.x0 ||
+      b.x1 + marginX <= a.x0 ||
+      a.y1 + marginY <= b.y0 ||
+      b.y1 + marginY <= a.y0
+    );
+  }
+
+  private boxIntersectsObstacle(box: LabelBox, obs: LabelObstacle): boolean {
+    const nearestX = Math.max(box.x0, Math.min(obs.x, box.x1));
+    const nearestY = Math.max(box.y0, Math.min(obs.y, box.y1));
+    const dx = obs.x - nearestX;
+    const dy = obs.y - nearestY;
+    return dx * dx + dy * dy < obs.r * obs.r;
+  }
+
+  private renderResolvedLabels(
+    candidates: LabelCandidate[],
+    obstacles: LabelObstacle[]
+  ) {
+    if (candidates.length === 0) return;
+
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.scale(this.dpr, this.dpr);
+
+    const minX = 12;
+    const maxX = this.width - 12;
+    const minY = this.recordingOverlayEnabled ? 64 : 56;
+    const maxY = this.recordingOverlayEnabled ? this.height - 58 : this.height - 96;
+
+    // 按优先级降序：当前提交作者 > 选中节点 > 聚光灯作者 > 当前提交文件 > 其余作者 > 目录 > 次要文件
+    candidates.sort((a, b) => {
+      if (b.priority !== a.priority) return b.priority - a.priority;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
+
+    const placedBoxes: LabelBox[] = [];
+
+    const checkPlacement = (
+      box: LabelBox,
+      obstacleMode: 'all' | 'major' | 'none'
+    ): boolean => {
+      if (box.x0 < minX || box.x1 > maxX || box.y0 < minY || box.y1 > maxY) {
+        return false;
+      }
+      for (const existing of placedBoxes) {
+        if (this.boxesOverlap(box, existing, 5, 4)) {
+          return false;
+        }
+      }
+      if (obstacleMode === 'none') return true;
+      for (const obs of obstacles) {
+        if (obstacleMode === 'major' && obs.kind === 'file') continue;
+        if (this.boxIntersectsObstacle(box, obs)) {
+          return false;
+        }
+      }
+      return true;
+    };
+
+    const trySlots = (
+      cand: LabelCandidate,
+      text: string,
+      font: string,
+      textHeight: number,
+      obstacleMode: 'all' | 'major' | 'none',
+      extraOffset = 0
+    ): { box: LabelBox; font: string; text: string; hasDot: boolean } | null => {
+      ctx.font = font;
+      const textWidth = ctx.measureText(text).width;
+      const hasDot = cand.kind === 'author' && Boolean(cand.accentColor);
+      const padX = cand.pillBg ? 6 : 2;
+      const padY = cand.pillBg ? 3 : 1;
+      const dotExtra = hasDot ? 9 : 0;
+      const w = textWidth + padX * 2 + dotExtra;
+      const h = textHeight + padY * 2;
+      const gap = cand.kind === 'author' ? 10 : 8;
+      const offset = cand.anchorRadius + gap + extraOffset;
+
+      for (const slot of cand.preferredSlots) {
+        const box = this.computeLabelSlotBox(cand.screenX, cand.screenY, offset, w, h, slot);
+        if (checkPlacement(box, obstacleMode)) {
+          return { box, font, text, hasDot };
+        }
+      }
+      return null;
+    };
+
+    for (const cand of candidates) {
+      if (
+        cand.screenX < -32 ||
+        cand.screenX > this.width + 32 ||
+        cand.screenY < -32 ||
+        cand.screenY > this.height + 32
+      ) {
+        continue;
+      }
+
+      // 阶段 1：完整字号 + 严格避开所有已放置标签与所有节点圆心
+      let chosen = trySlots(cand, cand.text, cand.fullFont, cand.fullHeight, 'all');
+
+      // 阶段 2：当前提交作者 / 当前提交文件 / 选中节点在极密簇中可仅避开作者球与目录圆心（但严禁与任何标签重叠）
+      if (!chosen && cand.priority >= 800) {
+        chosen = trySlots(cand, cand.text, cand.fullFont, cand.fullHeight, 'major');
+      }
+
+      // 阶段 3：标签密集区自动缩小为紧凑字号再尝试空槽；只在仍冲突时隐藏次要标签
+      if (!chosen) {
+        const compactMode = cand.priority >= 700 ? 'major' : 'all';
+        chosen = trySlots(cand, cand.compactText, cand.compactFont, cand.compactHeight, compactMode);
+      }
+
+      // 阶段 4：当前提交主作者（mustShow）即使在边缘也保底显示，且始终避开已放置标签与自身圆心
+      if (!chosen && cand.mustShow) {
+        chosen =
+          trySlots(cand, cand.text, cand.fullFont, cand.fullHeight, 'none', 0) ??
+          trySlots(cand, cand.text, cand.fullFont, cand.fullHeight, 'none', 12);
+        if (!chosen && cand.priority >= 1000) {
+          ctx.font = cand.fullFont;
+          const hasDot = cand.kind === 'author' && Boolean(cand.accentColor);
+          const padX = cand.pillBg ? 6 : 2;
+          const padY = cand.pillBg ? 3 : 1;
+          const w = ctx.measureText(cand.text).width + padX * 2 + (hasDot ? 9 : 0);
+          const h = cand.fullHeight + padY * 2;
+          const offset = cand.anchorRadius + 10;
+          const raw = this.computeLabelSlotBox(cand.screenX, cand.screenY, offset, w, h, 'top');
+          const clampedX0 = Math.max(minX, Math.min(maxX - w, raw.x0));
+          let clampedY0 = raw.y0;
+          if (clampedY0 < minY) {
+            clampedY0 = Math.min(maxY - h, cand.screenY + offset);
+          } else if (clampedY0 + h > maxY) {
+            clampedY0 = Math.max(minY, cand.screenY - offset - h);
+          }
+          chosen = {
+            box: { x0: clampedX0, y0: clampedY0, x1: clampedX0 + w, y1: clampedY0 + h },
+            font: cand.fullFont,
+            text: cand.text,
+            hasDot,
+          };
+        }
+      }
+
+      if (!chosen) continue;
+
+      placedBoxes.push(chosen.box);
+      const { box, font, text, hasDot } = chosen;
+      const bw = box.x1 - box.x0;
+      const bh = box.y1 - box.y0;
+      const midY = (box.y0 + box.y1) / 2;
+
+      ctx.save();
+      ctx.globalAlpha = cand.alpha;
+
+      if (cand.pillBg) {
+        ctx.beginPath();
+        ctx.roundRect(box.x0, box.y0, bw, bh, 5);
+        ctx.fillStyle =
+          cand.kind === 'author' ? 'rgba(8, 13, 28, 0.84)' : 'rgba(8, 13, 28, 0.74)';
+        ctx.fill();
+        ctx.strokeStyle =
+          cand.mustShow && cand.accentColor
+            ? `${cand.accentColor}a8`
+            : cand.accentColor
+              ? `${cand.accentColor}58`
+              : 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = cand.mustShow ? 1.1 : 0.8;
+        ctx.stroke();
+      }
+
+      const padX = cand.pillBg ? 6 : 2;
+      let textX = box.x0 + padX;
+      if (hasDot && cand.accentColor) {
+        ctx.fillStyle = cand.accentColor;
+        ctx.beginPath();
+        ctx.arc(textX + 2.8, midY, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        textX += 9;
+      }
+
+      ctx.font = font;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      if (!cand.pillBg) {
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = 'rgba(4, 8, 20, 0.85)';
+        ctx.lineJoin = 'round';
+        ctx.strokeText(text, textX, midY + 0.5);
+      }
+      ctx.fillStyle = cand.color;
+      ctx.fillText(text, textX, midY + 0.5);
+
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  private resolveNodeHoverAuthor(node: GraphNode): {
+    authorName: string;
+    authorColor: string;
+    lastDate?: string;
+    touchCount?: number;
+  } | null {
+    const direct = this.nodeHistory.get(node.id);
+    if (direct) {
+      const aid = direct.lastAuthorId ?? direct.primaryAuthorId;
+      const agent = this.authorsMap.get(aid);
+      const meta = this.dataset?.authors[aid];
+      return {
+        authorName: direct.lastAuthorName,
+        authorColor: agent?.color ?? meta?.color ?? this.theme.accent,
+        lastDate: direct.lastCommitDate.slice(0, 10),
+        touchCount: direct.touchCount,
+      };
+    }
+
+    // 目录与根节点：查找其子树内最近一次修改的文件作者
+    const prefix = node.kind === 'root' ? '' : `${node.id}/`;
+    let latestMeta: NodeHistoryMeta | null = null;
+    let totalTouches = 0;
+    for (const [pathId, meta] of this.nodeHistory.entries()) {
+      if (prefix && !pathId.startsWith(prefix)) continue;
+      totalTouches += meta.touchCount;
+      if (!latestMeta || meta.lastCommitDate >= latestMeta.lastCommitDate) {
+        latestMeta = meta;
+      }
+    }
+
+    if (latestMeta) {
+      const aid = latestMeta.lastAuthorId ?? latestMeta.primaryAuthorId;
+      const agent = this.authorsMap.get(aid);
+      const authorMeta = this.dataset?.authors[aid];
+      return {
+        authorName: latestMeta.lastAuthorName,
+        authorColor: agent?.color ?? authorMeta?.color ?? this.theme.accent,
+        lastDate: latestMeta.lastCommitDate.slice(0, 10),
+        touchCount: totalTouches,
+      };
+    }
+
+    if (this.dataset && this.commitIndex >= 0 && this.commitIndex < this.dataset.commits.length) {
+      const c = this.dataset.commits[this.commitIndex];
+      const author = this.authorsMap.get(c.authorId);
+      const authorMeta = this.dataset.authors[c.authorId];
+      return {
+        authorName: author?.name ?? authorMeta?.name ?? c.authorId,
+        authorColor: author?.color ?? authorMeta?.color ?? this.theme.accent,
+        lastDate: c.date.slice(0, 10),
+      };
+    }
+    return null;
+  }
+
   private renderHoverTooltip(node: GraphNode) {
     const ctx = this.ctx;
     const screenX = ((node.x ?? 0) - this.camX) * this.camZoom + this.width / 2;
@@ -2347,6 +2884,7 @@ export class GourceEngine {
 
     const fullPath = node.kind === 'root' ? `${node.name}/` : node.id;
     const badge = node.kind === 'root' ? 'ROOT' : node.kind === 'dir' ? 'DIR' : node.ext ? `.${node.ext}` : 'FILE';
+    const authorInfo = this.resolveNodeHoverAuthor(node);
 
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
@@ -2357,35 +2895,55 @@ export class GourceEngine {
 
     ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
     const pathWidth = ctx.measureText(fullPath).width;
+    const row1Width = badgeWidth + 8 + pathWidth;
 
-    const padX = 10;
-    const gap = 8;
-    const boxWidth = padX * 2 + badgeWidth + gap + pathWidth;
-    const boxHeight = 30;
-    const offsetY = node.radius * this.camZoom + 16;
+    let row2Width = 0;
+    let authorLine = '';
+    let metaLine = '';
+    if (authorInfo) {
+      authorLine = authorInfo.authorName;
+      const metaParts: string[] = [];
+      if (authorInfo.lastDate) metaParts.push(authorInfo.lastDate);
+      if (authorInfo.touchCount && authorInfo.touchCount > 0) {
+        metaParts.push(`${authorInfo.touchCount} ${authorInfo.touchCount === 1 ? 'edit' : 'edits'}`);
+      }
+      metaLine = metaParts.length > 0 ? ` · ${metaParts.join(' · ')}` : '';
+      ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+      const authorNameW = ctx.measureText(authorLine).width;
+      ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const metaW = metaLine ? ctx.measureText(metaLine).width : 0;
+      row2Width = 12 + authorNameW + metaW;
+    }
+
+    const padX = 11;
+    const padY = 8;
+    const boxWidth = Math.min(this.width - 24, padX * 2 + Math.max(row1Width, row2Width));
+    const boxHeight = authorInfo ? 48 : 30;
+    const offsetY = Math.max(10, node.radius * this.camZoom) + 16;
 
     let bx = screenX - boxWidth / 2;
     let by = screenY - offsetY - boxHeight;
 
-    // 防止超出画布左右和顶部边界
+    // 防止超出画布左右、顶部与底部时间轴区域
     bx = Math.max(12, Math.min(this.width - boxWidth - 12, bx));
-    if (by < 12) {
-      by = screenY + offsetY;
+    if (by < 56) {
+      by = Math.min(this.height - 96 - boxHeight, screenY + offsetY);
     }
 
     // 圆角背景胶囊
-    const r = 8;
+    const r = 9;
     ctx.beginPath();
     ctx.roundRect(bx, by, boxWidth, boxHeight, r);
-    ctx.fillStyle = 'rgba(8, 13, 28, 0.92)';
+    ctx.fillStyle = 'rgba(8, 13, 28, 0.94)';
     ctx.fill();
-    ctx.strokeStyle = node.kind === 'file' ? `${node.color}99` : 'rgba(56, 189, 248, 0.7)';
+    ctx.strokeStyle = node.kind === 'file' ? `${node.color}aa` : 'rgba(56, 189, 248, 0.72)';
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // 类型徽标
+    // 第一行：类型徽标 + 完整路径/文件名
+    const row1CenterY = authorInfo ? by + padY + 9 : by + boxHeight / 2;
     const badgeX = bx + padX;
-    const badgeY = by + 6;
+    const badgeY = row1CenterY - 9;
     ctx.beginPath();
     ctx.roundRect(badgeX, badgeY, badgeWidth, 18, 4);
     ctx.fillStyle = node.kind === 'file' ? `${node.color}26` : 'rgba(56, 189, 248, 0.18)';
@@ -2395,14 +2953,133 @@ export class GourceEngine {
     ctx.fillStyle = node.kind === 'file' ? node.color : '#38bdf8';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(badge, badgeX + badgeWidth / 2, by + boxHeight / 2 + 0.5);
+    ctx.fillText(badge, badgeX + badgeWidth / 2, row1CenterY + 0.5);
 
-    // 完整路径文本
     ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillStyle = '#f8fafc';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(fullPath, badgeX + badgeWidth + gap, by + boxHeight / 2 + 0.5);
+    ctx.fillText(
+      fullPath,
+      badgeX + badgeWidth + 8,
+      row1CenterY + 0.5,
+      boxWidth - padX * 2 - badgeWidth - 8
+    );
+
+    // 第二行：完整作者名 + 最近修改日期与次数
+    if (authorInfo) {
+      const row2CenterY = by + padY + 26;
+      ctx.fillStyle = authorInfo.authorColor;
+      ctx.beginPath();
+      ctx.arc(badgeX + 4, row2CenterY, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const authorX = badgeX + 12;
+      ctx.fillText(authorLine, authorX, row2CenterY + 0.5);
+
+      if (metaLine) {
+        const authorW = ctx.measureText(authorLine).width;
+        ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText(
+          metaLine,
+          authorX + authorW,
+          row2CenterY + 0.5,
+          Math.max(0, bx + boxWidth - padX - (authorX + authorW))
+        );
+      }
+    }
+
+    ctx.restore();
+  }
+
+  private renderAuthorHoverTooltip(agent: AuthorAgent) {
+    const ctx = this.ctx;
+    const screenX = (agent.x - this.camX) * this.camZoom + this.width / 2;
+    const screenY = (agent.y - this.camY) * this.camZoom + this.height / 2;
+    const commitCount = this.authorCommitCounts.get(agent.id) ?? 0;
+
+    let latestFilePath: string | null = null;
+    let latestDate = '';
+    for (const [pathId, meta] of this.nodeHistory.entries()) {
+      const aid = meta.lastAuthorId ?? meta.primaryAuthorId;
+      if (aid === agent.id && meta.lastCommitDate >= latestDate) {
+        latestDate = meta.lastCommitDate;
+        latestFilePath = pathId;
+      }
+    }
+
+    ctx.save();
+    ctx.scale(this.dpr, this.dpr);
+
+    const badge = 'AUTHOR';
+    ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    const badgeWidth = ctx.measureText(badge).width + 10;
+
+    ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+    const nameWidth = ctx.measureText(agent.name).width;
+
+    const countText = ` · ${commitCount} ${commitCount === 1 ? 'commit' : 'commits'}`;
+    ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    const countWidth = ctx.measureText(countText).width;
+    const row1Width = badgeWidth + 8 + nameWidth + countWidth;
+
+    const fileLine = latestFilePath ? `Latest: ${latestFilePath}` : '';
+    const row2Width = fileLine ? ctx.measureText(fileLine).width : 0;
+
+    const padX = 11;
+    const padY = 8;
+    const boxWidth = Math.min(this.width - 24, padX * 2 + Math.max(row1Width, row2Width));
+    const boxHeight = fileLine ? 46 : 30;
+    const offsetY = Math.max(10, 8 * this.camZoom) + 16;
+
+    let bx = screenX - boxWidth / 2;
+    let by = screenY - offsetY - boxHeight;
+    bx = Math.max(12, Math.min(this.width - boxWidth - 12, bx));
+    if (by < 56) {
+      by = Math.min(this.height - 96 - boxHeight, screenY + offsetY);
+    }
+
+    ctx.beginPath();
+    ctx.roundRect(bx, by, boxWidth, boxHeight, 9);
+    ctx.fillStyle = 'rgba(8, 13, 28, 0.94)';
+    ctx.fill();
+    ctx.strokeStyle = `${agent.color}b8`;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    const row1CenterY = fileLine ? by + padY + 9 : by + boxHeight / 2;
+    const badgeX = bx + padX;
+    ctx.beginPath();
+    ctx.roundRect(badgeX, row1CenterY - 9, badgeWidth, 18, 4);
+    ctx.fillStyle = `${agent.color}28`;
+    ctx.fill();
+
+    ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = agent.color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(badge, badgeX + badgeWidth / 2, row1CenterY + 0.5);
+
+    ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'left';
+    ctx.fillText(agent.name, badgeX + badgeWidth + 8, row1CenterY + 0.5);
+
+    ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText(countText, badgeX + badgeWidth + 8 + nameWidth, row1CenterY + 0.5);
+
+    if (fileLine) {
+      const row2CenterY = by + padY + 25;
+      ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(fileLine, badgeX, row2CenterY + 0.5, boxWidth - padX * 2);
+    }
 
     ctx.restore();
   }
@@ -2655,6 +3332,60 @@ export class GourceEngine {
     return closest;
   }
 
+  private pickAuthorAtClient(
+    clientX: number,
+    clientY: number
+  ): { agent: AuthorAgent; distSq: number } | null {
+    const rect = this.canvas.getBoundingClientRect();
+    const { x: wx, y: wy } = this.screenToWorld(clientX - rect.left, clientY - rect.top);
+
+    let closest: AuthorAgent | null = null;
+    let closestDistSq = Infinity;
+    const hitRadius = Math.max(12, 16 / this.camZoom);
+
+    for (const agent of this.authorsMap.values()) {
+      const dx = wx - agent.x;
+      const dy = wy - agent.y;
+      const distSq = dx * dx + dy * dy;
+      if (distSq <= hitRadius * hitRadius && distSq < closestDistSq) {
+        closest = agent;
+        closestDistSq = distSq;
+      }
+    }
+    return closest ? { agent: closest, distSq: closestDistSq } : null;
+  }
+
+  private updateHoverTarget(clientX: number, clientY: number) {
+    const nodeHit = this.pickNodeAtClient(clientX, clientY);
+    const authorHit = this.pickAuthorAtClient(clientX, clientY);
+
+    if (nodeHit && authorHit) {
+      const rect = this.canvas.getBoundingClientRect();
+      const { x: wx, y: wy } = this.screenToWorld(clientX - rect.left, clientY - rect.top);
+      const ndx = wx - (nodeHit.x ?? 0);
+      const ndy = wy - (nodeHit.y ?? 0);
+      const nodeDistSq = ndx * ndx + ndy * ndy;
+      if (authorHit.distSq < nodeDistSq) {
+        this.hoveredNodeId = null;
+        this.hoveredAuthorId = authorHit.agent.id;
+      } else {
+        this.hoveredNodeId = nodeHit.id;
+        this.hoveredAuthorId = null;
+      }
+    } else if (nodeHit) {
+      this.hoveredNodeId = nodeHit.id;
+      this.hoveredAuthorId = null;
+    } else if (authorHit) {
+      this.hoveredNodeId = null;
+      this.hoveredAuthorId = authorHit.agent.id;
+    } else {
+      this.hoveredNodeId = null;
+      this.hoveredAuthorId = null;
+    }
+
+    this.canvas.style.cursor = this.hoveredNodeId || this.hoveredAuthorId ? 'pointer' : 'grab';
+  }
+
   private handlePointerDown = (e: PointerEvent) => {
     this.outroDismissed = true;
     this.isDragging = true;
@@ -2676,6 +3407,7 @@ export class GourceEngine {
         this.focusedNodeId = null;
         this.directorShot = null;
         this.hoveredNodeId = null;
+        this.hoveredAuthorId = null;
         this.canvas.style.cursor = 'grabbing';
       }
       if (this.hasDragged) {
@@ -2685,9 +3417,7 @@ export class GourceEngine {
       return;
     }
 
-    const hit = this.pickNodeAtClient(e.clientX, e.clientY);
-    this.hoveredNodeId = hit?.id ?? null;
-    this.canvas.style.cursor = hit ? 'pointer' : 'grab';
+    this.updateHoverTarget(e.clientX, e.clientY);
   };
 
   private handlePointerUp = (e: PointerEvent) => {
@@ -2709,14 +3439,13 @@ export class GourceEngine {
       }
     }
 
-    const hoverAfter = this.pickNodeAtClient(e.clientX, e.clientY);
-    this.hoveredNodeId = hoverAfter?.id ?? null;
-    this.canvas.style.cursor = hoverAfter ? 'pointer' : 'grab';
+    this.updateHoverTarget(e.clientX, e.clientY);
   };
 
   private handlePointerLeave = () => {
     if (!this.isDragging) {
       this.hoveredNodeId = null;
+      this.hoveredAuthorId = null;
       this.canvas.style.cursor = 'grab';
     }
   };

@@ -243,7 +243,46 @@ export function TimelineBar({
         </button>
 
         {/* 带 Commit 活跃度面积波形图与里程碑高光标记点的时间轴轨道 */}
-        <div className="flex flex-1 flex-col justify-center gap-0.5">
+        <div className="relative flex flex-1 flex-col justify-center gap-0.5">
+          {/* 里程碑悬停高光卡片：独立锚定在整个时间轴容器上方，完全不遮挡滑块与波形图 */}
+          {hoveredMilestoneIdx !== null &&
+            resolvedMilestones[hoveredMilestoneIdx] &&
+            (() => {
+              const item = resolvedMilestones[hoveredMilestoneIdx];
+              const style = getMilestoneStyle(item.milestone.kind);
+              const Icon = style.Icon;
+              return (
+                <div
+                  className="pointer-events-none absolute bottom-[calc(100%+20px)] z-30 w-64 rounded-xl border border-slate-700/90 bg-slate-950/95 p-2.5 text-left shadow-2xl backdrop-blur-md"
+                  style={
+                    item.percent < 18
+                      ? { left: '0%' }
+                      : item.percent > 82
+                        ? { right: '0%' }
+                        : { left: `${item.percent}%`, transform: 'translateX(-50%)' }
+                  }
+                >
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${style.badge}`}
+                    >
+                      <Icon className="h-2.5 w-2.5" />
+                      {item.milestone.title}
+                    </span>
+                    <span className="font-mono text-[10px] text-slate-500">{item.dateLabel}</span>
+                  </div>
+                  {item.milestone.description && (
+                    <p className="mt-1.5 line-clamp-2 font-mono text-[11px] text-slate-300">
+                      {item.milestone.description}
+                    </p>
+                  )}
+                  <div className="mt-1 font-mono text-[10px] text-cyan-400/90">
+                    Click to jump to Commit #{item.commitIndex + 1}
+                  </div>
+                </div>
+              );
+            })()}
+
           {/* Commit 活跃度面积波形图（Sparkline，支持点击与拖拽拖动至任意波峰） */}
           {sparkline && (
             <svg
@@ -357,16 +396,8 @@ export function TimelineBar({
             {/* 里程碑高光标记点 */}
             {resolvedMilestones.map((item, idx) => {
               const style = getMilestoneStyle(item.milestone.kind);
-              const Icon = style.Icon;
-              const isHovered = hoveredMilestoneIdx === idx;
               const isActive = commitIndex === item.commitIndex;
               const isReached = commitIndex >= item.commitIndex;
-              const tooltipAlignClass =
-                item.percent < 16
-                  ? 'left-0 translate-x-0'
-                  : item.percent > 84
-                    ? 'right-0 translate-x-0'
-                    : 'left-1/2 -translate-x-1/2';
 
               return (
                 <div
@@ -376,49 +407,24 @@ export function TimelineBar({
                   onMouseEnter={() => setHoveredMilestoneIdx(idx)}
                   onMouseLeave={() => setHoveredMilestoneIdx((prev) => (prev === idx ? null : prev))}
                 >
-                {/* 悬停高光卡片 */}
-                {isHovered && (
-                  <div
-                    className={`pointer-events-none absolute bottom-5 z-30 w-60 rounded-xl border border-slate-700/90 bg-slate-950/95 p-2.5 text-left shadow-2xl backdrop-blur-md ${tooltipAlignClass}`}
-                  >
-                    <div className="flex items-center justify-between gap-1.5">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${style.badge}`}
-                      >
-                        <Icon className="h-2.5 w-2.5" />
-                        {item.milestone.title}
-                      </span>
-                      <span className="font-mono text-[10px] text-slate-500">{item.dateLabel}</span>
-                    </div>
-                    {item.milestone.description && (
-                      <p className="mt-1.5 line-clamp-2 font-mono text-[11px] text-slate-300">
-                        {item.milestone.description}
-                      </p>
-                    )}
-                    <div className="mt-1 font-mono text-[10px] text-cyan-400/90">
-                      Click to jump to Commit #{item.commitIndex + 1}
-                    </div>
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSeekToCommit(item.commitIndex);
-                  }}
-                  aria-label={`Jump to milestone: ${item.milestone.title}`}
-                  className={`flex h-3.5 w-3.5 items-center justify-center rounded-full transition-transform hover:scale-135 ${
-                    isActive ? 'scale-125' : ''
-                  }`}
-                >
-                  <span
-                    className={`block h-2.5 w-2.5 rotate-45 rounded-[2px] ring-2 transition ${style.dot} ${
-                      isReached ? 'opacity-100' : 'opacity-70 hover:opacity-100'
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSeekToCommit(item.commitIndex);
+                    }}
+                    aria-label={`Jump to milestone: ${item.milestone.title}`}
+                    className={`flex h-3.5 w-3.5 items-center justify-center rounded-full transition-transform hover:scale-135 ${
+                      isActive ? 'scale-125' : ''
                     }`}
-                  />
-                </button>
-              </div>
+                  >
+                    <span
+                      className={`block h-2.5 w-2.5 rotate-45 rounded-[2px] ring-2 transition ${style.dot} ${
+                        isReached ? 'opacity-100' : 'opacity-70 hover:opacity-100'
+                      }`}
+                    />
+                  </button>
+                </div>
               );
             })}
           </div>
