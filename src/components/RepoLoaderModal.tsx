@@ -48,9 +48,12 @@ interface RepoLoaderModalProps {
   isMockMode: boolean;
   onClose: () => void;
   onSelectMock: () => void;
-  onSelectOfflineDemo: (dataset: RepoDataset) => void;
+  onSelectOfflineDemo: (dataset: RepoDataset, slug?: string) => void;
   onSelectLocalDataset: (dataset: RepoDataset) => void;
-  onLoadedDataset: (dataset: RepoDataset, meta: { fromCache: boolean; rateLimit: RateLimitInfo }) => void;
+  onLoadedDataset: (
+    dataset: RepoDataset,
+    meta: { fromCache: boolean; rateLimit: RateLimitInfo; limit: number }
+  ) => void;
 }
 
 export function RepoLoaderModal({
@@ -86,6 +89,9 @@ export function RepoLoaderModal({
 
   useEffect(() => {
     if (open) {
+      if (!isMockMode && currentRepoFullName) {
+        setRepoInput(currentRepoFullName);
+      }
       let active = true;
       void fetchOfflineDemoManifest().then((entries) => {
         if (active) setOfflineDemos(entries);
@@ -100,7 +106,7 @@ export function RepoLoaderModal({
     setLoadingOfflineSlug(null);
     setError(null);
     setProgress(null);
-  }, [open]);
+  }, [currentRepoFullName, isMockMode, open]);
 
   if (!open) return null;
 
@@ -111,7 +117,7 @@ export function RepoLoaderModal({
     setLoadingOfflineSlug(entry.slug);
     try {
       const dataset = await loadOfflineDemoDataset(entry);
-      onSelectOfflineDemo(dataset);
+      onSelectOfflineDemo(dataset, entry.slug);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load offline repository.');
@@ -152,6 +158,7 @@ export function RepoLoaderModal({
       onLoadedDataset(result.dataset, {
         fromCache: result.fromCache,
         rateLimit: result.rateLimit,
+        limit: commitLimit,
       });
       onClose();
     } catch (err) {

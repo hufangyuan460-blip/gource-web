@@ -8,6 +8,7 @@ import {
   Crosshair,
   ExternalLink,
   FileCode2,
+  Film,
   Flame,
   Folder,
   FolderTree,
@@ -40,7 +41,13 @@ import {
   isWebmRecordingSupported,
 } from './recorder/webmRecorder';
 import { parseLocalRepoText } from './services/gitLogParser';
-import { fetchGitHubRepoDataset, type RateLimitInfo } from './services/github';
+import {
+  fetchGitHubRepoDataset,
+  getCachedRepoDataset,
+  getSavedGitHubToken,
+  parseRepoInput,
+  type RateLimitInfo,
+} from './services/github';
 import {
   fetchOfflineDemoManifest,
   loadOfflineDemoByFile,
@@ -54,6 +61,9 @@ export default function App() {
   const soundEngineRef = useRef<GourceSoundEngine | null>(null);
   const recorderRef = useRef<CanvasWebmRecorder | null>(null);
   const autoStopTimerRef = useRef<number | null>(null);
+  const clipStopTimerRef = useRef<number | null>(null);
+  const recordingTargetSecRef = useRef<number | null>(null);
+  const stopRecordingRef = useRef<() => Promise<void>>(async () => {});
 
   const [dataset, setDataset] = useState<RepoDataset>(MOCK_REPO_DATASET);
   const [isMockMode, setIsMockMode] = useState(true);
@@ -68,6 +78,7 @@ export default function App() {
 
   const [isRecording, setIsRecording] = useState(false);
   const [recordingRestarted, setRecordingRestarted] = useState(false);
+  const [recordingTargetSec, setRecordingTargetSec] = useState<number | null>(null);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [recordNotice, setRecordNotice] = useState<{
     type: 'success' | 'error';
@@ -173,25 +184,49 @@ export default function App() {
         }
       })();
     } else if (repoParam) {
-      // 实时拉取 GitHub 仓库耗时较长，先播离线默认数据避免黑屏等待，拉取完成后无缝切换
-      void loadDefaultOfflineZustand();
-      void (async () => {
-        try {
-          const result = await fetchGitHubRepoDataset(repoParam, {
-            signal: controller.signal,
-          });
-          if (controller.signal.aborted) return;
-          setDataset(result.dataset);
-          setIsMockMode(false);
-          setSourceBadge(result.fromCache ? 'CACHE' : 'LIVE');
-          if (result.rateLimit.remaining !== null) {
-            setRateLimit(result.rateLimit);
+      const parsed = parseRepoInput(repoParam);
+      const savedToken = getSavedGitHubToken();
+      const rawLimit = Number(params.get('limit'));
+      const resolvedLimit =
+        Number.isFinite(rawLimit) && rawLimit > 0
+          ? Math.max(5, Math.min(100, Math.round(rawLimit)))
+          : savedToken
+            ? 50
+            : 25;
+
+      // 优先同步命中 localStorage 缓存：刷新页面零网络请求、秒开恢复
+      const cachedDataset = parsed
+        ? getCachedRepoDataset(parsed.owner, parsed.repo, resolvedLimit)
+        : null;
+
+      if (cachedDataset) {
+        setDataset(cachedDataset);
+        setIsMockMode(false);
+        setSourceBadge('CACHE');
+        engine.loadDataset(cachedDataset, true);
+      } else {
+        // 未命中缓存时先播离线默认数据避免黑屏等待，拉取完成后无缝切换
+        void loadDefaultOfflineZustand();
+        void (async () => {
+          try {
+            const result = await fetchGitHubRepoDataset(repoParam, {
+              token: savedToken,
+              limit: resolvedLimit,
+              signal: controller.signal,
+            });
+            if (controller.signal.aborted) return;
+            setDataset(result.dataset);
+            setIsMockMode(false);
+            setSourceBadge(result.fromCache ? 'CACHE' : 'LIVE');
+            if (result.rateLimit.remaining !== null) {
+              setRateLimit(result.rateLimit);
+            }
+            engine.loadDataset(result.dataset, true);
+          } catch {
+            // 拉取失败时保持已播出的默认离线演示，不阻塞首屏
           }
-          engine.loadDataset(result.dataset, true);
-        } catch {
-          // 拉取失败时保持已播出的默认离线演示，不阻塞首屏
-        }
-      })();
+        })();
+      }
     } else {
       void loadDefaultOfflineZustand();
     }
@@ -203,6 +238,9 @@ export default function App() {
       window.removeEventListener('keydown', unlockAudio);
       if (autoStopTimerRef.current !== null) {
         window.clearTimeout(autoStopTimerRef.current);
+      }
+      if (clipStopTimerRef.current !== null) {
+        window.clearTimeout(clipStopTimerRef.current);
       }
       recorderRef.current?.cancel();
       recorderRef.current = null;
@@ -241,22 +279,51 @@ export default function App() {
     }, 3600);
   }, []);
 
+  const syncUrlParams = useCallback((next: { repo?: string; limit?: number; demo?: string }) => {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('repo');
+      url.searchParams.delete('limit');
+      url.searchParams.delete('demo');
+      if (next.repo) {
+        url.searchParams.set('repo', next.repo);
+        if (next.limit) {
+          url.searchParams.set('limit', String(next.limit));
+        }
+      } else if (next.demo) {
+        url.searchParams.set('demo', next.demo);
+      }
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      // 忽略异常环境下的 history 操作
+    }
+  }, []);
+
   const stopRecordingAndDownload = useCallback(async () => {
     if (autoStopTimerRef.current !== null) {
       window.clearTimeout(autoStopTimerRef.current);
       autoStopTimerRef.current = null;
     }
+    if (clipStopTimerRef.current !== null) {
+      window.clearTimeout(clipStopTimerRef.current);
+      clipStopTimerRef.current = null;
+    }
 
     const recorder = recorderRef.current;
     if (!recorder || !recorder.isRecording) return;
 
+    const targetSec = recordingTargetSecRef.current;
+    recordingTargetSecRef.current = null;
     engineRef.current?.setRecordingOverlay(false);
     setIsRecording(false);
     setRecordingRestarted(false);
+    setRecordingTargetSec(null);
 
     try {
       const blob = await recorder.stop();
-      const filename = buildWebmFilename(dataset.repo.fullName);
+      const baseName = buildWebmFilename(dataset.repo.fullName);
+      const filename =
+        targetSec !== null ? baseName.replace(/\.webm$/i, `-${targetSec}s-clip.webm`) : baseName;
       downloadWebmBlob(blob, filename);
       showRecordNotice('success', `Exported ${filename} (${formatBytes(blob.size)})`);
     } catch (err) {
@@ -264,52 +331,87 @@ export default function App() {
     }
   }, [dataset.repo.fullName, showRecordNotice]);
 
-  const startWebmRecording = useCallback(() => {
-    const canvas = canvasRef.current;
-    const engine = engineRef.current;
-    if (!canvas || !engine) return;
+  useEffect(() => {
+    stopRecordingRef.current = stopRecordingAndDownload;
+  }, [stopRecordingAndDownload]);
 
-    if (!isWebmRecordingSupported()) {
-      showRecordNotice('error', 'Canvas recording is not supported in this browser. Please use the latest Chrome, Edge, or Firefox.');
-      return;
-    }
+  const startWebmRecording = useCallback(
+    (durationSec?: number) => {
+      const canvas = canvasRef.current;
+      const engine = engineRef.current;
+      if (!canvas || !engine) return;
 
-    if (!recorderRef.current) {
-      recorderRef.current = new CanvasWebmRecorder();
-    }
-
-    try {
-      // 如果已播完则从头重播；如果暂停则自动开始播放，保证录到完整动态画面
-      const willRestart = snapshot.totalCommits > 0 && snapshot.commitIndex >= snapshot.totalCommits - 1;
-      if (willRestart) {
-        engine.restart();
-      } else if (!snapshot.isPlaying) {
-        engine.play();
+      if (!isWebmRecordingSupported()) {
+        showRecordNotice(
+          'error',
+          'Canvas recording is not supported in this browser. Please use the latest Chrome, Edge, or Firefox.'
+        );
+        return;
       }
 
-      engine.setRecordingOverlay(true);
-      const audioStream = soundMuted ? null : soundEngineRef.current?.getRecordingStream() ?? null;
-      recorderRef.current.start(canvas, {
-        fps: 60,
-        videoBitsPerSecond: 6_000_000,
-        audioStream,
-        onError: (err) => {
-          engine.setRecordingOverlay(false);
-          setIsRecording(false);
-          setRecordingRestarted(false);
-          showRecordNotice('error', err.message);
-        },
-      });
-      setRecordingRestarted(willRestart);
-      setRecordingSeconds(0);
-      setIsRecording(true);
-    } catch (err) {
-      engine.setRecordingOverlay(false);
-      setIsRecording(false);
-      setRecordingRestarted(false);
-      showRecordNotice('error', err instanceof Error ? err.message : 'Unable to start recording.');
-    }
-  }, [showRecordNotice, snapshot.commitIndex, snapshot.isPlaying, snapshot.totalCommits, soundMuted]);
+      if (!recorderRef.current) {
+        recorderRef.current = new CanvasWebmRecorder();
+      }
+
+      try {
+        if (clipStopTimerRef.current !== null) {
+          window.clearTimeout(clipStopTimerRef.current);
+          clipStopTimerRef.current = null;
+        }
+
+        // 如果已播完则从头重播；如果暂停则自动开始播放，保证录到完整动态画面
+        const willRestart =
+          snapshot.totalCommits > 0 && snapshot.commitIndex >= snapshot.totalCommits - 1;
+        if (willRestart) {
+          engine.restart();
+        } else if (!snapshot.isPlaying) {
+          engine.play();
+        }
+
+        engine.setRecordingOverlay(true);
+        const audioStream = soundMuted ? null : soundEngineRef.current?.getRecordingStream() ?? null;
+        recorderRef.current.start(canvas, {
+          fps: 60,
+          videoBitsPerSecond: 6_000_000,
+          audioStream,
+          onError: (err) => {
+            if (clipStopTimerRef.current !== null) {
+              window.clearTimeout(clipStopTimerRef.current);
+              clipStopTimerRef.current = null;
+            }
+            recordingTargetSecRef.current = null;
+            engine.setRecordingOverlay(false);
+            setIsRecording(false);
+            setRecordingRestarted(false);
+            setRecordingTargetSec(null);
+            showRecordNotice('error', err.message);
+          },
+        });
+
+        const targetSec = durationSec ?? null;
+        recordingTargetSecRef.current = targetSec;
+        setRecordingTargetSec(targetSec);
+        setRecordingRestarted(willRestart);
+        setRecordingSeconds(0);
+        setIsRecording(true);
+
+        if (targetSec !== null) {
+          clipStopTimerRef.current = window.setTimeout(() => {
+            clipStopTimerRef.current = null;
+            void stopRecordingRef.current();
+          }, targetSec * 1000);
+        }
+      } catch (err) {
+        recordingTargetSecRef.current = null;
+        engine.setRecordingOverlay(false);
+        setIsRecording(false);
+        setRecordingRestarted(false);
+        setRecordingTargetSec(null);
+        showRecordNotice('error', err instanceof Error ? err.message : 'Unable to start recording.');
+      }
+    },
+    [showRecordNotice, snapshot.commitIndex, snapshot.isPlaying, snapshot.totalCommits, soundMuted]
+  );
 
   // 录制计时器
   useEffect(() => {
@@ -435,16 +537,23 @@ export default function App() {
       window.clearTimeout(autoStopTimerRef.current);
       autoStopTimerRef.current = null;
     }
+    if (clipStopTimerRef.current !== null) {
+      window.clearTimeout(clipStopTimerRef.current);
+      clipStopTimerRef.current = null;
+    }
+    recordingTargetSecRef.current = null;
+    setRecordingTargetSec(null);
     if (recorderRef.current?.isRecording) {
       recorderRef.current.cancel();
       engineRef.current?.setRecordingOverlay(false);
       setIsRecording(false);
+      setRecordingRestarted(false);
     }
   }, []);
 
   const handleLoadedDataset = (
     nextDataset: RepoDataset,
-    meta: { fromCache: boolean; rateLimit: RateLimitInfo }
+    meta: { fromCache: boolean; rateLimit: RateLimitInfo; limit: number }
   ) => {
     cancelRecordingIfActive();
     setDataset(nextDataset);
@@ -453,6 +562,7 @@ export default function App() {
     if (meta.rateLimit.remaining !== null) {
       setRateLimit(meta.rateLimit);
     }
+    syncUrlParams({ repo: nextDataset.repo.fullName, limit: meta.limit });
     engineRef.current?.loadDataset(nextDataset, true);
   };
 
@@ -461,14 +571,16 @@ export default function App() {
     setDataset(MOCK_REPO_DATASET);
     setIsMockMode(true);
     setSourceBadge('DEMO');
+    syncUrlParams({});
     engineRef.current?.loadDataset(MOCK_REPO_DATASET, true);
   };
 
-  const handleSelectOfflineDemo = (nextDataset: RepoDataset) => {
+  const handleSelectOfflineDemo = (nextDataset: RepoDataset, slug?: string) => {
     cancelRecordingIfActive();
     setDataset(nextDataset);
     setIsMockMode(false);
     setSourceBadge('OFFLINE');
+    syncUrlParams(slug ? { demo: slug } : {});
     engineRef.current?.loadDataset(nextDataset, true);
   };
 
@@ -477,6 +589,7 @@ export default function App() {
     setDataset(nextDataset);
     setIsMockMode(true);
     setSourceBadge('LOCAL');
+    syncUrlParams({});
     engineRef.current?.loadDataset(nextDataset, true);
     showRecordNotice(
       'success',
@@ -665,9 +778,11 @@ export default function App() {
                   <span>
                     <strong className="font-mono font-semibold text-rose-200">REC</strong>
                     {' · '}
-                    {recordingRestarted
-                      ? 'Recording from Commit #1 — .webm auto-downloads when playback ends, or click Stop anytime'
-                      : 'Recording 60fps .webm — file auto-downloads when playback ends, or click Stop anytime'}
+                    {recordingTargetSec !== null
+                      ? `Recording ${recordingTargetSec}s highlight clip — auto-downloads in ${Math.max(0, recordingTargetSec - recordingSeconds)}s, or click Stop anytime`
+                      : recordingRestarted
+                        ? 'Recording from Commit #1 — .webm auto-downloads when playback ends, or click Stop anytime'
+                        : 'Recording 60fps .webm — file auto-downloads when playback ends, or click Stop anytime'}
                   </span>
                 </div>
               ) : recordNotice ? (
@@ -802,6 +917,18 @@ export default function App() {
             <span className="hidden 2xl:inline">Snapshot</span>
           </button>
 
+          {!isRecording && (
+            <button
+              type="button"
+              onClick={() => startWebmRecording(15)}
+              className="flex items-center gap-1.5 rounded-lg border border-amber-400/45 bg-amber-500/15 px-2.5 py-1.5 text-xs font-medium text-amber-200 backdrop-blur-md transition hover:border-amber-300 hover:bg-amber-500/25 sm:px-3"
+              title="Record a 15-second 60fps .webm highlight clip (auto-stops & downloads at 15s)"
+            >
+              <Film className="h-3.5 w-3.5" />
+              <span>15s Clip</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => {
@@ -818,15 +945,19 @@ export default function App() {
             }`}
             title={
               isRecording
-                ? 'Click to stop & download .webm video (also auto-downloads at the end)'
-                : 'Record 60fps .webm locally — replays from start if finished and auto-downloads when done'
+                ? 'Click to stop & download .webm video (also auto-downloads when finished)'
+                : 'Record full 60fps .webm locally — replays from start if finished and auto-downloads when done'
             }
           >
             {isRecording ? (
               <>
                 <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" />
                 <Square className="h-3 w-3 fill-current" />
-                <span className="font-mono">Stop {formatDuration(recordingSeconds)}</span>
+                <span className="font-mono">
+                  {recordingTargetSec !== null
+                    ? `Stop ${formatDuration(Math.min(recordingSeconds, recordingTargetSec))}/${formatDuration(recordingTargetSec)}`
+                    : `Stop ${formatDuration(recordingSeconds)}`}
+                </span>
               </>
             ) : (
               <>
