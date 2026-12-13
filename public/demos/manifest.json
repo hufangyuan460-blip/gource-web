@@ -1,36 +1,36 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11T00:00:00Z",
+  "updatedAt": "2026-12-13T03:25:21.738Z",
   "demos": [
     {
       "slug": "zustand",
       "fullName": "pmndrs/zustand",
       "tag": "Minimal React State",
-      "description": "Bear necessities for state management in React",
-      "stars": 52400,
-      "commitCount": 14,
+      "description": "🐻 Bear necessities for state management in React",
+      "stars": 59180,
+      "commitCount": 100,
       "file": "zustand.json",
-      "generatedAt": "2026-12-11T00:00:00Z"
+      "generatedAt": "2026-12-13T03:24:51.413Z"
     },
     {
       "slug": "zod",
       "fullName": "colinhacks/zod",
       "tag": "TypeScript Schema Validation",
       "description": "TypeScript-first schema validation with static type inference",
-      "stars": 38200,
-      "commitCount": 14,
+      "stars": 44604,
+      "commitCount": 100,
       "file": "zod.json",
-      "generatedAt": "2026-12-11T00:00:00Z"
+      "generatedAt": "2026-12-13T03:25:06.553Z"
     },
     {
       "slug": "preact",
       "fullName": "preactjs/preact",
       "tag": "Lightweight React Alternative",
-      "description": "Fast 3kB React alternative with the same modern API",
-      "stars": 37900,
-      "commitCount": 14,
+      "description": "⚛️ Fast 3kB React alternative with the same modern API. Components & Virtual DOM.",
+      "stars": 39049,
+      "commitCount": 100,
       "file": "preact.json",
-      "generatedAt": "2026-12-11T00:00:00Z"
+      "generatedAt": "2026-12-13T03:25:21.734Z"
     }
   ]
 }

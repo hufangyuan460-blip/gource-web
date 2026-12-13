@@ -5,198 +5,3516 @@
     "name": "zod",
     "fullName": "colinhacks/zod",
     "description": "TypeScript-first schema validation with static type inference",
-    "stars": 38200,
+    "stars": 44604,
     "defaultBranch": "main",
     "url": "https://github.com/colinhacks/zod"
   },
-  "generatedAt": "2026-12-11T00:00:00Z",
+  "generatedAt": "2026-12-13T03:25:06.553Z",
   "authors": {
-    "colinhacks": { "id": "colinhacks", "name": "Colin McDonnell", "color": "#38bdf8" },
-    "jacobweisenburger": { "id": "jacobweisenburger", "name": "Jacob Weisenburger", "color": "#34d399" },
-    "scotttrinh": { "id": "scotttrinh", "name": "Scott Trinh", "color": "#c084fc" },
-    "jolyon": { "id": "jolyon", "name": "Jolyon", "color": "#fb923c" }
+    "colinhacks": {
+      "id": "colinhacks",
+      "name": "Colin McDonnell",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/3084745?v=4",
+      "color": "#f472b6"
+    },
+    "sonukapoor": {
+      "id": "sonukapoor",
+      "name": "Sonu Kapoor",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/59734?v=4",
+      "color": "#fb923c"
+    },
+    "ismoil77": {
+      "id": "ismoil77",
+      "name": "Ismoil",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/139742293?v=4",
+      "color": "#c084fc"
+    }
   },
   "commits": [
     {
-      "sha": "d400001",
-      "timestamp": 1730505600000,
-      "date": "2024-11-02T00:00:00Z",
+      "sha": "3b15499",
+      "timestamp": 1788961250000,
+      "date": "2026-09-09T13:40:50Z",
+      "authorId": "ismoil77",
+      "message": "feat(lang): add Tajik (`tg`) locale",
+      "files": [
+        {
+          "path": "packages/docs/content/error-customization.mdx",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/jsr.json",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/locales/tg.test.ts",
+          "action": "A",
+          "changes": 52
+        },
+        {
+          "path": "packages/zod/src/v4/locales/index.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/tg.ts",
+          "action": "A",
+          "changes": 134
+        }
+      ]
+    },
+    {
+      "sha": "f7fd554",
+      "timestamp": 1788969570000,
+      "date": "2026-09-09T15:59:30Z",
       "authorId": "colinhacks",
-      "message": "chore: initialize zod v4 monorepo workspace",
+      "message": "perf(v4): drop the lookaheads from the email regex (#6573)",
       "files": [
-        { "path": "package.json", "action": "A", "changes": 70 },
-        { "path": "tsconfig.json", "action": "A", "changes": 32 },
-        { "path": "README.md", "action": "A", "changes": 128 }
+        {
+          "path": "packages/zod/src/v4/classic/tests/continuability.test.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/template-literal.test.ts",
+          "action": "M",
+          "changes": 10
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/zod/src/v4/core/regexes.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/email-regex.test.ts",
+          "action": "A",
+          "changes": 140
+        }
       ]
     },
     {
-      "sha": "d400002",
-      "timestamp": 1730764800000,
-      "date": "2024-11-05T00:00:00Z",
+      "sha": "f9465d4",
+      "timestamp": 1788969626000,
+      "date": "2026-09-09T16:00:26Z",
       "authorId": "colinhacks",
-      "message": "feat(core): build schema primitives & static type inference",
+      "message": "docs: reconcile the sponsor listings with active sponsorships (#6576)",
       "files": [
-        { "path": "src/index.ts", "action": "A", "changes": 28 },
-        { "path": "src/types.ts", "action": "A", "changes": 420 },
-        { "path": "src/ZodError.ts", "action": "A", "changes": 190 },
-        { "path": "src/external.ts", "action": "A", "changes": 35 }
+        {
+          "path": "packages/docs-v3/home.md",
+          "action": "M",
+          "changes": 196
+        },
+        {
+          "path": "packages/docs/components/bronze.tsx",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "packages/docs/components/gold.tsx",
+          "action": "M",
+          "changes": 21
+        },
+        {
+          "path": "packages/docs/components/platinum.tsx",
+          "action": "M",
+          "changes": 8
+        },
+        {
+          "path": "packages/docs/components/silver.tsx",
+          "action": "M",
+          "changes": 36
+        }
       ]
     },
     {
-      "sha": "d400003",
-      "timestamp": 1731110400000,
-      "date": "2024-11-09T00:00:00Z",
+      "sha": "213ee75",
+      "timestamp": 1788971509000,
+      "date": "2026-09-09T16:31:49Z",
       "authorId": "colinhacks",
-      "message": "feat(helpers): add parseUtil, errorUtil & enumUtil",
+      "message": "feat(compile): add z.withParser for externally generated parsers (#6575)",
       "files": [
-        { "path": "src/helpers/parseUtil.ts", "action": "A", "changes": 145 },
-        { "path": "src/helpers/errorUtil.ts", "action": "A", "changes": 92 },
-        { "path": "src/helpers/enumUtil.ts", "action": "A", "changes": 60 },
-        { "path": "src/helpers/typeAliases.ts", "action": "A", "changes": 54 },
-        { "path": "src/helpers/util.ts", "action": "A", "changes": 118 },
-        { "path": "src/locales/en.ts", "action": "A", "changes": 168 }
+        {
+          "path": "packages/zod/src/v4/classic/external.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "action": "M",
+          "changes": 110
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/compile.test.ts",
+          "action": "M",
+          "changes": 82
+        },
+        {
+          "path": "packages/zod/src/v4/mini/external.ts",
+          "action": "M",
+          "changes": 2
+        }
       ]
     },
     {
-      "sha": "d400004",
-      "timestamp": 1731456000000,
-      "date": "2024-11-13T00:00:00Z",
-      "authorId": "jacobweisenburger",
-      "message": "feat(coerce): add z.coerce primitives for strings & dates",
-      "files": [
-        { "path": "src/types.ts", "action": "M", "changes": 86 },
-        { "path": "src/tests/coerce.test.ts", "action": "A", "changes": 140 },
-        { "path": "src/tests/string.test.ts", "action": "A", "changes": 210 }
-      ]
-    },
-    {
-      "sha": "d400005",
-      "timestamp": 1731801600000,
-      "date": "2024-11-17T00:00:00Z",
-      "authorId": "scotttrinh",
-      "message": "feat(object): support strict, passthrough & catchall modes",
-      "files": [
-        { "path": "src/tests/object.test.ts", "action": "A", "changes": 225 },
-        { "path": "src/tests/union.test.ts", "action": "A", "changes": 132 },
-        { "path": "src/tests/discriminated-unions.test.ts", "action": "A", "changes": 160 }
-      ]
-    },
-    {
-      "sha": "d400006",
-      "timestamp": 1732147200000,
-      "date": "2024-11-21T00:00:00Z",
+      "sha": "6de10dc",
+      "timestamp": 1788973702000,
+      "date": "2026-09-09T17:08:22Z",
       "authorId": "colinhacks",
-      "message": "feat(async): support async refinements & transforms",
+      "message": "docs: reconcile the sponsor listings against every active sponsorship (#6579)",
       "files": [
-        { "path": "src/helpers/parseUtil.ts", "action": "M", "changes": 72 },
-        { "path": "src/tests/async-refinements.test.ts", "action": "A", "changes": 148 },
-        { "path": "src/tests/transformer.test.ts", "action": "A", "changes": 156 }
+        {
+          "path": "packages/docs-v3/home.md",
+          "action": "M",
+          "changes": 37
+        },
+        {
+          "path": "packages/docs/components/bronze.tsx",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "packages/docs/components/gold.tsx",
+          "action": "M",
+          "changes": 13
+        },
+        {
+          "path": "packages/docs/components/platinum.tsx",
+          "action": "M",
+          "changes": 13
+        },
+        {
+          "path": "packages/docs/components/silver.tsx",
+          "action": "M",
+          "changes": 6
+        }
       ]
     },
     {
-      "sha": "d400007",
-      "timestamp": 1732492800000,
-      "date": "2024-11-25T00:00:00Z",
-      "authorId": "jolyon",
-      "message": "feat(benchmarks): add object & union throughput benchmarks",
-      "files": [
-        { "path": "src/benchmarks/object.ts", "action": "A", "changes": 88 },
-        { "path": "src/benchmarks/string.ts", "action": "A", "changes": 64 },
-        { "path": "src/benchmarks/union.ts", "action": "A", "changes": 76 }
-      ]
-    },
-    {
-      "sha": "d400008",
-      "timestamp": 1732924800000,
-      "date": "2024-11-30T00:00:00Z",
+      "sha": "661673a",
+      "timestamp": 1788974168000,
+      "date": "2026-09-09T17:16:08Z",
       "authorId": "colinhacks",
-      "message": "feat(json-schema): add built-in JSON Schema converter",
+      "message": "docs: make the 9thCO logo visible on the light theme",
       "files": [
-        { "path": "src/json-schema/toJsonSchema.ts", "action": "A", "changes": 215 },
-        { "path": "src/json-schema/types.ts", "action": "A", "changes": 96 },
-        { "path": "src/tests/json-schema.test.ts", "action": "A", "changes": 144 }
+        {
+          "path": "packages/docs/components/silver.tsx",
+          "action": "M",
+          "changes": 14
+        }
       ]
     },
     {
-      "sha": "d400009",
-      "timestamp": 1733356800000,
-      "date": "2024-12-05T00:00:00Z",
-      "authorId": "scotttrinh",
-      "message": "fix(error): format nested path issues cleanly",
-      "files": [
-        { "path": "src/ZodError.ts", "action": "M", "changes": 48 },
-        { "path": "src/tests/error.test.ts", "action": "A", "changes": 136 }
-      ]
-    },
-    {
-      "sha": "d400010",
-      "timestamp": 1733788800000,
-      "date": "2024-12-10T00:00:00Z",
-      "authorId": "jacobweisenburger",
-      "message": "docs: add error handling & custom error map documentation",
-      "files": [
-        { "path": "ERROR_HANDLING.md", "action": "A", "changes": 182 },
-        { "path": "MIGRATION.md", "action": "A", "changes": 114 },
-        { "path": "README.md", "action": "M", "changes": 64 }
-      ]
-    },
-    {
-      "sha": "d400011",
-      "timestamp": 1734220800000,
-      "date": "2024-12-15T00:00:00Z",
+      "sha": "1c51cbe",
+      "timestamp": 1788974472000,
+      "date": "2026-09-09T17:21:12Z",
       "authorId": "colinhacks",
-      "message": "perf(core): fast-path primitive validation & zero-alloc safeParse",
+      "message": "4.6.0",
       "files": [
-        { "path": "src/types.ts", "action": "M", "changes": 134 },
-        { "path": "src/helpers/parseUtil.ts", "action": "M", "changes": 58 }
+        {
+          "path": "packages/mini/jsr.json",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/mini/package.json",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/zod/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/versions.ts",
+          "action": "M",
+          "changes": 4
+        }
       ]
     },
     {
-      "sha": "d400012",
-      "timestamp": 1734739200000,
-      "date": "2024-12-21T00:00:00Z",
-      "authorId": "jolyon",
-      "message": "ci: add vitest, eslint & deno compatibility workflow",
-      "files": [
-        { "path": ".github/workflows/ci.yml", "action": "A", "changes": 72 },
-        { "path": ".github/workflows/publish.yml", "action": "A", "changes": 48 }
-      ]
-    },
-    {
-      "sha": "d400013",
-      "timestamp": 1735257600000,
-      "date": "2024-12-27T00:00:00Z",
+      "sha": "c532d76",
+      "timestamp": 1788975199000,
+      "date": "2026-09-09T17:33:19Z",
       "authorId": "colinhacks",
-      "message": "feat(mini): introduce tree-shakeable zod/mini entry",
+      "message": "test(locales): cover Tajik error branches",
       "files": [
-        { "path": "src/mini/index.ts", "action": "A", "changes": 124 },
-        { "path": "src/mini/schemas.ts", "action": "A", "changes": 186 },
-        { "path": "src/tests/mini.test.ts", "action": "A", "changes": 110 }
+        {
+          "path": "packages/zod/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/locales/tg.test.ts",
+          "action": "M",
+          "changes": 35
+        },
+        {
+          "path": "packages/zod/src/v4/locales/tg.ts",
+          "action": "M",
+          "changes": 2
+        }
       ]
     },
     {
-      "sha": "d400014",
-      "timestamp": 1735776000000,
-      "date": "2025-01-02T00:00:00Z",
+      "sha": "574d480",
+      "timestamp": 1788976000000,
+      "date": "2026-09-09T17:46:40Z",
       "authorId": "colinhacks",
-      "message": "release: v3.24.1 & zod/mini preview",
+      "message": "fix(locales): clarify Tajik discriminator value message",
       "files": [
-        { "path": "package.json", "action": "M", "changes": 6 },
-        { "path": "CHANGELOG.md", "action": "A", "changes": 108 }
+        {
+          "path": "packages/zod/src/v4/core/tests/locales/tg.test.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/locales/tg.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "dd9c36f",
+      "timestamp": 1788981601000,
+      "date": "2026-09-09T19:20:01Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): defer recursive object index inference (#6580)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/recursive-types.test.ts",
+          "action": "M",
+          "changes": 45
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/zod/src/v4/mini/tests/recursive-types.test.ts",
+          "action": "M",
+          "changes": 16
+        }
+      ]
+    },
+    {
+      "sha": "b12aa52",
+      "timestamp": 1788981634000,
+      "date": "2026-09-09T19:20:34Z",
+      "authorId": "colinhacks",
+      "message": "fix: preserve unique tags with defaulted discriminators (#6582)",
+      "files": [
+        {
+          "path": "packages/docs/content/api.mdx",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/discriminated-unions.test.ts",
+          "action": "M",
+          "changes": 118
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 62
+        }
+      ]
+    },
+    {
+      "sha": "2efa8b8",
+      "timestamp": 1788983092000,
+      "date": "2026-09-09T19:44:52Z",
+      "authorId": "colinhacks",
+      "message": "ci: give the npm wait a real budget and drop the back-publish path (#6583)",
+      "files": [
+        {
+          "path": ".github/workflows/release.yml",
+          "action": "M",
+          "changes": 112
+        }
+      ]
+    },
+    {
+      "sha": "62311eb",
+      "timestamp": 1788983149000,
+      "date": "2026-09-09T19:45:49Z",
+      "authorId": "colinhacks",
+      "message": "4.6.1",
+      "files": [
+        {
+          "path": "packages/mini/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/mini/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/versions.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "a00c3f3",
+      "timestamp": 1789058163000,
+      "date": "2026-09-10T16:36:03Z",
+      "authorId": "colinhacks",
+      "message": "docs: use Trigger.dev's brand-kit lockups for the platinum card",
+      "files": [
+        {
+          "path": "packages/docs-v3/home.md",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/docs/components/platinum.tsx",
+          "action": "M",
+          "changes": 6
+        }
+      ]
+    },
+    {
+      "sha": "0c483c5",
+      "timestamp": 1789066801000,
+      "date": "2026-09-10T19:00:01Z",
+      "authorId": "colinhacks",
+      "message": "docs: Zod 4.6 announcement post (#6546)",
+      "files": [
+        {
+          "path": "packages/bench/validate-vs-safeparse.ts",
+          "action": "A",
+          "changes": 315
+        },
+        {
+          "path": "packages/docs/app/layout.tsx",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "packages/docs/content/blog/zod-4-5.mdx",
+          "action": "M",
+          "changes": 29
+        },
+        {
+          "path": "packages/docs/content/blog/zod-4-6.mdx",
+          "action": "A",
+          "changes": 360
+        },
+        {
+          "path": "packages/docs/public/blog/validate-compiled-invalid-dark.svg",
+          "action": "A",
+          "changes": 1
+        },
+        {
+          "path": "packages/docs/public/blog/validate-compiled-invalid-light.svg",
+          "action": "A",
+          "changes": 1
+        },
+        {
+          "path": "packages/docs/public/blog/validate-compiled-invalid.svg",
+          "action": "A",
+          "changes": 1
+        },
+        {
+          "path": "packages/docs/public/blog/validate-invalid-dark.svg",
+          "action": "A",
+          "changes": 1
+        },
+        {
+          "path": "packages/docs/public/blog/validate-invalid-light.svg",
+          "action": "A",
+          "changes": 1
+        },
+        {
+          "path": "packages/docs/public/blog/validate-invalid.svg",
+          "action": "A",
+          "changes": 1
+        }
+      ]
+    },
+    {
+      "sha": "9446b5c",
+      "timestamp": 1789068999000,
+      "date": "2026-09-10T19:36:39Z",
+      "authorId": "colinhacks",
+      "message": "fix: preserve undefined prefault outputs and object keys (#6587)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/prefault.test.ts",
+          "action": "M",
+          "changes": 70
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "action": "M",
+          "changes": 14
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 18
+        },
+        {
+          "path": "packages/zod/src/v4/mini/schemas.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/mini/tests/index.test.ts",
+          "action": "M",
+          "changes": 22
+        }
+      ]
+    },
+    {
+      "sha": "e359f73",
+      "timestamp": 1789069179000,
+      "date": "2026-09-10T19:39:39Z",
+      "authorId": "colinhacks",
+      "message": "4.6.2",
+      "files": [
+        {
+          "path": "packages/mini/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/mini/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/versions.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "46da957",
+      "timestamp": 1789143116000,
+      "date": "2026-09-11T16:11:56Z",
+      "authorId": "colinhacks",
+      "message": "docs: match the error-message examples to what the parsers emit",
+      "files": [
+        {
+          "path": "packages/docs/content/basics.mdx",
+          "action": "M",
+          "changes": 8
+        },
+        {
+          "path": "packages/zod/README.md",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "75d63ee",
+      "timestamp": 1789233799000,
+      "date": "2026-09-12T17:23:19Z",
+      "authorId": "colinhacks",
+      "message": "docs: show only the .properties() method form in the 4.6 post",
+      "files": [
+        {
+          "path": "packages/docs/content/blog/zod-4-6.mdx",
+          "action": "M",
+          "changes": 13
+        }
+      ]
+    },
+    {
+      "sha": "413cce9",
+      "timestamp": 1789235970000,
+      "date": "2026-09-12T17:59:30Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): make z.properties() a check again (#6594)",
+      "files": [
+        {
+          "path": "packages/docs/content/api.mdx",
+          "action": "M",
+          "changes": 14
+        },
+        {
+          "path": "packages/treeshake/bundle-size.test.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "packages/zod/src/v4/classic/checks.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "action": "M",
+          "changes": 28
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "action": "M",
+          "changes": 13
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/firstparty.test.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/instanceof.test.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/properties.test.ts",
+          "action": "M",
+          "changes": 171
+        },
+        {
+          "path": "packages/zod/src/v4/core/api.ts",
+          "action": "M",
+          "changes": 11
+        },
+        {
+          "path": "packages/zod/src/v4/core/checks.ts",
+          "action": "M",
+          "changes": 62
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "action": "M",
+          "changes": 26
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "action": "M",
+          "changes": 50
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 99
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/zod/src/v4/core/visit.ts",
+          "action": "M",
+          "changes": 11
+        },
+        {
+          "path": "packages/zod/src/v4/mini/checks.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/mini/schemas.ts",
+          "action": "M",
+          "changes": 19
+        }
+      ]
+    },
+    {
+      "sha": "12e6272",
+      "timestamp": 1789237338000,
+      "date": "2026-09-12T18:22:18Z",
+      "authorId": "colinhacks",
+      "message": "4.6.3",
+      "files": [
+        {
+          "path": "packages/mini/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/mini/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/versions.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "ad32d75",
+      "timestamp": 1789242557000,
+      "date": "2026-09-12T19:49:17Z",
+      "authorId": "colinhacks",
+      "message": "perf: reduce validation and schema allocation overhead (#6588)",
+      "files": [
+        {
+          "path": "packages/treeshake/bundle-size.test.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/instance-footprint.test.ts",
+          "action": "M",
+          "changes": 22
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/number.test.ts",
+          "action": "M",
+          "changes": 39
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/string.test.ts",
+          "action": "M",
+          "changes": 59
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "action": "M",
+          "changes": 113
+        },
+        {
+          "path": "packages/zod/src/v4/core/api.ts",
+          "action": "M",
+          "changes": 39
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "action": "M",
+          "changes": 33
+        },
+        {
+          "path": "packages/zod/src/v4/core/core.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "action": "M",
+          "changes": 22
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 43
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+          "action": "M",
+          "changes": 35
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/compile.test.ts",
+          "action": "M",
+          "changes": 177
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/url-no-canparse.test.ts",
+          "action": "M",
+          "changes": 134
+        },
+        {
+          "path": "packages/zod/src/v4/mini/tests/index.test.ts",
+          "action": "M",
+          "changes": 56
+        }
+      ]
+    },
+    {
+      "sha": "d6bc1e3",
+      "timestamp": 1789242808000,
+      "date": "2026-09-12T19:53:28Z",
+      "authorId": "colinhacks",
+      "message": "feat: add z.currencyCode() over a vendored ISO 4217 list, refreshed weekly by CI (#6595)",
+      "files": [
+        {
+          "path": ".github/workflows/iso-4217.yml",
+          "action": "A",
+          "changes": 64
+        },
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "packages/docs/content/api.mdx",
+          "action": "M",
+          "changes": 13
+        },
+        {
+          "path": "packages/docs/content/json-schema.mdx",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/treeshake/bundle-size.test.ts",
+          "action": "M",
+          "changes": 16
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "action": "M",
+          "changes": 13
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/assignability.test.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/string.test.ts",
+          "action": "M",
+          "changes": 12
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "packages/zod/src/v4/core/regexes.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ar.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/az.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/be.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/bg.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/bn.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ca.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ckb.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/cs.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/da.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/de.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/el.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/en.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/eo.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/es.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/fa.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/fi.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/fr-CA.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/fr.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/gu.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/he.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hi.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hr.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hu.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hy.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/id.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/is.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/it.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ja.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ka.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/km.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/kn.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ko.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/lt.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/mk.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ms.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ne.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/nl.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/nn.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/no.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ota.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/pl.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ps.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/pt-BR.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/pt.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ro.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ru.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/sk.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/sl.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/sv.ts",
+          "action": "M",
+          "changes": 1
+        }
+      ]
+    },
+    {
+      "sha": "f6e1701",
+      "timestamp": 1789243193000,
+      "date": "2026-09-12T19:59:53Z",
+      "authorId": "sonukapoor",
+      "message": "chore(deps): bump next to 15.5.25 and vite to 7.3.6 (#6153)",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/docs/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 189
+        }
+      ]
+    },
+    {
+      "sha": "743aedb",
+      "timestamp": 1789244712000,
+      "date": "2026-09-12T20:25:12Z",
+      "authorId": "colinhacks",
+      "message": "4.6.4",
+      "files": [
+        {
+          "path": "packages/mini/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/mini/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/versions.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "2bb0871",
+      "timestamp": 1789252539000,
+      "date": "2026-09-12T22:35:39Z",
+      "authorId": "colinhacks",
+      "message": "chore: re-pin the integration peers to the workspace zod after the 4.6.4 bump",
+      "files": [
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 34
+        }
+      ]
+    },
+    {
+      "sha": "d2b135c",
+      "timestamp": 1789258598000,
+      "date": "2026-09-13T00:16:38Z",
+      "authorId": "colinhacks",
+      "message": "docs: add the 4.6.x patch highlights to the 4.6 post",
+      "files": [
+        {
+          "path": "packages/docs/content/blog/zod-4-6.mdx",
+          "action": "M",
+          "changes": 14
+        }
+      ]
+    },
+    {
+      "sha": "f1448f7",
+      "timestamp": 1789323986000,
+      "date": "2026-09-13T18:26:26Z",
+      "authorId": "colinhacks",
+      "message": "docs: fold the 4.6.x patch highlights into the 4.6 post's own sections",
+      "files": [
+        {
+          "path": "packages/docs/content/blog/zod-4-6.mdx",
+          "action": "M",
+          "changes": 32
+        }
+      ]
+    },
+    {
+      "sha": "de65a5c",
+      "timestamp": 1789324240000,
+      "date": "2026-09-13T18:30:40Z",
+      "authorId": "colinhacks",
+      "message": "docs: lead the properties section with the check and add a Zod Mini tab (#6598)",
+      "files": [
+        {
+          "path": "packages/docs/content/api.mdx",
+          "action": "M",
+          "changes": 52
+        }
+      ]
+    },
+    {
+      "sha": "56222cd",
+      "timestamp": 1789324246000,
+      "date": "2026-09-13T18:30:46Z",
+      "authorId": "colinhacks",
+      "message": "feat(instanceof): key the .properties() shape off the instance type (#6600)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/properties.test.ts",
+          "action": "M",
+          "changes": 19
+        }
+      ]
+    },
+    {
+      "sha": "ca0229a",
+      "timestamp": 1789324302000,
+      "date": "2026-09-13T18:31:42Z",
+      "authorId": "colinhacks",
+      "message": "Revert \"feat: add z.currencyCode() over a vendored ISO 4217 list, refreshed weekly by CI (#6595)",
+      "files": [
+        {
+          "path": ".github/workflows/iso-4217.yml",
+          "action": "D",
+          "changes": 64
+        },
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "packages/docs/content/api.mdx",
+          "action": "M",
+          "changes": 13
+        },
+        {
+          "path": "packages/docs/content/json-schema.mdx",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/treeshake/bundle-size.test.ts",
+          "action": "M",
+          "changes": 16
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "action": "M",
+          "changes": 13
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/assignability.test.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/string.test.ts",
+          "action": "M",
+          "changes": 12
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "packages/zod/src/v4/core/regexes.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ar.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/az.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/be.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/bg.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/bn.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ca.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ckb.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/cs.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/da.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/de.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/el.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/en.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/eo.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/es.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/fa.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/fi.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/fr-CA.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/fr.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/gu.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/he.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hi.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hr.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hu.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hy.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/id.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/is.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/it.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ja.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ka.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/km.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/kn.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ko.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/lt.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/mk.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ms.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ne.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/nl.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/nn.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/no.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ota.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/pl.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ps.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/pt-BR.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/pt.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ro.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ru.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/sk.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/sl.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/sv.ts",
+          "action": "M",
+          "changes": 1
+        }
+      ]
+    },
+    {
+      "sha": "59bbc03",
+      "timestamp": 1789324430000,
+      "date": "2026-09-13T18:33:50Z",
+      "authorId": "colinhacks",
+      "message": "chore: re-pin the integration peers to the workspace zod after the 4.6.5 bump",
+      "files": [
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 34
+        }
+      ]
+    },
+    {
+      "sha": "0f3f5ee",
+      "timestamp": 1789324430000,
+      "date": "2026-09-13T18:33:50Z",
+      "authorId": "colinhacks",
+      "message": "4.6.5",
+      "files": [
+        {
+          "path": "packages/mini/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/mini/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/versions.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "cc4cd4e",
+      "timestamp": 1789325224000,
+      "date": "2026-09-13T18:47:04Z",
+      "authorId": "colinhacks",
+      "message": "Revert \"Revert \"feat: add z.currencyCode() over a vendored ISO 4217 list, refreshed weekly by CI",
+      "files": [
+        {
+          "path": ".github/workflows/iso-4217.yml",
+          "action": "A",
+          "changes": 64
+        },
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "packages/docs/content/api.mdx",
+          "action": "M",
+          "changes": 13
+        },
+        {
+          "path": "packages/docs/content/json-schema.mdx",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/treeshake/bundle-size.test.ts",
+          "action": "M",
+          "changes": 16
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "action": "M",
+          "changes": 13
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/assignability.test.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/string.test.ts",
+          "action": "M",
+          "changes": 12
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "packages/zod/src/v4/core/regexes.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ar.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/az.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/be.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/bg.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/bn.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ca.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ckb.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/cs.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/da.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/de.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/el.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/en.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/eo.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/es.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/fa.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/fi.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/fr-CA.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/fr.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/gu.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/he.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hi.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hr.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hu.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hy.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/id.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/is.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/it.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ja.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ka.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/km.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/kn.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ko.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/lt.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/mk.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ms.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ne.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/nl.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/nn.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/no.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ota.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/pl.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ps.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/pt-BR.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/pt.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ro.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/ru.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/sk.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/sl.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/sv.ts",
+          "action": "M",
+          "changes": 1
+        }
+      ]
+    },
+    {
+      "sha": "0cd3af5",
+      "timestamp": 1789846089000,
+      "date": "2026-09-19T19:28:09Z",
+      "authorId": "colinhacks",
+      "message": "docs: load the en locale directly in Zod Mini",
+      "files": [
+        {
+          "path": "packages/docs/content/error-customization.mdx",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/docs/content/packages/mini.mdx",
+          "action": "M",
+          "changes": 3
+        }
+      ]
+    },
+    {
+      "sha": "9d5e60f",
+      "timestamp": 1790205539000,
+      "date": "2026-09-23T23:18:59Z",
+      "authorId": "colinhacks",
+      "message": "docs: import locales from zod/locales, not z.locales",
+      "files": [
+        {
+          "path": "packages/docs/content/error-customization.mdx",
+          "action": "M",
+          "changes": 25
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "action": "M",
+          "changes": 3
+        }
+      ]
+    },
+    {
+      "sha": "34a626f",
+      "timestamp": 1790206212000,
+      "date": "2026-09-23T23:30:12Z",
+      "authorId": "colinhacks",
+      "message": "docs: tighten the z.locales tree-shaking note",
+      "files": [
+        {
+          "path": "packages/docs/content/error-customization.mdx",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "74304ce",
+      "timestamp": 1790216940000,
+      "date": "2026-09-24T02:29:00Z",
+      "authorId": "colinhacks",
+      "message": "release: stage npm versions instead of publishing them (#6622)",
+      "files": [
+        {
+          "path": ".github/scripts/npm-stage-publish.sh",
+          "action": "A",
+          "changes": 41
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "action": "M",
+          "changes": 113
+        }
+      ]
+    },
+    {
+      "sha": "b2ef983",
+      "timestamp": 1790729973000,
+      "date": "2026-09-30T00:59:33Z",
+      "authorId": "colinhacks",
+      "message": "docs: add Code for Japan to bronze sponsors",
+      "files": [
+        {
+          "path": "packages/docs-v3/home.md",
+          "action": "M",
+          "changes": 5
+        },
+        {
+          "path": "packages/docs/components/bronze.tsx",
+          "action": "M",
+          "changes": 6
+        }
+      ]
+    },
+    {
+      "sha": "8fb2faf",
+      "timestamp": 1790779360000,
+      "date": "2026-09-30T14:42:40Z",
+      "authorId": "colinhacks",
+      "message": "docs: crop the Code for Japan logo and list it first in bronze",
+      "files": [
+        {
+          "path": "packages/docs-v3/home.md",
+          "action": "M",
+          "changes": 10
+        },
+        {
+          "path": "packages/docs/components/bronze.tsx",
+          "action": "M",
+          "changes": 12
+        },
+        {
+          "path": "packages/docs/public/sponsors/code-for-japan.png",
+          "action": "A",
+          "changes": 0
+        }
+      ]
+    },
+    {
+      "sha": "bacad51",
+      "timestamp": 1790779603000,
+      "date": "2026-09-30T14:46:43Z",
+      "authorId": "colinhacks",
+      "message": "docs: square the Code for Japan logo to match the other bronze tiles",
+      "files": [
+        {
+          "path": "packages/docs/public/sponsors/code-for-japan.png",
+          "action": "M",
+          "changes": 0
+        }
+      ]
+    },
+    {
+      "sha": "c42596b",
+      "timestamp": 1790810382000,
+      "date": "2026-09-30T23:19:42Z",
+      "authorId": "colinhacks",
+      "message": "release: hold the run on the release-approval environment until the staged versions are approved",
+      "files": [
+        {
+          "path": ".github/scripts/npm-stage-publish.sh",
+          "action": "M",
+          "changes": 13
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "action": "M",
+          "changes": 108
+        }
+      ]
+    },
+    {
+      "sha": "a2ba4a6",
+      "timestamp": 1790964533000,
+      "date": "2026-10-02T18:08:53Z",
+      "authorId": "colinhacks",
+      "message": "fix(types): declare record output and input as members, not base type arguments (#6645)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 5
+        }
+      ]
+    },
+    {
+      "sha": "a0ebf97",
+      "timestamp": 1791575422000,
+      "date": "2026-10-09T19:50:22Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): check array, set and map size bounds before parsing elements (#6652)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/array.test.ts",
+          "action": "M",
+          "changes": 27
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/map.test.ts",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/set.test.ts",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 31
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "action": "M",
+          "changes": 13
+        }
+      ]
+    },
+    {
+      "sha": "529f78d",
+      "timestamp": 1791590443000,
+      "date": "2026-10-10T00:00:43Z",
+      "authorId": "colinhacks",
+      "message": "4.6.6",
+      "files": [
+        {
+          "path": "packages/mini/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/mini/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/versions.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 34
+        }
+      ]
+    },
+    {
+      "sha": "9c21983",
+      "timestamp": 1791590962000,
+      "date": "2026-10-10T00:09:22Z",
+      "authorId": "colinhacks",
+      "message": "ci: stage at verbose so a failed OIDC token exchange says why",
+      "files": [
+        {
+          "path": ".github/scripts/npm-stage-publish.sh",
+          "action": "M",
+          "changes": 3
+        }
+      ]
+    },
+    {
+      "sha": "b500a2e",
+      "timestamp": 1791817059000,
+      "date": "2026-10-12T14:57:39Z",
+      "authorId": "colinhacks",
+      "message": "4.6.7",
+      "files": [
+        {
+          "path": "packages/mini/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/mini/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/jsr.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/versions.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 34
+        }
+      ]
+    },
+    {
+      "sha": "311cd74",
+      "timestamp": 1791915315000,
+      "date": "2026-10-13T18:15:15Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): run a record's key schema on an own __proto__ key (#6660)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/record.test.ts",
+          "action": "M",
+          "changes": 16
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "action": "M",
+          "changes": 13
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/compile.test.ts",
+          "action": "M",
+          "changes": 12
+        }
+      ]
+    },
+    {
+      "sha": "40a5dba",
+      "timestamp": 1791915357000,
+      "date": "2026-10-13T18:15:57Z",
+      "authorId": "colinhacks",
+      "message": "fix(locales): add Sizable.map to es, fr, he, hr and lt, and check Sizable parity from source (#6",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/core/tests/locales/he.test.ts",
+          "action": "M",
+          "changes": 12
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/locales/parity.test.ts",
+          "action": "M",
+          "changes": 45
+        },
+        {
+          "path": "packages/zod/src/v4/locales/es.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/fr.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/he.ts",
+          "action": "M",
+          "changes": 13
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hr.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "packages/zod/src/v4/locales/lt.ts",
+          "action": "M",
+          "changes": 17
+        }
+      ]
+    },
+    {
+      "sha": "680d19f",
+      "timestamp": 1791915388000,
+      "date": "2026-10-13T18:16:28Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): report a union option that only checks rejected (#6662)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/union.test.ts",
+          "action": "M",
+          "changes": 11
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 12
+        }
+      ]
+    },
+    {
+      "sha": "f1ffdf5",
+      "timestamp": 1792435855000,
+      "date": "2026-10-19T18:50:55Z",
+      "authorId": "colinhacks",
+      "message": "release: only the approved release job can create a tag, and the dispatch carries the notes (#66",
+      "files": [
+        {
+          "path": ".github/workflows/release.yml",
+          "action": "M",
+          "changes": 95
+        }
+      ]
+    },
+    {
+      "sha": "a66e698",
+      "timestamp": 1792438352000,
+      "date": "2026-10-19T19:32:32Z",
+      "authorId": "colinhacks",
+      "message": "release: tag before installing dependencies, and delete the key after the push (#6674)",
+      "files": [
+        {
+          "path": ".github/workflows/release.yml",
+          "action": "M",
+          "changes": 17
+        }
+      ]
+    },
+    {
+      "sha": "afdac65",
+      "timestamp": 1792449968000,
+      "date": "2026-10-19T22:46:08Z",
+      "authorId": "colinhacks",
+      "message": "release: the approval summary tells the maintainer to run stager, not stager approve (#6675)",
+      "files": [
+        {
+          "path": ".github/workflows/release.yml",
+          "action": "M",
+          "changes": 6
+        }
+      ]
+    },
+    {
+      "sha": "586813a",
+      "timestamp": 1793209880000,
+      "date": "2026-10-28T17:51:20Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): write each async tuple rest element to its own index (#6702)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/tuple.test.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 8
+        }
+      ]
+    },
+    {
+      "sha": "c987c29",
+      "timestamp": 1793210176000,
+      "date": "2026-10-28T17:56:16Z",
+      "authorId": "colinhacks",
+      "message": "fix(v3): check array and set size bounds before parsing elements (#6696)",
+      "files": [
+        {
+          "path": "packages/zod/src/v3/tests/array.test.ts",
+          "action": "M",
+          "changes": 21
+        },
+        {
+          "path": "packages/zod/src/v3/tests/intersection.test.ts",
+          "action": "M",
+          "changes": 8
+        },
+        {
+          "path": "packages/zod/src/v3/tests/set.test.ts",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "action": "M",
+          "changes": 15
+        }
+      ]
+    },
+    {
+      "sha": "a4a049b",
+      "timestamp": 1793210181000,
+      "date": "2026-10-28T17:56:21Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): reconcile intersection keys in linear time (#6697)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/intersection.test.ts",
+          "action": "M",
+          "changes": 26
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 35
+        }
+      ]
+    },
+    {
+      "sha": "7989d07",
+      "timestamp": 1793210188000,
+      "date": "2026-10-28T17:56:28Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): check a size bound placed after a refinement, and on encode (#6698)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/array.test.ts",
+          "action": "M",
+          "changes": 38
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "action": "M",
+          "changes": 7
+        }
+      ]
+    },
+    {
+      "sha": "7916d60",
+      "timestamp": 1793210845000,
+      "date": "2026-10-28T18:07:25Z",
+      "authorId": "colinhacks",
+      "message": "docs: say .validate() stops at the first failure, on Basics and the AOT page (#6703)",
+      "files": [
+        {
+          "path": "packages/docs/content/basics.mdx",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/docs/content/compile.mdx",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "33494f3",
+      "timestamp": 1793211277000,
+      "date": "2026-10-28T18:14:37Z",
+      "authorId": "colinhacks",
+      "message": "test(v4): count intersection key scans instead of timing them (#6704)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/intersection.test.ts",
+          "action": "M",
+          "changes": 44
+        }
+      ]
+    },
+    {
+      "sha": "c504186",
+      "timestamp": 1793212096000,
+      "date": "2026-10-28T18:28:16Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): forward a child's issues without spreading them into push() (#6701)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/array.test.ts",
+          "action": "M",
+          "changes": 10
+        },
+        {
+          "path": "packages/zod/src/v4/core/checks.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 22
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "action": "M",
+          "changes": 10
+        }
+      ]
+    },
+    {
+      "sha": "1bd44af",
+      "timestamp": 1793212100000,
+      "date": "2026-10-28T18:28:20Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): stop the memoizer copying every issue below each recursive node (#6705)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "action": "M",
+          "changes": 106
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "action": "M",
+          "changes": 29
+        }
+      ]
+    },
+    {
+      "sha": "3a20805",
+      "timestamp": 1793212397000,
+      "date": "2026-10-28T18:33:17Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): match z.templateLiteral with string parts in linear time (#6706)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/template-literal.test.ts",
+          "action": "M",
+          "changes": 52
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "action": "M",
+          "changes": 10
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 74
+        }
+      ]
+    },
+    {
+      "sha": "b1f6ba0",
+      "timestamp": 1793212698000,
+      "date": "2026-10-28T18:38:18Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): run nested checks when encoding a recursive schema (#6707)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "action": "M",
+          "changes": 32
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "action": "M",
+          "changes": 34
+        }
+      ]
+    },
+    {
+      "sha": "2554b70",
+      "timestamp": 1793392592000,
+      "date": "2026-10-30T20:36:32Z",
+      "authorId": "colinhacks",
+      "message": "perf(v4): prefix issue paths in place in the object JIT (#6710)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/refine.test.ts",
+          "action": "M",
+          "changes": 27
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "action": "M",
+          "changes": 8
+        }
+      ]
+    },
+    {
+      "sha": "e43ed93",
+      "timestamp": 1793730974000,
+      "date": "2026-11-03T18:36:14Z",
+      "authorId": "colinhacks",
+      "message": "ci: provision Node from .nvmrc instead of latest (#6725)",
+      "files": [
+        {
+          "path": ".github/workflows/iso-4217.yml",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": ".github/workflows/lockstep.yml",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "action": "M",
+          "changes": 9
+        }
+      ]
+    },
+    {
+      "sha": "77e72ec",
+      "timestamp": 1793745920000,
+      "date": "2026-11-03T22:45:20Z",
+      "authorId": "colinhacks",
+      "message": "docs(ecosystem): add MongoZod to Powered by Zod (#6727)",
+      "files": [
+        {
+          "path": "packages/docs/components/ecosystem.tsx",
+          "action": "M",
+          "changes": 6
+        }
+      ]
+    },
+    {
+      "sha": "30d0f9f",
+      "timestamp": 1793810069000,
+      "date": "2026-11-04T16:34:29Z",
+      "authorId": "colinhacks",
+      "message": "docs: fix wrong API names, Mini examples and the Error note (#6728)",
+      "files": [
+        {
+          "path": "packages/docs-v3/ERROR_HANDLING.md",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/docs/content/api.mdx",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "packages/docs/content/metadata.mdx",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/docs/content/packages/core.mdx",
+          "action": "M",
+          "changes": 10
+        }
+      ]
+    },
+    {
+      "sha": "2720b8a",
+      "timestamp": 1793810074000,
+      "date": "2026-11-04T16:34:34Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): stop Rollup warning about annotation tokens in comments (#6729)",
+      "files": [
+        {
+          "path": "packages/treeshake/locale-treeshake.test.ts",
+          "action": "M",
+          "changes": 15
+        },
+        {
+          "path": "packages/zod/src/v4/core/regexes.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "93b7a62",
+      "timestamp": 1793810549000,
+      "date": "2026-11-04T16:42:29Z",
+      "authorId": "colinhacks",
+      "message": "docs(ecosystem): add zod-i18n-map, Mimlet and zod-india (#6730)",
+      "files": [
+        {
+          "path": "packages/docs/components/ecosystem.tsx",
+          "action": "M",
+          "changes": 18
+        }
+      ]
+    },
+    {
+      "sha": "8651451",
+      "timestamp": 1793911185000,
+      "date": "2026-11-05T20:39:45Z",
+      "authorId": "colinhacks",
+      "message": "chore: pin chrome-devtools-mcp and launch it on chrome-headless-shell (#6733)",
+      "files": [
+        {
+          "path": ".mcp.json",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": "scripts/chrome-devtools-mcp.mjs",
+          "action": "A",
+          "changes": 59
+        }
+      ]
+    },
+    {
+      "sha": "cc96d77",
+      "timestamp": 1793944636000,
+      "date": "2026-11-06T05:57:16Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): skip a shape key that has no descriptor (#6684) (#6734)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/object.test.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "action": "M",
+          "changes": 8
+        }
+      ]
+    },
+    {
+      "sha": "ab1e132",
+      "timestamp": 1793944640000,
+      "date": "2026-11-06T05:57:20Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): report a capped union option on encode (#6735)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/union.test.ts",
+          "action": "M",
+          "changes": 37
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 5
+        }
+      ]
+    },
+    {
+      "sha": "a6b6263",
+      "timestamp": 1793946523000,
+      "date": "2026-11-06T06:28:43Z",
+      "authorId": "colinhacks",
+      "message": "docs: list security@zod.dev and add a security.txt (#6736)",
+      "files": [
+        {
+          "path": "SECURITY.md",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/docs/public/.well-known/security.txt",
+          "action": "A",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "2ec830f",
+      "timestamp": 1793980234000,
+      "date": "2026-11-06T15:50:34Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): wait on a node a concurrent async visit still holds (#6738)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "action": "M",
+          "changes": 139
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "action": "M",
+          "changes": 94
+        },
+        {
+          "path": "packages/zod/src/v4/mini/tests/cyclic-data.test.ts",
+          "action": "M",
+          "changes": 13
+        }
+      ]
+    },
+    {
+      "sha": "6fd0477",
+      "timestamp": 1793980655000,
+      "date": "2026-11-06T15:57:35Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): re-run a z.lazy getter that threw instead of answering undefined (#6688) (#6740)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/lazy.test.ts",
+          "action": "M",
+          "changes": 14
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/compile.test.ts",
+          "action": "M",
+          "changes": 12
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "action": "M",
+          "changes": 10
+        }
+      ]
+    },
+    {
+      "sha": "19c40d2",
+      "timestamp": 1793980659000,
+      "date": "2026-11-06T15:57:39Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): copy a path a transform pushes before any receiver prefixes it (#6739)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/transform.test.ts",
+          "action": "M",
+          "changes": 36
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "action": "M",
+          "changes": 8
+        },
+        {
+          "path": "packages/zod/src/v4/mini/tests/index.test.ts",
+          "action": "M",
+          "changes": 29
+        }
+      ]
+    },
+    {
+      "sha": "b539e16",
+      "timestamp": 1794601609000,
+      "date": "2026-11-13T20:26:49Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): emit valid JSON Schema for empty tuples (#6754)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "action": "M",
+          "changes": 43
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "action": "M",
+          "changes": 35
+        }
+      ]
+    },
+    {
+      "sha": "4fb18a3",
+      "timestamp": 1794601728000,
+      "date": "2026-11-13T20:28:48Z",
+      "authorId": "colinhacks",
+      "message": "fix(locales): remove literal \"undefined\" from lt and hy messages (#6755)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/core/tests/locales/hy.test.ts",
+          "action": "A",
+          "changes": 15
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/locales/parity.test.ts",
+          "action": "M",
+          "changes": 16
+        },
+        {
+          "path": "packages/zod/src/v4/locales/hy.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/locales/lt.ts",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "fef16cb",
+      "timestamp": 1794601800000,
+      "date": "2026-11-13T20:30:00Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): omit internal format names for includes/startsWith/endsWith in toJSONSchema (#6756)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "action": "M",
+          "changes": 37
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "action": "M",
+          "changes": 9
+        }
+      ]
+    },
+    {
+      "sha": "1e09924",
+      "timestamp": 1794782375000,
+      "date": "2026-11-15T22:39:35Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): list null in nullable enums in openapi-3.0 output (#6759)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "action": "M",
+          "changes": 65
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "action": "M",
+          "changes": 9
+        }
+      ]
+    },
+    {
+      "sha": "00f532f",
+      "timestamp": 1794792784000,
+      "date": "2026-11-16T01:33:04Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): resolve the whole JSON Pointer in a fromJSONSchema $ref (#6761)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/from-json-schema.ts",
+          "action": "M",
+          "changes": 29
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+          "action": "M",
+          "changes": 45
+        }
+      ]
+    },
+    {
+      "sha": "c5ce5f6",
+      "timestamp": 1794794723000,
+      "date": "2026-11-16T02:05:23Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): hand an intersection's rejection back to the runtime in compiled code (#6762)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "action": "M",
+          "changes": 95
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+          "action": "M",
+          "changes": 54
+        },
+        {
+          "path": "wiki/compile.md",
+          "action": "M",
+          "changes": 11
+        }
+      ]
+    },
+    {
+      "sha": "90bf57b",
+      "timestamp": 1794795552000,
+      "date": "2026-11-16T02:19:12Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): skip a record key that converts to __proto__ at the write (#6760)",
+      "files": [
+        {
+          "path": "packages/zod/src/v3/helpers/parseUtil.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "packages/zod/src/v3/tests/record.test.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/record.test.ts",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "action": "M",
+          "changes": 12
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+          "action": "M",
+          "changes": 15
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "action": "M",
+          "changes": 7
+        }
+      ]
+    },
+    {
+      "sha": "e32e088",
+      "timestamp": 1795037073000,
+      "date": "2026-11-18T21:24:33Z",
+      "authorId": "colinhacks",
+      "message": "docs: generate sitemap.xml from the docs and blog sources, and point robots.txt at it",
+      "files": [
+        {
+          "path": "packages/docs/app/sitemap.ts",
+          "action": "A",
+          "changes": 14
+        },
+        {
+          "path": "packages/docs/public/robots.txt",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "41e286c",
+      "timestamp": 1795196091000,
+      "date": "2026-11-20T17:34:51Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): stop shared nodes from doubling the issue count per level (#6763)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "action": "M",
+          "changes": 27
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "action": "M",
+          "changes": 10
+        }
+      ]
+    },
+    {
+      "sha": "2a343ed",
+      "timestamp": 1795196098000,
+      "date": "2026-11-20T17:34:58Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): let z.intersection merge cyclic outputs instead of overflowing (#6764)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "action": "M",
+          "changes": 52
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 76
+        }
+      ]
+    },
+    {
+      "sha": "5c2b41f",
+      "timestamp": 1795379985000,
+      "date": "2026-11-22T20:39:45Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): parse a cyclic node again once a node it skipped fails (#6768)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "action": "M",
+          "changes": 110
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "action": "M",
+          "changes": 104
+        }
+      ]
+    },
+    {
+      "sha": "43f0ef4",
+      "timestamp": 1795380221000,
+      "date": "2026-11-22T20:43:41Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): report an issue every union option shares once, beside the union (#6772)",
+      "files": [
+        {
+          "path": "packages/docs/content/api.mdx",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/union.test.ts",
+          "action": "M",
+          "changes": 54
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 74
+        }
+      ]
+    },
+    {
+      "sha": "d40c329",
+      "timestamp": 1795380461000,
+      "date": "2026-11-22T20:47:41Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): unwind the memoizer's stack when a parse throws (#6765)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "action": "M",
+          "changes": 56
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "action": "M",
+          "changes": 12
+        }
+      ]
+    },
+    {
+      "sha": "d0e9ecb",
+      "timestamp": 1796181725000,
+      "date": "2026-12-02T03:22:05Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): make fromJSONSchema reject a key any allOf member rejects (#6789)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/from-json-schema.ts",
+          "action": "M",
+          "changes": 15
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+          "action": "M",
+          "changes": 65
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 14
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "action": "M",
+          "changes": 3
+        }
+      ]
+    },
+    {
+      "sha": "c2f7775",
+      "timestamp": 1796185466000,
+      "date": "2026-12-02T04:24:26Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): fail an intersection whose operand stopped at a rejected key (#6790)",
+      "files": [
+        {
+          "path": "packages/treeshake/bundle-size.test.ts",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/intersection.test.ts",
+          "action": "M",
+          "changes": 81
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 19
+        }
+      ]
+    },
+    {
+      "sha": "9758cb6",
+      "timestamp": 1796231410000,
+      "date": "2026-12-02T17:10:10Z",
+      "authorId": "colinhacks",
+      "message": "docs: trim the zod/mini recursive union note to its advice (#6791)",
+      "files": [
+        {
+          "path": "packages/docs/content/api.mdx",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "a488d75",
+      "timestamp": 1797103355000,
+      "date": "2026-12-12T19:22:35Z",
+      "authorId": "colinhacks",
+      "message": "perf(v4): stringify ZodError message without the bigint replacer first (#6808)",
+      "files": [
+        {
+          "path": "packages/treeshake/bundle-size.test.ts",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "packages/zod/src/v4/classic/errors.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/error.test.ts",
+          "action": "M",
+          "changes": 22
+        },
+        {
+          "path": "packages/zod/src/v4/core/errors.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "action": "M",
+          "changes": 9
+        }
+      ]
+    },
+    {
+      "sha": "d8df72c",
+      "timestamp": 1797103568000,
+      "date": "2026-12-12T19:26:08Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): check every earlier part before rewriting a template literal's catch-all (#6809)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/template-literal.test.ts",
+          "action": "M",
+          "changes": 10
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "6be5824",
+      "timestamp": 1797103987000,
+      "date": "2026-12-12T19:33:07Z",
+      "authorId": "colinhacks",
+      "message": "perf(v4): stop materializing internal namespaces in bundles (#6811)",
+      "files": [
+        {
+          "path": "packages/treeshake/_h.ts",
+          "action": "A",
+          "changes": 1
+        },
+        {
+          "path": "packages/treeshake/_hb.ts",
+          "action": "A",
+          "changes": 1
+        },
+        {
+          "path": "packages/treeshake/bundle-size.test.ts",
+          "action": "M",
+          "changes": 19
+        },
+        {
+          "path": "packages/treeshake/namespace-leak.test.ts",
+          "action": "A",
+          "changes": 83
+        },
+        {
+          "path": "packages/zod/src/v4/classic/from-json-schema.ts",
+          "action": "M",
+          "changes": 26
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "action": "M",
+          "changes": 26
+        },
+        {
+          "path": "packages/zod/src/v4/mini/schemas.ts",
+          "action": "M",
+          "changes": 23
+        }
+      ]
+    },
+    {
+      "sha": "a17d640",
+      "timestamp": 1797104400000,
+      "date": "2026-12-12T19:40:00Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): remove the 100-issue cap on replayed issues (#6810)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "action": "M",
+          "changes": 35
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "action": "M",
+          "changes": 10
+        }
+      ]
+    },
+    {
+      "sha": "8ec9df6",
+      "timestamp": 1797108424000,
+      "date": "2026-12-12T20:47:04Z",
+      "authorId": "colinhacks",
+      "message": "perf(v4): cheaper schema construction at startup (#6817)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/instance-footprint.test.ts",
+          "action": "M",
+          "changes": 39
+        },
+        {
+          "path": "packages/zod/src/v4/core/core.ts",
+          "action": "M",
+          "changes": 17
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "action": "M",
+          "changes": 18
+        }
+      ]
+    },
+    {
+      "sha": "9120e97",
+      "timestamp": 1797109100000,
+      "date": "2026-12-12T20:58:20Z",
+      "authorId": "colinhacks",
+      "message": "perf(v4): compile an object's fast path on its third parse, from smaller code (#6819)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/object.test.ts",
+          "action": "M",
+          "changes": 40
+        },
+        {
+          "path": "packages/zod/src/v4/core/core.ts",
+          "action": "M",
+          "changes": 5
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 215
+        },
+        {
+          "path": "scripts/eager-jit.ts",
+          "action": "A",
+          "changes": 5
+        },
+        {
+          "path": "vitest.config.ts",
+          "action": "M",
+          "changes": 15
+        }
+      ]
+    },
+    {
+      "sha": "81e6314",
+      "timestamp": 1797112492000,
+      "date": "2026-12-12T21:54:52Z",
+      "authorId": "colinhacks",
+      "message": "fix(v4): reject prototype keys in z.hash and restore the built hostname check (#6816)",
+      "files": [
+        {
+          "path": "packages/treeshake/_h.ts",
+          "action": "D",
+          "changes": 1
+        },
+        {
+          "path": "packages/treeshake/_hb.ts",
+          "action": "D",
+          "changes": 1
+        },
+        {
+          "path": "packages/treeshake/bundle-size.test.ts",
+          "action": "M",
+          "changes": 18
+        },
+        {
+          "path": "packages/treeshake/namespace-leak.test.ts",
+          "action": "M",
+          "changes": 5
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "action": "M",
+          "changes": 39
+        },
+        {
+          "path": "packages/zod/src/v4/classic/tests/hash.test.ts",
+          "action": "M",
+          "changes": 5
+        },
+        {
+          "path": "packages/zod/src/v4/mini/schemas.ts",
+          "action": "M",
+          "changes": 39
+        },
+        {
+          "path": "packages/zod/src/v4/mini/tests/string.test.ts",
+          "action": "M",
+          "changes": 1
+        }
+      ]
+    },
+    {
+      "sha": "4690a90",
+      "timestamp": 1797112838000,
+      "date": "2026-12-12T22:00:38Z",
+      "authorId": "colinhacks",
+      "message": "perf(v4): close z.compile codegen gaps on defaults, optional keys and unions (#6820)",
+      "files": [
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "action": "M",
+          "changes": 16
+        },
+        {
+          "path": "packages/zod/src/v4/core/api.ts",
+          "action": "M",
+          "changes": 8
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "action": "M",
+          "changes": 247
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "action": "M",
+          "changes": 5
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+          "action": "M",
+          "changes": 55
+        },
+        {
+          "path": "packages/zod/src/v4/core/tests/compile-generative.test.ts",
+          "action": "M",
+          "changes": 19
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "action": "M",
+          "changes": 10
+        },
+        {
+          "path": "packages/zod/src/v4/mini/schemas.ts",
+          "action": "M",
+          "changes": 16
+        },
+        {
+          "path": "wiki/compile.md",
+          "action": "M",
+          "changes": 2
+        }
       ]
     }
   ],
   "milestones": [
     {
-      "timestamp": 1731110400000,
-      "title": "Core Parsing Utilities (6 files)",
-      "description": "parseUtil / errorUtil / locales completed together",
+      "timestamp": 1789242808000,
+      "title": "Code Burst (60 files)",
+      "description": "feat: add z.currencyCode() over a vendored ISO 4",
       "kind": "burst"
     },
     {
-      "timestamp": 1735776000000,
-      "title": "v3.24.1 Release",
-      "description": "release: v3.24.1 & zod/mini preview",
+      "timestamp": 1790216940000,
+      "title": "Release",
+      "description": "release: stage npm versions instead of publishin",
+      "kind": "release"
+    },
+    {
+      "timestamp": 1790810382000,
+      "title": "Release",
+      "description": "release: hold the run on the release-approval en",
+      "kind": "release"
+    },
+    {
+      "timestamp": 1792435855000,
+      "title": "Release",
+      "description": "release: only the approved release job can creat",
       "kind": "release"
     }
   ]

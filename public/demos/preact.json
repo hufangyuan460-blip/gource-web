@@ -4,201 +4,2286 @@
     "owner": "preactjs",
     "name": "preact",
     "fullName": "preactjs/preact",
-    "description": "Fast 3kB React alternative with the same modern API",
-    "stars": 37900,
+    "description": "⚛️ Fast 3kB React alternative with the same modern API. Components & Virtual DOM.",
+    "stars": 39049,
     "defaultBranch": "main",
     "url": "https://github.com/preactjs/preact"
   },
-  "generatedAt": "2026-12-11T00:00:00Z",
+  "generatedAt": "2026-12-13T03:25:21.734Z",
   "authors": {
-    "developit": { "id": "developit", "name": "Jason Miller", "color": "#c084fc" },
-    "marvinhagemeister": { "id": "marvinhagemeister", "name": "Marvin Hagemeister", "color": "#38bdf8" },
-    "JoviDeCroock": { "id": "JoviDeCroock", "name": "Jovi De Croock", "color": "#34d399" },
-    "andrewiggins": { "id": "andrewiggins", "name": "Andrew Wiggins", "color": "#fbbf24" }
+    "JoviDeCroock": {
+      "id": "JoviDeCroock",
+      "name": "Jovi De Croock",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/17125876?v=4",
+      "color": "#34d399"
+    },
+    "ZainnQureshii": {
+      "id": "ZainnQureshii",
+      "name": "Zain",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/43629888?v=4",
+      "color": "#38bdf8"
+    },
+    "ragib-mrb": {
+      "id": "ragib-mrb",
+      "name": "Ragib MRB",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/36569722?v=4",
+      "color": "#fb923c"
+    },
+    "playlikeboy": {
+      "id": "playlikeboy",
+      "name": "Shaswat Raj",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/108283560?v=4",
+      "color": "#fbbf24"
+    },
+    "rschristian": {
+      "id": "rschristian",
+      "name": "Ryan Christian",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/33403762?v=4",
+      "color": "#a3e635"
+    }
   },
   "commits": [
     {
-      "sha": "p100001",
-      "timestamp": 1730592000000,
-      "date": "2024-11-03T00:00:00Z",
-      "authorId": "developit",
-      "message": "chore: bootstrap preact v10 core runtime",
-      "files": [
-        { "path": "package.json", "action": "A", "changes": 84 },
-        { "path": "README.md", "action": "A", "changes": 152 },
-        { "path": "src/index.js", "action": "A", "changes": 42 },
-        { "path": "src/create-element.js", "action": "A", "changes": 110 }
-      ]
-    },
-    {
-      "sha": "p100002",
-      "timestamp": 1730851200000,
-      "date": "2024-11-06T00:00:00Z",
-      "authorId": "marvinhagemeister",
-      "message": "feat(diff): implement virtual DOM diff & children reconciler",
-      "files": [
-        { "path": "src/diff/index.js", "action": "A", "changes": 310 },
-        { "path": "src/diff/children.js", "action": "A", "changes": 240 },
-        { "path": "src/diff/props.js", "action": "A", "changes": 165 },
-        { "path": "src/diff/catch-error.js", "action": "A", "changes": 62 },
-        { "path": "src/component.js", "action": "A", "changes": 148 },
-        { "path": "src/render.js", "action": "A", "changes": 76 }
-      ]
-    },
-    {
-      "sha": "p100003",
-      "timestamp": 1731283200000,
-      "date": "2024-11-11T00:00:00Z",
+      "sha": "65e24cd",
+      "timestamp": 1794553808000,
+      "date": "2026-11-13T07:10:08Z",
       "authorId": "JoviDeCroock",
-      "message": "feat(hooks): add useState, useEffect, useMemo & useRef",
+      "message": "Scope a boundary's children to its pending streamed range",
       "files": [
-        { "path": "hooks/src/index.js", "action": "A", "changes": 285 },
-        { "path": "hooks/src/index.d.ts", "action": "A", "changes": 124 },
-        { "path": "hooks/test/browser/useState.test.js", "action": "A", "changes": 140 },
-        { "path": "hooks/test/browser/useEffect.test.js", "action": "A", "changes": 172 }
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 284
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 31
+        }
       ]
     },
     {
-      "sha": "p100004",
-      "timestamp": 1731628800000,
-      "date": "2024-11-15T00:00:00Z",
-      "authorId": "marvinhagemeister",
-      "message": "feat(compat): add React compatibility layer & Suspense",
-      "files": [
-        { "path": "compat/src/index.js", "action": "A", "changes": 195 },
-        { "path": "compat/src/suspense.js", "action": "A", "changes": 164 },
-        { "path": "compat/src/portals.js", "action": "A", "changes": 92 },
-        { "path": "compat/src/memo.js", "action": "A", "changes": 48 }
-      ]
-    },
-    {
-      "sha": "p100005",
-      "timestamp": 1732060800000,
-      "date": "2024-11-20T00:00:00Z",
-      "authorId": "developit",
-      "message": "feat(jsx-runtime): support automatic JSX transform",
-      "files": [
-        { "path": "jsx-runtime/src/index.js", "action": "A", "changes": 88 },
-        { "path": "jsx-runtime/src/index.d.ts", "action": "A", "changes": 54 },
-        { "path": "src/create-context.js", "action": "A", "changes": 72 }
-      ]
-    },
-    {
-      "sha": "p100006",
-      "timestamp": 1732406400000,
-      "date": "2024-11-24T00:00:00Z",
-      "authorId": "andrewiggins",
-      "message": "feat(debug): add dev-mode warnings & hook inspection",
-      "files": [
-        { "path": "debug/src/debug.js", "action": "A", "changes": 210 },
-        { "path": "debug/src/check-props.js", "action": "A", "changes": 86 },
-        { "path": "debug/src/component-stack.js", "action": "A", "changes": 94 }
-      ]
-    },
-    {
-      "sha": "p100007",
-      "timestamp": 1732838400000,
-      "date": "2024-11-29T00:00:00Z",
+      "sha": "4fa6d4d",
+      "timestamp": 1794939962000,
+      "date": "2026-11-17T18:26:02Z",
       "authorId": "JoviDeCroock",
-      "message": "test(browser): add hydration & key reordering test suites",
+      "message": "Merge pull request #5368 from ragib-mrb/codex/fix-toggle-event-source",
       "files": [
-        { "path": "test/browser/hydrate.test.js", "action": "A", "changes": 230 },
-        { "path": "test/browser/keys.test.js", "action": "A", "changes": 195 },
-        { "path": "test/browser/render.test.js", "action": "A", "changes": 184 }
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "test/ts/toggle-event.test.tsx",
+          "action": "A",
+          "changes": 20
+        }
       ]
     },
     {
-      "sha": "p100008",
-      "timestamp": 1733270400000,
-      "date": "2024-12-04T00:00:00Z",
-      "authorId": "marvinhagemeister",
-      "message": "perf(diff): optimize keyed list diffing & reduce allocations",
-      "files": [
-        { "path": "src/diff/children.js", "action": "M", "changes": 92 },
-        { "path": "src/diff/index.js", "action": "M", "changes": 58 },
-        { "path": "benches/src/many_updates.html", "action": "A", "changes": 64 }
-      ]
-    },
-    {
-      "sha": "p100009",
-      "timestamp": 1733702400000,
-      "date": "2024-12-09T00:00:00Z",
-      "authorId": "developit",
-      "message": "feat(devtools): bridge component tree with Preact Devtools",
-      "files": [
-        { "path": "devtools/src/index.js", "action": "A", "changes": 95 },
-        { "path": "src/options.js", "action": "A", "changes": 38 }
-      ]
-    },
-    {
-      "sha": "p100010",
-      "timestamp": 1734134400000,
-      "date": "2024-12-14T00:00:00Z",
-      "authorId": "andrewiggins",
-      "message": "feat(test-utils): add act() helper for async hook testing",
-      "files": [
-        { "path": "test-utils/src/index.js", "action": "A", "changes": 112 },
-        { "path": "test-utils/test/act.test.js", "action": "A", "changes": 134 }
-      ]
-    },
-    {
-      "sha": "p100011",
-      "timestamp": 1734566400000,
-      "date": "2024-12-19T00:00:00Z",
+      "sha": "ef1b6c1",
+      "timestamp": 1794940614000,
+      "date": "2026-11-17T18:36:54Z",
       "authorId": "JoviDeCroock",
-      "message": "fix(compat): align forwardRef & useSyncExternalStore behavior",
+      "message": "fix(hooks): keep useId counter across repeated render() calls",
       "files": [
-        { "path": "compat/src/forwardRef.js", "action": "A", "changes": 42 },
-        { "path": "compat/src/hooks.js", "action": "A", "changes": 76 },
-        { "path": "compat/test/browser/hooks.test.js", "action": "A", "changes": 118 }
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 17
+        },
+        {
+          "path": "hooks/src/internal.d.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "hooks/test/browser/useId.test.jsx",
+          "action": "M",
+          "changes": 54
+        }
       ]
     },
     {
-      "sha": "p100012",
-      "timestamp": 1734998400000,
-      "date": "2024-12-24T00:00:00Z",
-      "authorId": "marvinhagemeister",
-      "message": "ci: add size-limit budget & cross-browser karma pipeline",
-      "files": [
-        { "path": ".github/workflows/ci.yml", "action": "A", "changes": 82 },
-        { "path": "mangle.json", "action": "A", "changes": 64 }
-      ]
-    },
-    {
-      "sha": "p100013",
-      "timestamp": 1735430400000,
-      "date": "2024-12-29T00:00:00Z",
-      "authorId": "developit",
-      "message": "refactor(core): trim 140 bytes from props & SVG handling",
-      "files": [
-        { "path": "src/diff/props.js", "action": "M", "changes": 44 },
-        { "path": "src/constants.js", "action": "A", "changes": 22 }
-      ]
-    },
-    {
-      "sha": "p100014",
-      "timestamp": 1735862400000,
-      "date": "2025-01-03T00:00:00Z",
+      "sha": "97d582b",
+      "timestamp": 1794941064000,
+      "date": "2026-11-17T18:44:24Z",
       "authorId": "JoviDeCroock",
-      "message": "release: v10.25.4",
+      "message": "chore: trim comments",
       "files": [
-        { "path": "package.json", "action": "M", "changes": 4 },
-        { "path": "CHANGELOG.md", "action": "A", "changes": 96 }
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 5
+        },
+        {
+          "path": "hooks/src/internal.d.ts",
+          "action": "M",
+          "changes": 1
+        }
+      ]
+    },
+    {
+      "sha": "9cd165b",
+      "timestamp": 1794983937000,
+      "date": "2026-11-18T06:38:57Z",
+      "authorId": "JoviDeCroock",
+      "message": "Remove unused internal types",
+      "files": [
+        {
+          "path": "compat/src/internal.d.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "hooks/src/internal.d.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "1197633",
+      "timestamp": 1794984261000,
+      "date": "2026-11-18T06:44:21Z",
+      "authorId": "JoviDeCroock",
+      "message": "Drop the options._diff hook and previousComponent from hooks",
+      "files": [
+        {
+          "path": "debug/src/debug.js",
+          "action": "M",
+          "changes": 41
+        },
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 38
+        }
+      ]
+    },
+    {
+      "sha": "12cba99",
+      "timestamp": 1794984262000,
+      "date": "2026-11-18T06:44:22Z",
+      "authorId": "JoviDeCroock",
+      "message": "Wrap a single child in an array inside diffChildren",
+      "files": [
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 6
+        }
+      ]
+    },
+    {
+      "sha": "251be8b",
+      "timestamp": 1794988967000,
+      "date": "2026-11-18T08:02:47Z",
+      "authorId": "JoviDeCroock",
+      "message": "fix(compat): don't re-render suspenders unmounted while suspended",
+      "files": [
+        {
+          "path": "compat/src/suspense.js",
+          "action": "M",
+          "changes": 10
+        },
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 142
+        },
+        {
+          "path": "compat/test/browser/suspense.test.jsx",
+          "action": "M",
+          "changes": 204
+        }
+      ]
+    },
+    {
+      "sha": "68ae5cf",
+      "timestamp": 1794990308000,
+      "date": "2026-11-18T08:25:08Z",
+      "authorId": "JoviDeCroock",
+      "message": "Request the animation frame where its id is declared",
+      "files": [
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 7
+        }
+      ]
+    },
+    {
+      "sha": "6a00396",
+      "timestamp": 1794990861000,
+      "date": "2026-11-18T08:34:21Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5375 from preactjs/fix/suspense-unmounted-suspender",
+      "files": [
+        {
+          "path": "compat/src/suspense.js",
+          "action": "M",
+          "changes": 10
+        },
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 142
+        },
+        {
+          "path": "compat/test/browser/suspense.test.jsx",
+          "action": "M",
+          "changes": 204
+        }
+      ]
+    },
+    {
+      "sha": "df7c890",
+      "timestamp": 1794990873000,
+      "date": "2026-11-18T08:34:33Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge branch 'main' into chore/unused-internal-types",
+      "files": [
+        {
+          "path": "compat/src/suspense.js",
+          "action": "M",
+          "changes": 10
+        },
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 142
+        },
+        {
+          "path": "compat/test/browser/suspense.test.jsx",
+          "action": "M",
+          "changes": 204
+        }
+      ]
+    },
+    {
+      "sha": "639f294",
+      "timestamp": 1794990950000,
+      "date": "2026-11-18T08:35:50Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5374 from preactjs/chore/unused-internal-types",
+      "files": [
+        {
+          "path": "compat/src/internal.d.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "hooks/src/internal.d.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "1f28f2e",
+      "timestamp": 1794991052000,
+      "date": "2026-11-18T08:37:32Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge branch 'main' into fix/use-id-root-component",
+      "files": [
+        {
+          "path": "compat/src/internal.d.ts",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "compat/src/suspense.js",
+          "action": "M",
+          "changes": 10
+        },
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 142
+        },
+        {
+          "path": "compat/test/browser/suspense.test.jsx",
+          "action": "M",
+          "changes": 204
+        },
+        {
+          "path": "hooks/src/internal.d.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "bc5836d",
+      "timestamp": 1794991141000,
+      "date": "2026-11-18T08:39:01Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5370 from preactjs/fix/use-id-root-component",
+      "files": [
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 14
+        },
+        {
+          "path": "hooks/src/internal.d.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "hooks/test/browser/useId.test.jsx",
+          "action": "M",
+          "changes": 54
+        }
+      ]
+    },
+    {
+      "sha": "2d8913a",
+      "timestamp": 1794991351000,
+      "date": "2026-11-18T08:42:31Z",
+      "authorId": "JoviDeCroock",
+      "message": "Advance the hook index inside getHookState",
+      "files": [
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 26
+        }
+      ]
+    },
+    {
+      "sha": "d47a41b",
+      "timestamp": 1794991976000,
+      "date": "2026-11-18T08:52:56Z",
+      "authorId": "JoviDeCroock",
+      "message": "Walk parent _dom pointers in a loop inside renderComponent",
+      "files": [
+        {
+          "path": "src/component.js",
+          "action": "M",
+          "changes": 31
+        }
+      ]
+    },
+    {
+      "sha": "7f02406",
+      "timestamp": 1794991976000,
+      "date": "2026-11-18T08:52:56Z",
+      "authorId": "JoviDeCroock",
+      "message": "Test skipRemove once at the end of unmount()",
+      "files": [
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 23
+        }
+      ]
+    },
+    {
+      "sha": "28f916d",
+      "timestamp": 1794994624000,
+      "date": "2026-11-18T09:37:04Z",
+      "authorId": "JoviDeCroock",
+      "message": "Inline renderComponent into the render queue loop",
+      "files": [
+        {
+          "path": "compat/src/suspense.js",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "src/component.js",
+          "action": "M",
+          "changes": 105
+        }
+      ]
+    },
+    {
+      "sha": "3e7de89",
+      "timestamp": 1794995127000,
+      "date": "2026-11-18T09:45:27Z",
+      "authorId": "JoviDeCroock",
+      "message": "Start a portal's children at the same cursor expression as an element's",
+      "files": [
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "52955c5",
+      "timestamp": 1794996880000,
+      "date": "2026-11-18T10:14:40Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5376 from preactjs/golf/diff-children-array",
+      "files": [
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 6
+        }
+      ]
+    },
+    {
+      "sha": "fe68ee9",
+      "timestamp": 1794997160000,
+      "date": "2026-11-18T10:19:20Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5378 from preactjs/golf/hooks-get-hook-state",
+      "files": [
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 26
+        }
+      ]
+    },
+    {
+      "sha": "e2f5b76",
+      "timestamp": 1794997343000,
+      "date": "2026-11-18T10:22:23Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5379 from preactjs/golf/hooks-raf",
+      "files": [
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 7
+        }
+      ]
+    },
+    {
+      "sha": "d03afe2",
+      "timestamp": 1794997563000,
+      "date": "2026-11-18T10:26:03Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5382 from preactjs/golf/portal-child-cursor",
+      "files": [
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "0058e6d",
+      "timestamp": 1794997785000,
+      "date": "2026-11-18T10:29:45Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5377 from preactjs/golf/hooks-current-component",
+      "files": [
+        {
+          "path": "debug/src/debug.js",
+          "action": "M",
+          "changes": 41
+        },
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 38
+        }
+      ]
+    },
+    {
+      "sha": "39b6821",
+      "timestamp": 1794998063000,
+      "date": "2026-11-18T10:34:23Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5381 from preactjs/golf/unmount-skip-remove",
+      "files": [
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 23
+        }
+      ]
+    },
+    {
+      "sha": "a639c81",
+      "timestamp": 1794998273000,
+      "date": "2026-11-18T10:37:53Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5380 from preactjs/golf/parent-dom-pointers-loop",
+      "files": [
+        {
+          "path": "src/component.js",
+          "action": "M",
+          "changes": 31
+        }
+      ]
+    },
+    {
+      "sha": "63e1c81",
+      "timestamp": 1795001393000,
+      "date": "2026-11-18T11:29:53Z",
+      "authorId": "JoviDeCroock",
+      "message": "Use an attribute that isn't a DOM property in the stale-attribute tests",
+      "files": [
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "39310e5",
+      "timestamp": 1795001509000,
+      "date": "2026-11-18T11:31:49Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5383 from preactjs/golf/inline-render-component",
+      "files": [
+        {
+          "path": "compat/src/suspense.js",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "src/component.js",
+          "action": "M",
+          "changes": 105
+        }
+      ]
+    },
+    {
+      "sha": "b0e6e49",
+      "timestamp": 1795004299000,
+      "date": "2026-11-18T12:18:19Z",
+      "authorId": "JoviDeCroock",
+      "message": "Golf the pending streamed range scoping",
+      "files": [
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 71
+        }
+      ]
+    },
+    {
+      "sha": "7f8004b",
+      "timestamp": 1795025874000,
+      "date": "2026-11-18T18:17:54Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5360 from preactjs/pending-range-hydration",
+      "files": [
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 284
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 62
+        }
+      ]
+    },
+    {
+      "sha": "0020a70",
+      "timestamp": 1795032545000,
+      "date": "2026-11-18T20:09:05Z",
+      "authorId": "rschristian",
+      "message": "core: Delete duplicate Code of Conduct",
+      "files": [
+        {
+          "path": ".github/CODE_OF_CONDUCT.md",
+          "action": "D",
+          "changes": 46
+        }
+      ]
+    },
+    {
+      "sha": "0bd8884",
+      "timestamp": 1795033009000,
+      "date": "2026-11-18T20:16:49Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5386 from preactjs/chore/remove-duplicate-coc",
+      "files": [
+        {
+          "path": ".github/CODE_OF_CONDUCT.md",
+          "action": "D",
+          "changes": 46
+        }
+      ]
+    },
+    {
+      "sha": "1d12f15",
+      "timestamp": 1795060961000,
+      "date": "2026-11-19T04:02:41Z",
+      "authorId": "playlikeboy",
+      "message": "fix(types): add capture variants of toggle, dialog and command events",
+      "files": [
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": "test/ts/dom-attributes.test-d.tsx",
+          "action": "M",
+          "changes": 18
+        }
+      ]
+    },
+    {
+      "sha": "efbf8cf",
+      "timestamp": 1795072689000,
+      "date": "2026-11-19T07:18:09Z",
+      "authorId": "playlikeboy",
+      "message": "test(types): drop the capture event type tests",
+      "files": [
+        {
+          "path": "test/ts/dom-attributes.test-d.tsx",
+          "action": "M",
+          "changes": 18
+        }
+      ]
+    },
+    {
+      "sha": "cdff5f7",
+      "timestamp": 1795073229000,
+      "date": "2026-11-19T07:27:09Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5387 from playlikeboy/types/missing-capture-event-handlers",
+      "files": [
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 7
+        }
+      ]
+    },
+    {
+      "sha": "826a465",
+      "timestamp": 1795158753000,
+      "date": "2026-11-20T07:12:33Z",
+      "authorId": "JoviDeCroock",
+      "message": "add types",
+      "files": [
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 74
+        }
+      ]
+    },
+    {
+      "sha": "1ca8fb7",
+      "timestamp": 1795187207000,
+      "date": "2026-11-20T15:06:47Z",
+      "authorId": "JoviDeCroock",
+      "message": "Document the Human Voice contribution policy",
+      "files": [
+        {
+          "path": "CONTRIBUTING.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "39d353a",
+      "timestamp": 1795187545000,
+      "date": "2026-11-20T15:12:25Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5393 from preactjs/docs/human-voice-policy",
+      "files": [
+        {
+          "path": "CONTRIBUTING.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "28f10ca",
+      "timestamp": 1795219512000,
+      "date": "2026-11-21T00:05:12Z",
+      "authorId": "ragib-mrb",
+      "message": "fix(types): accept PromiseLike in use() and initialValue in useDeferredValue()",
+      "files": [
+        {
+          "path": "compat/src/index.d.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "compat/test/ts/index.tsx",
+          "action": "M",
+          "changes": 10
+        }
+      ]
+    },
+    {
+      "sha": "510f5af",
+      "timestamp": 1795219665000,
+      "date": "2026-11-21T00:07:45Z",
+      "authorId": "ragib-mrb",
+      "message": "fix(types): export SyntheticEvent, WheelEvent, ToggleEvent, and missing event handler types in c",
+      "files": [
+        {
+          "path": "compat/src/index.d.ts",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": "compat/test/ts/index.tsx",
+          "action": "M",
+          "changes": 17
+        }
+      ]
+    },
+    {
+      "sha": "f0dfbaa",
+      "timestamp": 1795232827000,
+      "date": "2026-11-21T03:47:07Z",
+      "authorId": "ragib-mrb",
+      "message": "fix(types): accept null/undefined in findDOMNode and readonly arrays in Children.map/forEach",
+      "files": [
+        {
+          "path": "compat/src/index.d.ts",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "compat/test/ts/index.tsx",
+          "action": "M",
+          "changes": 12
+        }
+      ]
+    },
+    {
+      "sha": "959cefe",
+      "timestamp": 1795236023000,
+      "date": "2026-11-21T04:40:23Z",
+      "authorId": "ragib-mrb",
+      "message": "fix(types): accept undefined ref in useImperativeHandle",
+      "files": [
+        {
+          "path": "compat/test/ts/forward-ref.tsx",
+          "action": "M",
+          "changes": 12
+        },
+        {
+          "path": "hooks/src/index.d.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "cf13da0",
+      "timestamp": 1795236813000,
+      "date": "2026-11-21T04:53:33Z",
+      "authorId": "JoviDeCroock",
+      "message": "test(types): drop the type-only tests",
+      "files": [
+        {
+          "path": "compat/test/ts/forward-ref.tsx",
+          "action": "M",
+          "changes": 12
+        },
+        {
+          "path": "compat/test/ts/index.tsx",
+          "action": "M",
+          "changes": 39
+        }
+      ]
+    },
+    {
+      "sha": "631b8ac",
+      "timestamp": 1795236867000,
+      "date": "2026-11-21T04:54:27Z",
+      "authorId": "JoviDeCroock",
+      "message": "chore(types): drop redundant section comments",
+      "files": [
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 39
+        }
+      ]
+    },
+    {
+      "sha": "2d3075e",
+      "timestamp": 1795245010000,
+      "date": "2026-11-21T07:10:10Z",
+      "authorId": "JoviDeCroock",
+      "message": "Revert \"Merge pull request #5360 from preactjs/pending-range-hydration\"",
+      "files": [
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 284
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 62
+        }
+      ]
+    },
+    {
+      "sha": "60ddfab",
+      "timestamp": 1795247558000,
+      "date": "2026-11-21T07:52:38Z",
+      "authorId": "JoviDeCroock",
+      "message": "Give each Suspense boundary its own useId counter",
+      "files": [
+        {
+          "path": "compat/src/internal.d.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "compat/src/suspense.js",
+          "action": "M",
+          "changes": 5
+        },
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 24
+        },
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "hooks/src/internal.d.ts",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "3249564",
+      "timestamp": 1795248698000,
+      "date": "2026-11-21T08:11:38Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5391 from preactjs/types/dom-events-and-attributes",
+      "files": [
+        {
+          "path": "compat/src/index.d.ts",
+          "action": "M",
+          "changes": 17
+        },
+        {
+          "path": "hooks/src/index.d.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 69
+        }
+      ]
+    },
+    {
+      "sha": "b7cd20b",
+      "timestamp": 1795248733000,
+      "date": "2026-11-21T08:12:13Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge branch 'main' into revert/dpu-streaming",
+      "files": [
+        {
+          "path": "compat/src/index.d.ts",
+          "action": "M",
+          "changes": 17
+        },
+        {
+          "path": "hooks/src/index.d.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 69
+        }
+      ]
+    },
+    {
+      "sha": "25fa73d",
+      "timestamp": 1795248811000,
+      "date": "2026-11-21T08:13:31Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5400 from preactjs/revert/dpu-streaming",
+      "files": [
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 284
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 62
+        }
+      ]
+    },
+    {
+      "sha": "0233fc2",
+      "timestamp": 1795248857000,
+      "date": "2026-11-21T08:14:17Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge branch 'main' into fix/suspense-scoped-use-id",
+      "files": [
+        {
+          "path": "compat/src/index.d.ts",
+          "action": "M",
+          "changes": 17
+        },
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 284
+        },
+        {
+          "path": "hooks/src/index.d.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 62
+        },
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 69
+        }
+      ]
+    },
+    {
+      "sha": "1fbc07f",
+      "timestamp": 1795248928000,
+      "date": "2026-11-21T08:15:28Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5402 from preactjs/fix/suspense-scoped-use-id",
+      "files": [
+        {
+          "path": "compat/src/internal.d.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "compat/src/suspense.js",
+          "action": "M",
+          "changes": 5
+        },
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 24
+        },
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "hooks/src/internal.d.ts",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "62bcb66",
+      "timestamp": 1795330030000,
+      "date": "2026-11-22T06:47:10Z",
+      "authorId": "JoviDeCroock",
+      "message": "prevent leaking old vnodes through circular references",
+      "files": [
+        {
+          "path": "compat/test/browser/suspense.test.jsx",
+          "action": "M",
+          "changes": 240
+        },
+        {
+          "path": "src/diff/catch-error.js",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 8
+        },
+        {
+          "path": "test/browser/lifecycles/componentDidCatch.test.jsx",
+          "action": "M",
+          "changes": 234
+        },
+        {
+          "path": "test/browser/render.test.jsx",
+          "action": "M",
+          "changes": 304
+        }
+      ]
+    },
+    {
+      "sha": "cd20e52",
+      "timestamp": 1795330226000,
+      "date": "2026-11-22T06:50:26Z",
+      "authorId": "JoviDeCroock",
+      "message": "remove comments",
+      "files": [
+        {
+          "path": "compat/test/browser/suspense.test.jsx",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "src/diff/catch-error.js",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "test/browser/lifecycles/componentDidCatch.test.jsx",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "test/browser/render.test.jsx",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "801b8b9",
+      "timestamp": 1795591987000,
+      "date": "2026-11-25T07:33:07Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5406 from preactjs/fix/vnode-parent-leak",
+      "files": [
+        {
+          "path": "compat/test/browser/suspense.test.jsx",
+          "action": "M",
+          "changes": 238
+        },
+        {
+          "path": "src/diff/catch-error.js",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "test/browser/lifecycles/componentDidCatch.test.jsx",
+          "action": "M",
+          "changes": 232
+        },
+        {
+          "path": "test/browser/render.test.jsx",
+          "action": "M",
+          "changes": 300
+        }
+      ]
+    },
+    {
+      "sha": "4439698",
+      "timestamp": 1795631783000,
+      "date": "2026-11-25T18:36:23Z",
+      "authorId": "JoviDeCroock",
+      "message": "perf(compat): reduce DOM vnode normalization work",
+      "files": [
+        {
+          "path": "compat/src/render.js",
+          "action": "M",
+          "changes": 38
+        }
+      ]
+    },
+    {
+      "sha": "00caff1",
+      "timestamp": 1795632583000,
+      "date": "2026-11-25T18:49:43Z",
+      "authorId": "JoviDeCroock",
+      "message": "Trim core diff and render queue paths",
+      "files": [
+        {
+          "path": "hooks/test/browser/useState.test.jsx",
+          "action": "M",
+          "changes": 11
+        },
+        {
+          "path": "src/component.js",
+          "action": "M",
+          "changes": 62
+        },
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "src/diff/props.js",
+          "action": "M",
+          "changes": 3
+        }
+      ]
+    },
+    {
+      "sha": "ff949ac",
+      "timestamp": 1795632586000,
+      "date": "2026-11-25T18:49:46Z",
+      "authorId": "JoviDeCroock",
+      "message": "Extract the hook state bailout from useReducer",
+      "files": [
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 58
+        }
+      ]
+    },
+    {
+      "sha": "18a3fd3",
+      "timestamp": 1795633091000,
+      "date": "2026-11-25T18:58:11Z",
+      "authorId": "JoviDeCroock",
+      "message": "Keep the existing parent DOM pointer walk",
+      "files": [
+        {
+          "path": "src/component.js",
+          "action": "M",
+          "changes": 23
+        }
+      ]
+    },
+    {
+      "sha": "6a18cd0",
+      "timestamp": 1795666587000,
+      "date": "2026-11-26T04:16:27Z",
+      "authorId": "JoviDeCroock",
+      "message": "run cleanups of unmounted components before a queued rerender",
+      "files": [
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 29
+        },
+        {
+          "path": "hooks/test/browser/useEffect.test.jsx",
+          "action": "M",
+          "changes": 138
+        },
+        {
+          "path": "mangle.json",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "src/component.js",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "src/internal.d.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "f77750e",
+      "timestamp": 1795670680000,
+      "date": "2026-11-26T05:24:40Z",
+      "authorId": "JoviDeCroock",
+      "message": "skip the early cleanup run during flushSync",
+      "files": [
+        {
+          "path": "compat/src/index.js",
+          "action": "M",
+          "changes": 5
+        },
+        {
+          "path": "compat/test/browser/unstable_batchedUpdates.test.jsx",
+          "action": "M",
+          "changes": 89
+        }
+      ]
+    },
+    {
+      "sha": "8de9c5b",
+      "timestamp": 1795670697000,
+      "date": "2026-11-26T05:24:57Z",
+      "authorId": "JoviDeCroock",
+      "message": "format",
+      "files": [
+        {
+          "path": "hooks/test/browser/useEffect.test.jsx",
+          "action": "M",
+          "changes": 6
+        }
+      ]
+    },
+    {
+      "sha": "1095508",
+      "timestamp": 1795678237000,
+      "date": "2026-11-26T07:30:37Z",
+      "authorId": "JoviDeCroock",
+      "message": "mangle the flush hook to the name signals hooks into",
+      "files": [
+        {
+          "path": "mangle.json",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "9dc7036",
+      "timestamp": 1795681530000,
+      "date": "2026-11-26T08:25:30Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5413 from preactjs/codex/trim-core-diff-paths",
+      "files": [
+        {
+          "path": "hooks/test/browser/useState.test.jsx",
+          "action": "M",
+          "changes": 11
+        },
+        {
+          "path": "src/component.js",
+          "action": "M",
+          "changes": 39
+        },
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "src/diff/props.js",
+          "action": "M",
+          "changes": 3
+        }
+      ]
+    },
+    {
+      "sha": "e964a5c",
+      "timestamp": 1795682102000,
+      "date": "2026-11-26T08:35:02Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge branch 'main' into codex/extract-hook-state-bailout",
+      "files": [
+        {
+          "path": "hooks/test/browser/useState.test.jsx",
+          "action": "M",
+          "changes": 11
+        },
+        {
+          "path": "src/component.js",
+          "action": "M",
+          "changes": 39
+        },
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "src/diff/props.js",
+          "action": "M",
+          "changes": 3
+        }
+      ]
+    },
+    {
+      "sha": "ae81dae",
+      "timestamp": 1795682190000,
+      "date": "2026-11-26T08:36:30Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5414 from preactjs/codex/extract-hook-state-bailout",
+      "files": [
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 58
+        }
+      ]
+    },
+    {
+      "sha": "1035948",
+      "timestamp": 1795682497000,
+      "date": "2026-11-26T08:41:37Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge branch 'main' into codex/compat-vnode-normalization",
+      "files": [
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 58
+        },
+        {
+          "path": "hooks/test/browser/useState.test.jsx",
+          "action": "M",
+          "changes": 11
+        },
+        {
+          "path": "src/component.js",
+          "action": "M",
+          "changes": 39
+        },
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "src/diff/props.js",
+          "action": "M",
+          "changes": 3
+        }
+      ]
+    },
+    {
+      "sha": "45ed526",
+      "timestamp": 1795682573000,
+      "date": "2026-11-26T08:42:53Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5412 from preactjs/codex/compat-vnode-normalization",
+      "files": [
+        {
+          "path": "compat/src/render.js",
+          "action": "M",
+          "changes": 38
+        }
+      ]
+    },
+    {
+      "sha": "f091a2e",
+      "timestamp": 1795683179000,
+      "date": "2026-11-26T08:52:59Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge branch 'main' into fix/unmount-cleanups-before-queued-render",
+      "files": [
+        {
+          "path": "compat/src/render.js",
+          "action": "M",
+          "changes": 38
+        },
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 58
+        },
+        {
+          "path": "hooks/test/browser/useState.test.jsx",
+          "action": "M",
+          "changes": 11
+        },
+        {
+          "path": "src/component.js",
+          "action": "M",
+          "changes": 39
+        },
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "src/diff/props.js",
+          "action": "M",
+          "changes": 3
+        }
+      ]
+    },
+    {
+      "sha": "7998948",
+      "timestamp": 1795765013000,
+      "date": "2026-11-27T07:36:53Z",
+      "authorId": "JoviDeCroock",
+      "message": "report early cleanup errors from the paint flush",
+      "files": [
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 23
+        },
+        {
+          "path": "hooks/test/browser/useEffect.test.jsx",
+          "action": "M",
+          "changes": 82
+        }
+      ]
+    },
+    {
+      "sha": "712e2c7",
+      "timestamp": 1795765951000,
+      "date": "2026-11-27T07:52:31Z",
+      "authorId": "JoviDeCroock",
+      "message": "test that a deferred cleanup error runs once and reaches a mounted boundary",
+      "files": [
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "hooks/test/browser/useEffect.test.jsx",
+          "action": "M",
+          "changes": 58
+        }
+      ]
+    },
+    {
+      "sha": "a14f262",
+      "timestamp": 1795766321000,
+      "date": "2026-11-27T07:58:41Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5416 from preactjs/fix/unmount-cleanups-before-queued-render",
+      "files": [
+        {
+          "path": "compat/src/index.js",
+          "action": "M",
+          "changes": 5
+        },
+        {
+          "path": "compat/test/browser/unstable_batchedUpdates.test.jsx",
+          "action": "M",
+          "changes": 89
+        },
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 48
+        },
+        {
+          "path": "hooks/test/browser/useEffect.test.jsx",
+          "action": "M",
+          "changes": 274
+        },
+        {
+          "path": "mangle.json",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "src/component.js",
+          "action": "M",
+          "changes": 9
+        },
+        {
+          "path": "src/internal.d.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "033e349",
+      "timestamp": 1795784035000,
+      "date": "2026-11-27T12:53:55Z",
+      "authorId": "JoviDeCroock",
+      "message": "Accept a signal of several input types",
+      "files": [
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 14
+        },
+        {
+          "path": "test/ts/dom-attributes.test-d.tsx",
+          "action": "M",
+          "changes": 24
+        }
+      ]
+    },
+    {
+      "sha": "94fbd39",
+      "timestamp": 1795785315000,
+      "date": "2026-11-27T13:15:15Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5417 from preactjs/JoviDeCroock/input-signal-type-union",
+      "files": [
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 14
+        },
+        {
+          "path": "test/ts/dom-attributes.test-d.tsx",
+          "action": "M",
+          "changes": 24
+        }
+      ]
+    },
+    {
+      "sha": "45e658e",
+      "timestamp": 1795844037000,
+      "date": "2026-11-28T05:33:57Z",
+      "authorId": "JoviDeCroock",
+      "message": "Add missing React types used by libraries to compat",
+      "files": [
+        {
+          "path": "compat/src/index.d.ts",
+          "action": "M",
+          "changes": 34
+        }
+      ]
+    },
+    {
+      "sha": "a3ae244",
+      "timestamp": 1795867302000,
+      "date": "2026-11-28T12:01:42Z",
+      "authorId": "ZainnQureshii",
+      "message": "Type onFormData callbacks with FormDataEvent",
+      "files": [
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 11
+        }
+      ]
+    },
+    {
+      "sha": "d077d60",
+      "timestamp": 1795980132000,
+      "date": "2026-11-29T19:22:12Z",
+      "authorId": "JoviDeCroock",
+      "message": "Keep the DOM cursor valid when a reordered child unmounts the node it points at",
+      "files": [
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 23
+        },
+        {
+          "path": "test/browser/render.test.jsx",
+          "action": "M",
+          "changes": 39
+        }
+      ]
+    },
+    {
+      "sha": "320ee88",
+      "timestamp": 1795980479000,
+      "date": "2026-11-29T19:27:59Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5419 from ZainnQureshii/fix/formdata-event-type",
+      "files": [
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 11
+        }
+      ]
+    },
+    {
+      "sha": "9288e04",
+      "timestamp": 1795980501000,
+      "date": "2026-11-29T19:28:21Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge branch 'main' into fix/reordered-child-stale-cursor",
+      "files": [
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 11
+        }
+      ]
+    },
+    {
+      "sha": "f2d8206",
+      "timestamp": 1795980515000,
+      "date": "2026-11-29T19:28:35Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge branch 'main' into JoviDeCroock/compat-base-ui-types",
+      "files": [
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 11
+        }
+      ]
+    },
+    {
+      "sha": "e7bbe78",
+      "timestamp": 1796029691000,
+      "date": "2026-11-30T09:08:11Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5422 from preactjs/fix/reordered-child-stale-cursor",
+      "files": [
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 23
+        },
+        {
+          "path": "test/browser/render.test.jsx",
+          "action": "M",
+          "changes": 39
+        }
+      ]
+    },
+    {
+      "sha": "a849fbe",
+      "timestamp": 1796030216000,
+      "date": "2026-11-30T09:16:56Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge branch 'main' into JoviDeCroock/compat-base-ui-types",
+      "files": [
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 23
+        },
+        {
+          "path": "test/browser/render.test.jsx",
+          "action": "M",
+          "changes": 39
+        }
+      ]
+    },
+    {
+      "sha": "7a5b852",
+      "timestamp": 1796030298000,
+      "date": "2026-11-30T09:18:18Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5418 from preactjs/JoviDeCroock/compat-base-ui-types",
+      "files": [
+        {
+          "path": "compat/src/index.d.ts",
+          "action": "M",
+          "changes": 34
+        }
+      ]
+    },
+    {
+      "sha": "09d5f31",
+      "timestamp": 1796037563000,
+      "date": "2026-11-30T11:19:23Z",
+      "authorId": "JoviDeCroock",
+      "message": "Put the useId prefix in the mask so Suspense ids don't double the P",
+      "files": [
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 21
+        },
+        {
+          "path": "hooks/src/internal.d.ts",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "7a53db2",
+      "timestamp": 1796056319000,
+      "date": "2026-11-30T16:31:59Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5423 from preactjs/JoviDeCroock/use-id-mask-prefix",
+      "files": [
+        {
+          "path": "compat/test/browser/suspense-hydration.test.jsx",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "hooks/src/index.js",
+          "action": "M",
+          "changes": 21
+        },
+        {
+          "path": "hooks/src/internal.d.ts",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "c0f65f2",
+      "timestamp": 1796063612000,
+      "date": "2026-11-30T18:33:32Z",
+      "authorId": "JoviDeCroock",
+      "message": "Move a keyed child that threw while being reordered",
+      "files": [
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "test/browser/lifecycles/componentDidCatch.test.jsx",
+          "action": "M",
+          "changes": 48
+        }
+      ]
+    },
+    {
+      "sha": "54af108",
+      "timestamp": 1796063612000,
+      "date": "2026-11-30T18:33:32Z",
+      "authorId": "JoviDeCroock",
+      "message": "Keep props accessible when isValidElement narrows any",
+      "files": [
+        {
+          "path": "compat/src/index.d.ts",
+          "action": "M",
+          "changes": 6
+        }
+      ]
+    },
+    {
+      "sha": "193d2bc",
+      "timestamp": 1796064028000,
+      "date": "2026-11-30T18:40:28Z",
+      "authorId": "JoviDeCroock",
+      "message": "Follow HTML parser namespaces in debug nesting checks",
+      "files": [
+        {
+          "path": "debug/src/debug.js",
+          "action": "M",
+          "changes": 85
+        },
+        {
+          "path": "debug/test/browser/debug.test.jsx",
+          "action": "M",
+          "changes": 114
+        }
+      ]
+    },
+    {
+      "sha": "179fc9d",
+      "timestamp": 1796065155000,
+      "date": "2026-11-30T18:59:15Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5424 from preactjs/fix/thrown-keyed-child-placement",
+      "files": [
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "test/browser/lifecycles/componentDidCatch.test.jsx",
+          "action": "M",
+          "changes": 48
+        }
+      ]
+    },
+    {
+      "sha": "98d4953",
+      "timestamp": 1796065361000,
+      "date": "2026-11-30T19:02:41Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge branch 'main' into fix/compat-isvalidelement-props",
+      "files": [
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "test/browser/lifecycles/componentDidCatch.test.jsx",
+          "action": "M",
+          "changes": 48
+        }
+      ]
+    },
+    {
+      "sha": "65f53b0",
+      "timestamp": 1796065452000,
+      "date": "2026-11-30T19:04:12Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5425 from preactjs/fix/compat-isvalidelement-props",
+      "files": [
+        {
+          "path": "compat/src/index.d.ts",
+          "action": "M",
+          "changes": 6
+        }
+      ]
+    },
+    {
+      "sha": "5600042",
+      "timestamp": 1796065716000,
+      "date": "2026-11-30T19:08:36Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge branch 'main' into fix/debug-nesting-foreign-content",
+      "files": [
+        {
+          "path": "compat/src/index.d.ts",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "src/diff/children.js",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "test/browser/lifecycles/componentDidCatch.test.jsx",
+          "action": "M",
+          "changes": 48
+        }
+      ]
+    },
+    {
+      "sha": "05d9e9b",
+      "timestamp": 1796069287000,
+      "date": "2026-11-30T20:08:07Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5426 from preactjs/fix/debug-nesting-foreign-content",
+      "files": [
+        {
+          "path": "debug/src/debug.js",
+          "action": "M",
+          "changes": 85
+        },
+        {
+          "path": "debug/test/browser/debug.test.jsx",
+          "action": "M",
+          "changes": 114
+        }
+      ]
+    },
+    {
+      "sha": "1c6ec72",
+      "timestamp": 1796235426000,
+      "date": "2026-12-02T18:17:06Z",
+      "authorId": "JoviDeCroock",
+      "message": "11.3.0",
+      "files": [
+        {
+          "path": "devtools/src/devtools.js",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "961992e",
+      "timestamp": 1796445957000,
+      "date": "2026-12-05T04:45:57Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5429 from preactjs/release/11.3.0",
+      "files": [
+        {
+          "path": "devtools/src/devtools.js",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "bc76d56",
+      "timestamp": 1796574062000,
+      "date": "2026-12-06T16:21:02Z",
+      "authorId": "JoviDeCroock",
+      "message": "Bump vitest, oxfmt, cross-env and npm-run-all2",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 14
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 583
+        }
+      ]
+    },
+    {
+      "sha": "aafcc5b",
+      "timestamp": 1796574083000,
+      "date": "2026-12-06T16:21:23Z",
+      "authorId": "JoviDeCroock",
+      "message": "Update formatting after oxfmt bump",
+      "files": [
+        {
+          "path": "compat/test/ts/index.tsx",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "demo/spiral.jsx",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "src/diff/catch-error.js",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 18
+        },
+        {
+          "path": "test/browser/components.test.jsx",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "test/browser/render.test.jsx",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "test/fixtures/preact.js",
+          "action": "M",
+          "changes": 22
+        }
+      ]
+    },
+    {
+      "sha": "9a99175",
+      "timestamp": 1796574278000,
+      "date": "2026-12-06T16:24:38Z",
+      "authorId": "JoviDeCroock",
+      "message": "Bump oxlint and remove rules that are gone as well as update some assertions",
+      "files": [
+        {
+          "path": ".oxlintrc.json",
+          "action": "M",
+          "changes": 12
+        },
+        {
+          "path": "compat/test/browser/suspense.test.jsx",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "compat/test/browser/testUtils.js",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "debug/test/browser/debug-suspense.test.jsx",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 206
+        },
+        {
+          "path": "test/browser/hydrate.test.jsx",
+          "action": "M",
+          "changes": 1
+        }
+      ]
+    },
+    {
+      "sha": "9a324b2",
+      "timestamp": 1796617290000,
+      "date": "2026-12-07T04:21:30Z",
+      "authorId": "JoviDeCroock",
+      "message": "Bump TypeScript to v7",
+      "files": [
+        {
+          "path": "compat/test/ts/tsconfig.json",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "demo/tsconfig.json",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "hooks/src/internal.d.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "jsconfig-lint.json",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "jsconfig.json",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 213
+        },
+        {
+          "path": "test/ts/tsconfig.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "types/weak-key.d.ts",
+          "action": "D",
+          "changes": 9
+        }
+      ]
+    },
+    {
+      "sha": "fe9da24",
+      "timestamp": 1796619611000,
+      "date": "2026-12-07T05:00:11Z",
+      "authorId": "JoviDeCroock",
+      "message": "Bump chai as well",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 10
+        },
+        {
+          "path": "test/ts/toggle-event.test.tsx",
+          "action": "D"
+        },
+        {
+          "path": "test/ts/toggle-event.test-d.tsx",
+          "action": "A",
+          "changes": 0
+        }
+      ]
+    },
+    {
+      "sha": "78cec51",
+      "timestamp": 1796662146000,
+      "date": "2026-12-07T16:49:06Z",
+      "authorId": "JoviDeCroock",
+      "message": "Merge pull request #5430 from preactjs/bump-deps",
+      "files": [
+        {
+          "path": ".oxlintrc.json",
+          "action": "M",
+          "changes": 12
+        },
+        {
+          "path": "compat/test/browser/suspense.test.jsx",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "compat/test/browser/testUtils.js",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "compat/test/ts/index.tsx",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "compat/test/ts/tsconfig.json",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "debug/test/browser/debug-suspense.test.jsx",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "demo/spiral.jsx",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "demo/tsconfig.json",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "hooks/src/internal.d.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "jsconfig-lint.json",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "jsconfig.json",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 20
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 1008
+        },
+        {
+          "path": "src/diff/catch-error.js",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "src/diff/index.js",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "src/dom.d.ts",
+          "action": "M",
+          "changes": 18
+        },
+        {
+          "path": "test/browser/components.test.jsx",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "test/browser/hydrate.test.jsx",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "test/browser/render.test.jsx",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "test/fixtures/preact.js",
+          "action": "M",
+          "changes": 22
+        },
+        {
+          "path": "test/ts/toggle-event.test.tsx",
+          "action": "D"
+        },
+        {
+          "path": "test/ts/toggle-event.test-d.tsx",
+          "action": "A",
+          "changes": 0
+        },
+        {
+          "path": "test/ts/tsconfig.json",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "types/weak-key.d.ts",
+          "action": "D",
+          "changes": 9
+        }
       ]
     }
   ],
   "milestones": [
     {
-      "timestamp": 1730851200000,
-      "title": "Virtual DOM Diff Engine (6 files)",
-      "description": "diff / children / props / component core completed",
-      "kind": "burst"
+      "timestamp": 1796445957000,
+      "title": "Release",
+      "description": "Merge pull request #5429 from preactjs/release/1",
+      "kind": "release"
     },
     {
-      "timestamp": 1735862400000,
-      "title": "v10.25.4 Release",
-      "description": "release: v10.25.4",
-      "kind": "release"
+      "timestamp": 1796662146000,
+      "title": "Code Burst (24 files)",
+      "description": "Merge pull request #5430 from preactjs/bump-deps",
+      "kind": "burst"
     }
   ]
 }

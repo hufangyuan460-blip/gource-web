@@ -4,201 +4,2634 @@
     "owner": "pmndrs",
     "name": "zustand",
     "fullName": "pmndrs/zustand",
-    "description": "Bear necessities for state management in React",
-    "stars": 52400,
+    "description": "🐻 Bear necessities for state management in React",
+    "stars": 59180,
     "defaultBranch": "main",
     "url": "https://github.com/pmndrs/zustand"
   },
-  "generatedAt": "2026-12-11T00:00:00Z",
+  "generatedAt": "2026-12-13T03:24:51.413Z",
   "authors": {
-    "dai-shi": { "id": "dai-shi", "name": "Daishi Kato", "color": "#38bdf8" },
-    "drcmda": { "id": "drcmda", "name": "Paul Henschel", "color": "#c084fc" },
-    "dbritto-dev": { "id": "dbritto-dev", "name": "Diego Britto", "color": "#34d399" },
-    "dmtrKovalenko": { "id": "dmtrKovalenko", "name": "Dmitriy Kovalenko", "color": "#fbbf24" }
+    "dbritto-dev": {
+      "id": "dbritto-dev",
+      "name": "Danilo Britto",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/1697714?v=4",
+      "color": "#34d399"
+    },
+    "dai-shi": {
+      "id": "dai-shi",
+      "name": "Daishi Kato",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/490574?v=4",
+      "color": "#818cf8"
+    },
+    "Copilot": {
+      "id": "Copilot",
+      "name": "Copilot",
+      "avatarUrl": "https://avatars.githubusercontent.com/in/1143301?v=4",
+      "color": "#38bdf8"
+    },
+    "abernier": {
+      "id": "abernier",
+      "name": "Antoine BERNIER",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/76580?v=4",
+      "color": "#a3e635"
+    },
+    "hyun907": {
+      "id": "hyun907",
+      "name": "seunghyun",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/159671505?v=4",
+      "color": "#38bdf8"
+    },
+    "TheSeydiCharyyev": {
+      "id": "TheSeydiCharyyev",
+      "name": "Seydi Charyyev",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/186039597?v=4",
+      "color": "#fb7185"
+    },
+    "brofrong": {
+      "id": "brofrong",
+      "name": "Dmitri Gorshkov",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/12565581?v=4",
+      "color": "#c084fc"
+    },
+    "SBolsec": {
+      "id": "SBolsec",
+      "name": "Siniša Bolšec",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/28658443?v=4",
+      "color": "#818cf8"
+    },
+    "AlexRixten": {
+      "id": "AlexRixten",
+      "name": "Aleksei Kharitonov",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/91592026?v=4",
+      "color": "#a3e635"
+    },
+    "lstak": {
+      "id": "lstak",
+      "name": "lstak",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/930220?v=4",
+      "color": "#fbbf24"
+    },
+    "pavan-sh": {
+      "id": "pavan-sh",
+      "name": "Pavan Shinde",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/6236910?v=4",
+      "color": "#38bdf8"
+    },
+    "KimHyeongRae0": {
+      "id": "KimHyeongRae0",
+      "name": "palkim",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/42205606?v=4",
+      "color": "#818cf8"
+    },
+    "FelixEckl": {
+      "id": "FelixEckl",
+      "name": "Felix Eckl",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/193483139?v=4",
+      "color": "#f472b6"
+    },
+    "dependabot[bot]": {
+      "id": "dependabot[bot]",
+      "name": "dependabot[bot]",
+      "avatarUrl": "https://avatars.githubusercontent.com/in/29110?v=4",
+      "color": "#c084fc"
+    },
+    "mahmoodhamdi": {
+      "id": "mahmoodhamdi",
+      "name": "Mahmoud Hamdy",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/148990144?v=4",
+      "color": "#fb7185"
+    },
+    "grigoriy-reshetniak": {
+      "id": "grigoriy-reshetniak",
+      "name": "Grigoriy Reshetniak",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/8845364?v=4",
+      "color": "#c084fc"
+    },
+    "Shohjahon-n": {
+      "id": "Shohjahon-n",
+      "name": "Shohjahon",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/116365174?v=4",
+      "color": "#c084fc"
+    },
+    "chaesunbak": {
+      "id": "chaesunbak",
+      "name": "chaesunbak",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/152577867?v=4",
+      "color": "#818cf8"
+    },
+    "wallzero": {
+      "id": "wallzero",
+      "name": "wallzero",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/1195271?v=4",
+      "color": "#34d399"
+    },
+    "Aravindsreeni": {
+      "id": "Aravindsreeni",
+      "name": "Aravindsreeni",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/20367836?v=4",
+      "color": "#c084fc"
+    },
+    "sukvvon": {
+      "id": "sukvvon",
+      "name": "Wonsuk Choi",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/66409882?v=4",
+      "color": "#fb7185"
+    },
+    "wheerd": {
+      "id": "wheerd",
+      "name": "Manuel Krebber",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/2556867?v=4",
+      "color": "#fb923c"
+    },
+    "honuuk": {
+      "id": "honuuk",
+      "name": "Jewook Yoo / Mason",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/29889312?v=4",
+      "color": "#38bdf8"
+    },
+    "winner07": {
+      "id": "winner07",
+      "name": "Andrew Taradiuk",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/7782898?v=4",
+      "color": "#a3e635"
+    },
+    "Ea-st-ring": {
+      "id": "Ea-st-ring",
+      "name": "Donghyun Hwang",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/95581482?v=4",
+      "color": "#fb923c"
+    },
+    "Niyaz-Mazhitov": {
+      "id": "Niyaz-Mazhitov",
+      "name": "Niyaz",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/166604186?v=4",
+      "color": "#38bdf8"
+    },
+    "DormancyWang": {
+      "id": "DormancyWang",
+      "name": "Daniel",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/49089089?v=4",
+      "color": "#2dd4bf"
+    },
+    "SeongYongLee": {
+      "id": "SeongYongLee",
+      "name": "SeongYong Lee",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/43922311?v=4",
+      "color": "#c084fc"
+    }
   },
   "commits": [
     {
-      "sha": "z500001",
-      "timestamp": 1730419200000,
-      "date": "2024-11-01T00:00:00Z",
-      "authorId": "drcmda",
-      "message": "chore: scaffold core vanilla store & package manifest",
-      "files": [
-        { "path": "package.json", "action": "A", "changes": 62 },
-        { "path": "README.md", "action": "A", "changes": 140 },
-        { "path": "src/vanilla.ts", "action": "A", "changes": 95 },
-        { "path": "src/index.ts", "action": "A", "changes": 14 }
-      ]
-    },
-    {
-      "sha": "z500002",
-      "timestamp": 1730678400000,
-      "date": "2024-11-04T00:00:00Z",
+      "sha": "003b0a7",
+      "timestamp": 1768198144000,
+      "date": "2026-01-12T06:09:04Z",
       "authorId": "dai-shi",
-      "message": "feat(react): add useStore hook with useSyncExternalStore",
+      "message": "5.0.10",
       "files": [
-        { "path": "src/react.ts", "action": "A", "changes": 88 },
-        { "path": "src/react/shallow.ts", "action": "A", "changes": 42 },
-        { "path": "src/vanilla/shallow.ts", "action": "A", "changes": 56 }
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        }
       ]
     },
     {
-      "sha": "z500003",
-      "timestamp": 1730937600000,
-      "date": "2024-11-07T00:00:00Z",
+      "sha": "3cb547d",
+      "timestamp": 1768216712000,
+      "date": "2026-01-12T11:18:32Z",
+      "authorId": "sukvvon",
+      "message": "test(middlewareTypes): replace 'void' with 'expectTypeOf' for type assertions (#3352)",
+      "files": [
+        {
+          "path": "tests/middlewareTypes.test.tsx",
+          "action": "M",
+          "changes": 461
+        }
+      ]
+    },
+    {
+      "sha": "10231e7",
+      "timestamp": 1768318958000,
+      "date": "2026-01-13T15:42:38Z",
+      "authorId": "SeongYongLee",
+      "message": "docs: remove build-watch tip from contribution guide (#3355)",
+      "files": [
+        {
+          "path": "CONTRIBUTING.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "b0ea6ea",
+      "timestamp": 1768321109000,
+      "date": "2026-01-13T16:18:29Z",
+      "authorId": "sukvvon",
+      "message": "chore(package.json): add 'build-watch' script for watch mode builds (#3357)",
+      "files": [
+        {
+          "path": "CONTRIBUTING.md",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 1
+        }
+      ]
+    },
+    {
+      "sha": "3e329e5",
+      "timestamp": 1768346714000,
+      "date": "2026-01-13T23:25:14Z",
+      "authorId": "sukvvon",
+      "message": "test(ssr): remove 'skipIf' since all CI React versions are 18+ (#3356)",
+      "files": [
+        {
+          "path": "tests/ssr.test.tsx",
+          "action": "M",
+          "changes": 131
+        }
+      ]
+    },
+    {
+      "sha": "8815101",
+      "timestamp": 1768527379000,
+      "date": "2026-01-16T01:36:19Z",
+      "authorId": "grigoriy-reshetniak",
+      "message": "chore: fix vitest type definitions (#3351)",
+      "files": [
+        {
+          "path": "docs/guides/testing.md",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "tsconfig.json",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "9e50621",
+      "timestamp": 1768827355000,
+      "date": "2026-01-19T12:55:55Z",
+      "authorId": "DormancyWang",
+      "message": "Fix Typo (#3363)",
+      "files": [
+        {
+          "path": "docs/guides/tutorial-tic-tac-toe.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "c27934d",
+      "timestamp": 1768871012000,
+      "date": "2026-01-20T01:03:32Z",
+      "authorId": "sukvvon",
+      "message": "chore(eslint.config): use 'globalIgnores' for ignored directories (#3365)",
+      "files": [
+        {
+          "path": "eslint.config.mjs",
+          "action": "M",
+          "changes": 6
+        }
+      ]
+    },
+    {
+      "sha": "0f49ad8",
+      "timestamp": 1768872110000,
+      "date": "2026-01-20T01:21:50Z",
+      "authorId": "dependabot[bot]",
+      "message": "chore(deps): bump pmndrs/docs/.github/workflows/build.yml from 2 to 3 (#3364)",
+      "files": [
+        {
+          "path": ".github/workflows/docs.yml",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "e7d4593",
+      "timestamp": 1768872465000,
+      "date": "2026-01-20T01:27:45Z",
       "authorId": "dai-shi",
-      "message": "feat(middleware): implement persist, devtools & immer",
+      "message": "Revert \"chore(deps): bump pmndrs/docs/.github/workflows/build.yml from 2 to 3 (#3364)\" (#3366)",
       "files": [
-        { "path": "src/middleware.ts", "action": "A", "changes": 22 },
-        { "path": "src/middleware/persist.ts", "action": "A", "changes": 240 },
-        { "path": "src/middleware/devtools.ts", "action": "A", "changes": 185 },
-        { "path": "src/middleware/immer.ts", "action": "A", "changes": 64 },
-        { "path": "src/middleware/redux.ts", "action": "A", "changes": 58 },
-        { "path": "src/middleware/subscribeWithSelector.ts", "action": "A", "changes": 72 }
+        {
+          "path": ".github/workflows/docs.yml",
+          "action": "M",
+          "changes": 2
+        }
       ]
     },
     {
-      "sha": "z500004",
-      "timestamp": 1731196800000,
-      "date": "2024-11-10T00:00:00Z",
+      "sha": "6e026d7",
+      "timestamp": 1768872788000,
+      "date": "2026-01-20T01:33:08Z",
+      "authorId": "grigoriy-reshetniak",
+      "message": "chore: improve typing in devtools middleware (#3362)",
+      "files": [
+        {
+          "path": "src/middleware/devtools.ts",
+          "action": "M",
+          "changes": 32
+        }
+      ]
+    },
+    {
+      "sha": "d9ea330",
+      "timestamp": 1768908114000,
+      "date": "2026-01-20T11:21:54Z",
+      "authorId": "Niyaz-Mazhitov",
+      "message": "docs(testing): fix undefined counterStoreRef variable (#3368)",
+      "files": [
+        {
+          "path": "docs/guides/testing.md",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "6813f7b",
+      "timestamp": 1768989903000,
+      "date": "2026-01-21T10:05:03Z",
+      "authorId": "Ea-st-ring",
+      "message": "docs: remove stray Russian comment in beginner-typescript guide (#3369)",
+      "files": [
+        {
+          "path": "docs/guides/beginner-typescript.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "267a57c",
+      "timestamp": 1769614632000,
+      "date": "2026-01-28T15:37:12Z",
+      "authorId": "winner07",
+      "message": "Update code block in tutorial-tic-tac-toe.md (#3373)",
+      "files": [
+        {
+          "path": "docs/guides/tutorial-tic-tac-toe.md",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "9b505ac",
+      "timestamp": 1769910431000,
+      "date": "2026-02-01T01:47:11Z",
+      "authorId": "honuuk",
+      "message": "fix(persist): use window.localStorage as default storage reference (#3367)",
+      "files": [
+        {
+          "path": "src/middleware/persist.ts",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "3871d53",
+      "timestamp": 1769910908000,
+      "date": "2026-02-01T01:55:08Z",
+      "authorId": "wheerd",
+      "message": "fix(immer): Proper typing for immer middleware in combination with slices  (#3371)",
+      "files": [
+        {
+          "path": "src/middleware/immer.ts",
+          "action": "M",
+          "changes": 5
+        },
+        {
+          "path": "tests/middlewareTypes.test.tsx",
+          "action": "M",
+          "changes": 50
+        }
+      ]
+    },
+    {
+      "sha": "c81b4eb",
+      "timestamp": 1769911465000,
+      "date": "2026-02-01T02:04:25Z",
+      "authorId": "dai-shi",
+      "message": "chore(deps): update dev dependencies (#3375)",
+      "files": [
+        {
+          "path": ".github/workflows/test-multiple-versions.yml",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 26
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 920
+        }
+      ]
+    },
+    {
+      "sha": "99379a6",
+      "timestamp": 1769911730000,
+      "date": "2026-02-01T02:08:50Z",
+      "authorId": "dai-shi",
+      "message": "5.0.11",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "b7d2932",
+      "timestamp": 1770633718000,
+      "date": "2026-02-09T10:41:58Z",
+      "authorId": "pavan-sh",
+      "message": "docs: fix README actions link for build status badge (#3378)",
+      "files": [
+        {
+          "path": "README.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "7fc3991",
+      "timestamp": 1770684229000,
+      "date": "2026-02-10T00:43:49Z",
+      "authorId": "sukvvon",
+      "message": "ci(.github/workflows): pin GitHub Actions to commit hashes (#3381)",
+      "files": [
+        {
+          "path": ".github/workflows/compressed-size.yml",
+          "action": "M",
+          "changes": 8
+        },
+        {
+          "path": ".github/workflows/docs.yml",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": ".github/workflows/preview-release.yml",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": ".github/workflows/test-multiple-builds.yml",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": ".github/workflows/test-multiple-versions.yml",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": ".github/workflows/test-old-typescript.yml",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "action": "M",
+          "changes": 6
+        }
+      ]
+    },
+    {
+      "sha": "dbf4367",
+      "timestamp": 1770929617000,
+      "date": "2026-02-12T20:53:37Z",
       "authorId": "dbritto-dev",
-      "message": "feat(middleware): add combine middleware & storage adapters",
+      "message": "Update build workflow reference to use latest version (#3385)",
       "files": [
-        { "path": "src/middleware/combine.ts", "action": "A", "changes": 44 },
-        { "path": "src/middleware/persist.ts", "action": "M", "changes": 52 },
-        { "path": "src/traditional.ts", "action": "A", "changes": 76 }
+        {
+          "path": ".github/workflows/docs.yml",
+          "action": "M",
+          "changes": 2
+        }
       ]
     },
     {
-      "sha": "z500005",
-      "timestamp": 1731542400000,
-      "date": "2024-11-14T00:00:00Z",
-      "authorId": "dai-shi",
-      "message": "test: add comprehensive unit tests for react & vanilla stores",
+      "sha": "a9019a1",
+      "timestamp": 1771334696000,
+      "date": "2026-02-17T13:24:56Z",
+      "authorId": "pavan-sh",
+      "message": "docs: fix pmndrs typo in contributing guide (#3388)",
       "files": [
-        { "path": "tests/basic.test.tsx", "action": "A", "changes": 180 },
-        { "path": "tests/vanilla.test.ts", "action": "A", "changes": 115 },
-        { "path": "tests/shallow.test.tsx", "action": "A", "changes": 96 },
-        { "path": "tests/persistSync.test.tsx", "action": "A", "changes": 140 }
+        {
+          "path": "CONTRIBUTING.md",
+          "action": "M",
+          "changes": 2
+        }
       ]
     },
     {
-      "sha": "z500006",
-      "timestamp": 1731888000000,
-      "date": "2024-11-18T00:00:00Z",
-      "authorId": "dmtrKovalenko",
-      "message": "test(middleware): cover devtools, redux & immer edge cases",
+      "sha": "5e9a2eb",
+      "timestamp": 1771422846000,
+      "date": "2026-02-18T13:54:06Z",
+      "authorId": "pavan-sh",
+      "message": "docs: fix Next.js guide import extension (#3389)",
       "files": [
-        { "path": "tests/devtools.test.tsx", "action": "A", "changes": 164 },
-        { "path": "tests/immer.test.tsx", "action": "A", "changes": 82 },
-        { "path": "tests/subscribe.test.tsx", "action": "A", "changes": 90 }
+        {
+          "path": "docs/guides/nextjs.md",
+          "action": "M",
+          "changes": 2
+        }
       ]
     },
     {
-      "sha": "z500007",
-      "timestamp": 1732233600000,
-      "date": "2024-11-22T00:00:00Z",
+      "sha": "9c6dff7",
+      "timestamp": 1771508625000,
+      "date": "2026-02-19T13:43:45Z",
+      "authorId": "pavan-sh",
+      "message": "docs: remove .tsx extensions from Next.js guide imports (#3390)",
+      "files": [
+        {
+          "path": "docs/guides/nextjs.md",
+          "action": "M",
+          "changes": 10
+        }
+      ]
+    },
+    {
+      "sha": "8eae4e9",
+      "timestamp": 1771859070000,
+      "date": "2026-02-23T15:04:30Z",
       "authorId": "dbritto-dev",
-      "message": "docs: write TypeScript & slices pattern guides",
+      "message": "Revamping docs - file restructuring (#3392)",
       "files": [
-        { "path": "docs/guides/typescript.md", "action": "A", "changes": 210 },
-        { "path": "docs/guides/slices-pattern.md", "action": "A", "changes": 145 },
-        { "path": "docs/guides/persisting-store-data.md", "action": "A", "changes": 175 },
-        { "path": "docs/getting-started/introduction.md", "action": "A", "changes": 95 }
+        {
+          "path": ".github/workflows/docs.yml",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "docs/index.md",
+          "action": "A",
+          "changes": 27
+        },
+        {
+          "path": "docs/getting-started/comparison.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/getting-started/comparison.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/getting-started/introduction.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/getting-started/introduction.md",
+          "action": "A",
+          "changes": 4
+        },
+        {
+          "path": "docs/guides/advanced-typescript.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/advanced-typescript.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/auto-generating-selectors.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/auto-generating-selectors.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/beginner-typescript.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/beginner-typescript.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/connect-to-state-with-url-hash.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/connect-to-state-with-url-hash.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/event-handler-in-pre-react-18.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/event-handler-in-pre-react-18.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/flux-inspired-practice.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/flux-inspired-practice.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/how-to-reset-state.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/how-to-reset-state.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/immutable-state-and-merging.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/immutable-state-and-merging.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/initialize-state-with-props.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/initialize-state-with-props.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/maps-and-sets-usage.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/maps-and-sets-usage.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/nextjs.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/nextjs.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/practice-with-no-store-actions.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/practice-with-no-store-actions.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/prevent-rerenders-with-use-shallow.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/prevent-rerenders-with-use-shallow.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/slices-pattern.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/slices-pattern.md",
+          "action": "A",
+          "changes": 4
+        },
+        {
+          "path": "docs/guides/ssr-and-hydration.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/ssr-and-hydration.md",
+          "action": "A",
+          "changes": 0
+        },
+        {
+          "path": "docs/guides/testing.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/testing.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/tutorial-tic-tac-toe.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/tutorial-tic-tac-toe.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/guides/updating-state.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/learn/guides/updating-state.md",
+          "action": "A",
+          "changes": 4
+        },
+        {
+          "path": "docs/learn/index.md",
+          "action": "A",
+          "changes": 54
+        },
+        {
+          "path": "docs/llms.txt",
+          "action": "D",
+          "changes": 51
+        },
+        {
+          "path": "docs/bear.jpg",
+          "action": "D"
+        },
+        {
+          "path": "docs/public/bear.jpg",
+          "action": "A",
+          "changes": 0
+        },
+        {
+          "path": "docs/favicon.ico",
+          "action": "D"
+        },
+        {
+          "path": "docs/public/favicon.ico",
+          "action": "A",
+          "changes": 0
+        },
+        {
+          "path": "docs/apis/create-store.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/apis/create-store.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/apis/create-with-equality-fn.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/apis/create-with-equality-fn.md",
+          "action": "A",
+          "changes": 5
+        },
+        {
+          "path": "docs/apis/create.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/apis/create.md",
+          "action": "A",
+          "changes": 5
+        },
+        {
+          "path": "docs/apis/shallow.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/apis/shallow.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/hooks/use-shallow.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/hooks/use-shallow.md",
+          "action": "A",
+          "changes": 5
+        },
+        {
+          "path": "docs/hooks/use-store-with-equality-fn.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/hooks/use-store-with-equality-fn.md",
+          "action": "A",
+          "changes": 5
+        },
+        {
+          "path": "docs/hooks/use-store.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/hooks/use-store.md",
+          "action": "A",
+          "changes": 5
+        },
+        {
+          "path": "docs/reference/index.md",
+          "action": "A",
+          "changes": 53
+        },
+        {
+          "path": "docs/integrations/immer-middleware.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/integrations/immer-middleware.md",
+          "action": "A",
+          "changes": 4
+        },
+        {
+          "path": "docs/integrations/persisting-store-data.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/integrations/persisting-store-data.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/integrations/third-party-libraries.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/integrations/third-party-libraries.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/middlewares/combine.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/middlewares/combine.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/middlewares/devtools.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/middlewares/devtools.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/middlewares/immer.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/middlewares/immer.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/middlewares/persist.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/middlewares/persist.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/middlewares/redux.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/middlewares/redux.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/middlewares/subscribe-with-selector.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/middlewares/subscribe-with-selector.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/migrations/migrating-to-v4.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/migrations/migrating-to-v4.md",
+          "action": "A",
+          "changes": 8
+        },
+        {
+          "path": "docs/migrations/migrating-to-v5.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/migrations/migrating-to-v5.md",
+          "action": "A",
+          "changes": 2
+        },
+        {
+          "path": "docs/previous-versions/zustand-v3-create-context.md",
+          "action": "D"
+        },
+        {
+          "path": "docs/reference/previous-versions/zustand-v3-create-context.md",
+          "action": "A",
+          "changes": 2
+        }
       ]
     },
     {
-      "sha": "z500008",
-      "timestamp": 1732665600000,
-      "date": "2024-11-27T00:00:00Z",
-      "authorId": "dai-shi",
-      "message": "feat(examples): add demo playground & starter templates",
-      "files": [
-        { "path": "examples/demo/src/App.tsx", "action": "A", "changes": 130 },
-        { "path": "examples/demo/src/components/Scene.tsx", "action": "A", "changes": 98 },
-        { "path": "examples/demo/src/styles.css", "action": "A", "changes": 64 }
-      ]
-    },
-    {
-      "sha": "z500009",
-      "timestamp": 1733097600000,
-      "date": "2024-12-02T00:00:00Z",
-      "authorId": "dai-shi",
-      "message": "refactor(react): tighten selector equality & SSR snapshot",
-      "files": [
-        { "path": "src/react.ts", "action": "M", "changes": 46 },
-        { "path": "src/vanilla.ts", "action": "M", "changes": 24 },
-        { "path": "tests/ssr.test.tsx", "action": "A", "changes": 88 }
-      ]
-    },
-    {
-      "sha": "z500010",
-      "timestamp": 1733529600000,
-      "date": "2024-12-07T00:00:00Z",
+      "sha": "49ac892",
+      "timestamp": 1771861241000,
+      "date": "2026-02-23T15:40:41Z",
       "authorId": "dbritto-dev",
-      "message": "ci: configure build matrix, typecheck & bundle size checks",
+      "message": "Upgrade workflow to use build.yml v3 and deploy-pages v4 (#3393)",
       "files": [
-        { "path": ".github/workflows/test.yml", "action": "A", "changes": 58 },
-        { "path": ".github/workflows/release.yml", "action": "A", "changes": 44 },
-        { "path": "rollup.config.mjs", "action": "A", "changes": 92 }
+        {
+          "path": ".github/workflows/docs.yml",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "docs/reference/middlewares/devtools.md",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "docs/reference/middlewares/immer.md",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "docs/reference/middlewares/persist.md",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "docs/reference/middlewares/redux.md",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "docs/reference/middlewares/subscribe-with-selector.md",
+          "action": "M",
+          "changes": 4
+        }
       ]
     },
     {
-      "sha": "z500011",
-      "timestamp": 1733961600000,
-      "date": "2024-12-12T00:00:00Z",
+      "sha": "950f6de",
+      "timestamp": 1771862152000,
+      "date": "2026-02-23T15:55:52Z",
+      "authorId": "dbritto-dev",
+      "message": "Update image source path for Zustand logo (#3394)",
+      "files": [
+        {
+          "path": "docs/learn/getting-started/introduction.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "1bd914a",
+      "timestamp": 1771889913000,
+      "date": "2026-02-23T23:38:33Z",
+      "authorId": "Copilot",
+      "message": "Pin actions/deploy-pages to commit SHA for supply-chain security (#3395)",
+      "files": [
+        {
+          "path": ".github/workflows/docs.yml",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "71469ea",
+      "timestamp": 1771890561000,
+      "date": "2026-02-23T23:49:21Z",
       "authorId": "dai-shi",
-      "message": "fix(persist): handle async hydration race condition",
+      "message": "fix: update deploy-pages action commit hash (#3396)",
       "files": [
-        { "path": "src/middleware/persist.ts", "action": "M", "changes": 38 },
-        { "path": "tests/persistAsync.test.tsx", "action": "A", "changes": 112 }
+        {
+          "path": ".github/workflows/docs.yml",
+          "action": "M",
+          "changes": 2
+        }
       ]
     },
     {
-      "sha": "z500012",
-      "timestamp": 1734480000000,
-      "date": "2024-12-18T00:00:00Z",
-      "authorId": "drcmda",
-      "message": "docs: add migration guide for v5 & update README",
-      "files": [
-        { "path": "docs/migrations/migrating-to-v5.md", "action": "A", "changes": 165 },
-        { "path": "README.md", "action": "M", "changes": 42 }
-      ]
-    },
-    {
-      "sha": "z500013",
-      "timestamp": 1735084800000,
-      "date": "2024-12-25T00:00:00Z",
+      "sha": "f63adba",
+      "timestamp": 1771893627000,
+      "date": "2026-02-24T00:40:27Z",
       "authorId": "dai-shi",
-      "message": "perf(shallow): optimize Map and Set comparison paths",
+      "message": "fix(readme): bear image path (#3397)",
       "files": [
-        { "path": "src/vanilla/shallow.ts", "action": "M", "changes": 34 },
-        { "path": "tests/shallow.test.tsx", "action": "M", "changes": 40 }
+        {
+          "path": "README.md",
+          "action": "M",
+          "changes": 2
+        }
       ]
     },
     {
-      "sha": "z500014",
-      "timestamp": 1735689600000,
-      "date": "2025-01-01T00:00:00Z",
-      "authorId": "dai-shi",
-      "message": "release: v5.0.2 stable",
+      "sha": "d2c72d5",
+      "timestamp": 1772005737000,
+      "date": "2026-02-25T07:48:57Z",
+      "authorId": "Aravindsreeni",
+      "message": "fix(readme): best practices docs references (#3400)",
       "files": [
-        { "path": "package.json", "action": "M", "changes": 4 },
-        { "path": "CHANGELOG.md", "action": "A", "changes": 92 }
+        {
+          "path": "README.md",
+          "action": "M",
+          "changes": 8
+        }
+      ]
+    },
+    {
+      "sha": "0d250b3",
+      "timestamp": 1772045593000,
+      "date": "2026-02-25T18:53:13Z",
+      "authorId": "wallzero",
+      "message": "fix persist documentation link (#3401)",
+      "files": [
+        {
+          "path": "README.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "da381c3",
+      "timestamp": 1772167743000,
+      "date": "2026-02-27T04:49:03Z",
+      "authorId": "Copilot",
+      "message": "Fix README internal links for GitHub rendering (#3403)",
+      "files": [
+        {
+          "path": ".github/workflows/docs.yml",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "README.md",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "docs/public/bear.jpg",
+          "action": "D"
+        },
+        {
+          "path": "docs/bear.jpg",
+          "action": "A",
+          "changes": 0
+        },
+        {
+          "path": "docs/public/favicon.ico",
+          "action": "D"
+        },
+        {
+          "path": "docs/favicon.ico",
+          "action": "A",
+          "changes": 0
+        },
+        {
+          "path": "docs/index.md",
+          "action": "M",
+          "changes": 14
+        },
+        {
+          "path": "docs/learn/getting-started/introduction.md",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "docs/learn/index.md",
+          "action": "M",
+          "changes": 40
+        },
+        {
+          "path": "docs/reference/index.md",
+          "action": "M",
+          "changes": 38
+        }
+      ]
+    },
+    {
+      "sha": "4966a15",
+      "timestamp": 1772190618000,
+      "date": "2026-02-27T11:10:18Z",
+      "authorId": "chaesunbak",
+      "message": "fix(readme) : comparison documentaion link (#3405)",
+      "files": [
+        {
+          "path": "README.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "5561e9b",
+      "timestamp": 1772195830000,
+      "date": "2026-02-27T12:37:10Z",
+      "authorId": "dbritto-dev",
+      "message": "Fix indentation for actions in index.md (#3406)",
+      "files": [
+        {
+          "path": "docs/index.md",
+          "action": "M",
+          "changes": 14
+        }
+      ]
+    },
+    {
+      "sha": "c49df38",
+      "timestamp": 1772469667000,
+      "date": "2026-03-02T16:41:07Z",
+      "authorId": "Copilot",
+      "message": "Hotfix section linking (#3410)",
+      "files": [
+        {
+          "path": "docs/reference/apis/create-with-equality-fn.md",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "docs/reference/apis/create.md",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "docs/reference/apis/shallow.md",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "docs/reference/hooks/use-shallow.md",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "docs/reference/hooks/use-store-with-equality-fn.md",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "docs/reference/hooks/use-store.md",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": "docs/reference/middlewares/combine.md",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "docs/reference/middlewares/devtools.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "a3869ca",
+      "timestamp": 1772942818000,
+      "date": "2026-03-08T04:06:58Z",
+      "authorId": "pavan-sh",
+      "message": "docs: fix broken links in beginner TypeScript guide (#3423)",
+      "files": [
+        {
+          "path": "docs/learn/guides/beginner-typescript.md",
+          "action": "M",
+          "changes": 10
+        }
+      ]
+    },
+    {
+      "sha": "6213fc1",
+      "timestamp": 1773628273000,
+      "date": "2026-03-16T02:31:13Z",
+      "authorId": "Shohjahon-n",
+      "message": "fix(persist): use latest state in post-rehydration callback (#3391)",
+      "files": [
+        {
+          "path": "src/middleware/persist.ts",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": "tests/persistAsync.test.tsx",
+          "action": "M",
+          "changes": 54
+        }
+      ]
+    },
+    {
+      "sha": "89ebcd7",
+      "timestamp": 1773628433000,
+      "date": "2026-03-16T02:33:53Z",
+      "authorId": "grigoriy-reshetniak",
+      "message": "fix(devtools): correct redux devtools config type extension (#3414)",
+      "files": [
+        {
+          "path": "src/middleware/devtools.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "d714065",
+      "timestamp": 1773628827000,
+      "date": "2026-03-16T02:40:27Z",
+      "authorId": "dai-shi",
+      "message": "chore(deps): update dev dependencies (#3427)",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 24
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 1517
+        }
+      ]
+    },
+    {
+      "sha": "206012d",
+      "timestamp": 1773628850000,
+      "date": "2026-03-16T02:40:50Z",
+      "authorId": "dai-shi",
+      "message": "5.0.12",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "f0252e5",
+      "timestamp": 1774895783000,
+      "date": "2026-03-30T18:36:23Z",
+      "authorId": "mahmoodhamdi",
+      "message": "refactor(devtools): remove duplicate module augmentation (#3443)",
+      "files": [
+        {
+          "path": "src/middleware/devtools.ts",
+          "action": "M",
+          "changes": 7
+        }
+      ]
+    },
+    {
+      "sha": "6330044",
+      "timestamp": 1774896278000,
+      "date": "2026-03-30T18:44:38Z",
+      "authorId": "mahmoodhamdi",
+      "message": "test: expand React subscribe test coverage (#3442)",
+      "files": [
+        {
+          "path": "tests/subscribe.test.tsx",
+          "action": "M",
+          "changes": 129
+        }
+      ]
+    },
+    {
+      "sha": "00f96a3",
+      "timestamp": 1774901399000,
+      "date": "2026-03-30T20:09:59Z",
+      "authorId": "dependabot[bot]",
+      "message": "chore(deps): bump actions/deploy-pages from 4.0.5 to 5.0.0 (#3447)",
+      "files": [
+        {
+          "path": ".github/workflows/docs.yml",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "3201328",
+      "timestamp": 1776172106000,
+      "date": "2026-04-14T13:08:26Z",
+      "authorId": "FelixEckl",
+      "message": "Update TypeScript guide links in README.md (#3466)",
+      "files": [
+        {
+          "path": "README.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "95d3f33",
+      "timestamp": 1776738662000,
+      "date": "2026-04-21T02:31:02Z",
+      "authorId": "KimHyeongRae0",
+      "message": "test(middleware/immer): add runtime tests for immer middleware (#3471)",
+      "files": [
+        {
+          "path": "tests/immer.test.tsx",
+          "action": "A",
+          "changes": 74
+        }
+      ]
+    },
+    {
+      "sha": "1b04af1",
+      "timestamp": 1777257246000,
+      "date": "2026-04-27T02:34:06Z",
+      "authorId": "pavan-sh",
+      "message": "docs(persist): fix signature to require persistOptions (#3477)",
+      "files": [
+        {
+          "path": "docs/reference/middlewares/persist.md",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "c7516c1",
+      "timestamp": 1777903423000,
+      "date": "2026-05-04T14:03:43Z",
+      "authorId": "lstak",
+      "message": "fix(tests): change parameters for 'expect' in test (#3483)",
+      "files": [
+        {
+          "path": "tests/devtools.test.tsx",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "4b96f4e",
+      "timestamp": 1777906871000,
+      "date": "2026-05-04T15:01:11Z",
+      "authorId": "AlexRixten",
+      "message": "fix(docs): correct react-dom test utils import path (#3474)",
+      "files": [
+        {
+          "path": "docs/learn/guides/testing.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "4e9bcf0",
+      "timestamp": 1777936427000,
+      "date": "2026-05-04T23:13:47Z",
+      "authorId": "SBolsec",
+      "message": "fix(devtools): support Firefox/Safari stack format in findCallerName (#3469)",
+      "files": [
+        {
+          "path": "src/middleware/devtools.ts",
+          "action": "M",
+          "changes": 12
+        },
+        {
+          "path": "tests/devtools.test.tsx",
+          "action": "M",
+          "changes": 53
+        }
+      ]
+    },
+    {
+      "sha": "8ec2169",
+      "timestamp": 1777939004000,
+      "date": "2026-05-04T23:56:44Z",
+      "authorId": "dai-shi",
+      "message": "chore(deps): update dev dependencies (#3486)",
+      "files": [
+        {
+          "path": ".github/workflows/test-multiple-versions.yml",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 34
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 1906
+        },
+        {
+          "path": "tests/basic.test.tsx",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "tsconfig.json",
+          "action": "M",
+          "changes": 1
+        }
+      ]
+    },
+    {
+      "sha": "6bc451e",
+      "timestamp": 1777939103000,
+      "date": "2026-05-04T23:58:23Z",
+      "authorId": "dai-shi",
+      "message": "5.0.13",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "7134647",
+      "timestamp": 1778193318000,
+      "date": "2026-05-07T22:35:18Z",
+      "authorId": "TheSeydiCharyyev",
+      "message": "docs(react): fix useStore signature in reference docs (#3487)",
+      "files": [
+        {
+          "path": "docs/reference/hooks/use-store.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "3edacae",
+      "timestamp": 1778234977000,
+      "date": "2026-05-08T10:09:37Z",
+      "authorId": "TheSeydiCharyyev",
+      "message": "docs(react): fix equalityFn type in useStoreWithEqualityFn signature (#3489)",
+      "files": [
+        {
+          "path": "docs/reference/hooks/use-store-with-equality-fn.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "3fca846",
+      "timestamp": 1778329843000,
+      "date": "2026-05-09T12:30:43Z",
+      "authorId": "TheSeydiCharyyev",
+      "message": "docs(react): match createWithEqualityFn reference to source signature (#3491)",
+      "files": [
+        {
+          "path": "docs/reference/apis/create-with-equality-fn.md",
+          "action": "M",
+          "changes": 8
+        }
+      ]
+    },
+    {
+      "sha": "f631347",
+      "timestamp": 1778428013000,
+      "date": "2026-05-10T15:46:53Z",
+      "authorId": "TheSeydiCharyyev",
+      "message": "docs(persist): add U=T default to persist middleware signature (#3493)",
+      "files": [
+        {
+          "path": "docs/reference/middlewares/persist.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "889077c",
+      "timestamp": 1778629862000,
+      "date": "2026-05-12T23:51:02Z",
+      "authorId": "dai-shi",
+      "message": "workflow: stricter permissions",
+      "files": [
+        {
+          "path": ".github/workflows/compressed-size.yml",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": ".github/workflows/preview-release.yml",
+          "action": "M",
+          "changes": 6
+        },
+        {
+          "path": ".github/workflows/test-multiple-builds.yml",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": ".github/workflows/test-multiple-versions.yml",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": ".github/workflows/test-old-typescript.yml",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "action": "M",
+          "changes": 3
+        }
+      ]
+    },
+    {
+      "sha": "465b91f",
+      "timestamp": 1778675204000,
+      "date": "2026-05-13T12:26:44Z",
+      "authorId": "brofrong",
+      "message": "The example contains a TypeScript error. The `create` function requires the `LocalAndUrlStore` t",
+      "files": [
+        {
+          "path": "docs/learn/guides/connect-to-state-with-url-hash.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "6784d1e",
+      "timestamp": 1779061454000,
+      "date": "2026-05-17T23:44:14Z",
+      "authorId": "dai-shi",
+      "message": "workflow: stricter permissions 2",
+      "files": [
+        {
+          "path": ".github/workflows/compressed-size.yml",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": ".github/workflows/preview-release.yml",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": ".github/workflows/test-multiple-builds.yml",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": ".github/workflows/test-multiple-versions.yml",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": ".github/workflows/test-old-typescript.yml",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "efad169",
+      "timestamp": 1779264328000,
+      "date": "2026-05-20T08:05:28Z",
+      "authorId": "dai-shi",
+      "message": "Update FUNDING.json",
+      "files": [
+        {
+          "path": "FUNDING.json",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "60a91b4",
+      "timestamp": 1779279462000,
+      "date": "2026-05-20T12:17:42Z",
+      "authorId": "TheSeydiCharyyev",
+      "message": "docs(devtools): add missing devtools import to troubleshooting example (#3501)",
+      "files": [
+        {
+          "path": "docs/reference/middlewares/devtools.md",
+          "action": "M",
+          "changes": 1
+        }
+      ]
+    },
+    {
+      "sha": "038b938",
+      "timestamp": 1779279562000,
+      "date": "2026-05-20T12:19:22Z",
+      "authorId": "TheSeydiCharyyev",
+      "message": "docs(updating-state): use curried create form with explicit state type (#3503)",
+      "files": [
+        {
+          "path": "docs/learn/guides/updating-state.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "2ce8226",
+      "timestamp": 1779280559000,
+      "date": "2026-05-20T12:35:59Z",
+      "authorId": "TheSeydiCharyyev",
+      "message": "docs(immer): fix setPerson updater type in usage examples (#3502)",
+      "files": [
+        {
+          "path": "docs/reference/middlewares/immer.md",
+          "action": "M",
+          "changes": 12
+        }
+      ]
+    },
+    {
+      "sha": "fd8c601",
+      "timestamp": 1779280648000,
+      "date": "2026-05-20T12:37:28Z",
+      "authorId": "TheSeydiCharyyev",
+      "message": "docs(react): add Action constraint to redux middleware signature (#3492)",
+      "files": [
+        {
+          "path": "docs/reference/middlewares/redux.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "d690ec2",
+      "timestamp": 1779466743000,
+      "date": "2026-05-22T16:19:03Z",
+      "authorId": "hyun907",
+      "message": "docs(combine): add object constraints to T and U in signature (#3506)",
+      "files": [
+        {
+          "path": "docs/reference/middlewares/combine.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "8476d2c",
+      "timestamp": 1779950403000,
+      "date": "2026-05-28T06:40:03Z",
+      "authorId": "dai-shi",
+      "message": "update pnpm etc (#3512)",
+      "files": [
+        {
+          "path": ".codesandbox/ci.json",
+          "action": "D",
+          "changes": 13
+        },
+        {
+          "path": ".github/workflows/compressed-size.yml",
+          "action": "M",
+          "changes": 10
+        },
+        {
+          "path": ".github/workflows/docs.yml",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": ".github/workflows/preview-release.yml",
+          "action": "M",
+          "changes": 10
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "action": "M",
+          "changes": 7
+        },
+        {
+          "path": ".github/workflows/test-multiple-builds.yml",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": ".github/workflows/test-multiple-versions.yml",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": ".github/workflows/test-old-typescript.yml",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "pnpm-workspace.yaml",
+          "action": "M",
+          "changes": 6
+        }
+      ]
+    },
+    {
+      "sha": "ad77bd3",
+      "timestamp": 1779961569000,
+      "date": "2026-05-28T09:46:09Z",
+      "authorId": "dbritto-dev",
+      "message": "fix(devtools): improve type inference for Devtools initializer (#3511)",
+      "files": [
+        {
+          "path": "src/middleware/devtools.ts",
+          "action": "M",
+          "changes": 2
+        },
+        {
+          "path": "tests/middlewareTypes.test.tsx",
+          "action": "M",
+          "changes": 22
+        }
+      ]
+    },
+    {
+      "sha": "62b2aff",
+      "timestamp": 1779963053000,
+      "date": "2026-05-28T10:10:53Z",
+      "authorId": "dai-shi",
+      "message": "chore(deps): update dev dependencies (#3513)",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 22
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 1322
+        }
+      ]
+    },
+    {
+      "sha": "bfb2a9e",
+      "timestamp": 1779963111000,
+      "date": "2026-05-28T10:11:51Z",
+      "authorId": "dai-shi",
+      "message": "5.0.14",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "04a8487",
+      "timestamp": 1779972596000,
+      "date": "2026-05-28T12:49:56Z",
+      "authorId": "dai-shi",
+      "message": "chore(workflows): remove resolutions (#3514)",
+      "files": [
+        {
+          "path": ".github/workflows/test-old-typescript.yml",
+          "action": "M",
+          "changes": 1
+        }
+      ]
+    },
+    {
+      "sha": "4e15c2e",
+      "timestamp": 1780525329000,
+      "date": "2026-06-03T22:22:09Z",
+      "authorId": "hyun907",
+      "message": "docs(use-shallow): add troubleshooting entry for \"Maximum update depth exceeded\" (#3507)",
+      "files": [
+        {
+          "path": "docs/reference/hooks/use-shallow.md",
+          "action": "M",
+          "changes": 33
+        }
+      ]
+    },
+    {
+      "sha": "566b5bf",
+      "timestamp": 1780875278000,
+      "date": "2026-06-07T23:34:38Z",
+      "authorId": "Copilot",
+      "message": "Fix dead link in README.md: update immer guide path (#3519)",
+      "files": [
+        {
+          "path": "README.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "07cee61",
+      "timestamp": 1781530299000,
+      "date": "2026-06-15T13:31:39Z",
+      "authorId": "Copilot",
+      "message": "docs: fix missing highlight on setXIsNext line in tic-tac-toe tutorial (#3524)",
+      "files": [
+        {
+          "path": "docs/learn/guides/tutorial-tic-tac-toe.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "a1f685c",
+      "timestamp": 1781650538000,
+      "date": "2026-06-16T22:55:38Z",
+      "authorId": "Copilot",
+      "message": "docs: fix missing code highlights in tic-tac-toe tutorial (#3527)",
+      "files": [
+        {
+          "path": "docs/learn/guides/tutorial-tic-tac-toe.md",
+          "action": "M",
+          "changes": 10
+        }
+      ]
+    },
+    {
+      "sha": "038f496",
+      "timestamp": 1783633419000,
+      "date": "2026-07-09T21:43:39Z",
+      "authorId": "Copilot",
+      "message": "docs(persist): clarify createJSONStorage behavior and warn about production use (#3541)",
+      "files": [
+        {
+          "path": "docs/reference/middlewares/persist.md",
+          "action": "M",
+          "changes": 20
+        }
+      ]
+    },
+    {
+      "sha": "beca84e",
+      "timestamp": 1783686909000,
+      "date": "2026-07-10T12:35:09Z",
+      "authorId": "Copilot",
+      "message": "fix: update broken README links from docs/guides/ to docs/learn/guides/ (#3542)",
+      "files": [
+        {
+          "path": "README.md",
+          "action": "M",
+          "changes": 4
+        }
+      ]
+    },
+    {
+      "sha": "f44cecc",
+      "timestamp": 1786577052000,
+      "date": "2026-08-12T23:24:12Z",
+      "authorId": "Copilot",
+      "message": "fix(devtools): correct V8 stack regex when source path contains spaces (#3531)",
+      "files": [
+        {
+          "path": "package-lock.json",
+          "action": "A",
+          "changes": 9056
+        },
+        {
+          "path": "src/middleware/devtools.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "tests/devtools.test.tsx",
+          "action": "M",
+          "changes": 92
+        }
+      ]
+    },
+    {
+      "sha": "3febf8c",
+      "timestamp": 1786577783000,
+      "date": "2026-08-12T23:36:23Z",
+      "authorId": "Copilot",
+      "message": "fix(persist): clearStorage() should invalidate concurrent async rehydration (#3555)",
+      "files": [
+        {
+          "path": "src/middleware/persist.ts",
+          "action": "M",
+          "changes": 1
+        },
+        {
+          "path": "tests/persistAsync.test.tsx",
+          "action": "M",
+          "changes": 179
+        }
+      ]
+    },
+    {
+      "sha": "aa6d2a1",
+      "timestamp": 1786577854000,
+      "date": "2026-08-12T23:37:34Z",
+      "authorId": "dai-shi",
+      "message": "docs: add zustand-devtools-bridge (#3559)",
+      "files": [
+        {
+          "path": "docs/reference/integrations/third-party-libraries.md",
+          "action": "M",
+          "changes": 1
+        }
+      ]
+    },
+    {
+      "sha": "1f531ba",
+      "timestamp": 1786581134000,
+      "date": "2026-08-13T00:32:14Z",
+      "authorId": "dai-shi",
+      "message": "chore(deps): update dev dependencies (#3560)",
+      "files": [
+        {
+          "path": ".github/workflows/test-multiple-versions.yml",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 36
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 1575
+        },
+        {
+          "path": "src/middleware/devtools.ts",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "src/middleware/immer.ts",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "tests/shallow.test.tsx",
+          "action": "M",
+          "changes": 16
+        },
+        {
+          "path": "tests/types.test.tsx",
+          "action": "M",
+          "changes": 3
+        }
+      ]
+    },
+    {
+      "sha": "2115efb",
+      "timestamp": 1786581232000,
+      "date": "2026-08-13T00:33:52Z",
+      "authorId": "dai-shi",
+      "message": "v5.0.15",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "b126c33",
+      "timestamp": 1786994498000,
+      "date": "2026-08-17T19:21:38Z",
+      "authorId": "dbritto-dev",
+      "message": "Change CounterStore type from intersection to union (#3565)",
+      "files": [
+        {
+          "path": "docs/learn/guides/nextjs.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "ea612a5",
+      "timestamp": 1787141299000,
+      "date": "2026-08-19T12:08:19Z",
+      "authorId": "dai-shi",
+      "message": "docs: fix broken migrating-to-v5 link in README (#3567)",
+      "files": [
+        {
+          "path": "README.md",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "f094eeb",
+      "timestamp": 1787144728000,
+      "date": "2026-08-19T13:05:28Z",
+      "authorId": "abernier",
+      "message": "ci: build the docs with pmndrs/docs@v4 (#3570)",
+      "files": [
+        {
+          "path": ".github/workflows/docs.yml",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "b57db4f",
+      "timestamp": 1787615329000,
+      "date": "2026-08-24T23:48:49Z",
+      "authorId": "dai-shi",
+      "message": "docs(create): document that state cannot be read during initialization (#3569)",
+      "files": [
+        {
+          "path": "docs/reference/apis/create-store.md",
+          "action": "M",
+          "changes": 3
+        },
+        {
+          "path": "docs/reference/apis/create.md",
+          "action": "M",
+          "changes": 3
+        }
+      ]
+    },
+    {
+      "sha": "d7a5583",
+      "timestamp": 1790647895000,
+      "date": "2026-09-29T02:11:35Z",
+      "authorId": "Copilot",
+      "message": "Clarify maintainer-guided contribution workflow (#3587)",
+      "files": [
+        {
+          "path": "CONTRIBUTING.md",
+          "action": "M",
+          "changes": 8
+        }
+      ]
+    },
+    {
+      "sha": "dac22e1",
+      "timestamp": 1792637631000,
+      "date": "2026-10-22T02:53:51Z",
+      "authorId": "dai-shi",
+      "message": "perf(react): don't memoize getServerSnapshot in useStore (#3563)",
+      "files": [
+        {
+          "path": "src/react.ts",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "d867e6f",
+      "timestamp": 1792638657000,
+      "date": "2026-10-22T03:10:57Z",
+      "authorId": "dai-shi",
+      "message": "fix(devtools): apply serialize.reviver when parsing devtools messages (#3568)",
+      "files": [
+        {
+          "path": "src/middleware/devtools.ts",
+          "action": "M",
+          "changes": 17
+        },
+        {
+          "path": "tests/devtools.test.tsx",
+          "action": "M",
+          "changes": 57
+        }
+      ]
+    },
+    {
+      "sha": "a1fea2e",
+      "timestamp": 1792639097000,
+      "date": "2026-10-22T03:18:17Z",
+      "authorId": "dai-shi",
+      "message": "fix(devtools): preserve shared connections during store cleanup (#3580)",
+      "files": [
+        {
+          "path": "src/middleware/devtools.ts",
+          "action": "M",
+          "changes": 11
+        },
+        {
+          "path": "tests/devtools.test.tsx",
+          "action": "M",
+          "changes": 135
+        }
+      ]
+    },
+    {
+      "sha": "da2706c",
+      "timestamp": 1792640217000,
+      "date": "2026-10-22T03:36:57Z",
+      "authorId": "dai-shi",
+      "message": "fix(persist): preserve external devtools action arguments (#3592)",
+      "files": [
+        {
+          "path": "src/middleware/persist.ts",
+          "action": "M",
+          "changes": 4
+        },
+        {
+          "path": "tests/devtools.test.tsx",
+          "action": "M",
+          "changes": 51
+        }
+      ]
+    },
+    {
+      "sha": "b488323",
+      "timestamp": 1792642897000,
+      "date": "2026-10-22T04:21:37Z",
+      "authorId": "dai-shi",
+      "message": "chore(deps): update dev dependencies (#3593)",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 32
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 1422
+        }
+      ]
+    },
+    {
+      "sha": "382d29c",
+      "timestamp": 1792642978000,
+      "date": "2026-10-22T04:22:58Z",
+      "authorId": "dai-shi",
+      "message": "v5.0.16",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "e33b194",
+      "timestamp": 1793967560000,
+      "date": "2026-11-06T12:19:20Z",
+      "authorId": "dai-shi",
+      "message": "fix(middleware): persist migration supporting promise-like (#3583)",
+      "files": [
+        {
+          "path": "docs/reference/integrations/persisting-store-data.md",
+          "action": "M",
+          "changes": 54
+        },
+        {
+          "path": "src/middleware/persist.ts",
+          "action": "M",
+          "changes": 84
+        },
+        {
+          "path": "tests/persistPromiseLike.test.ts",
+          "action": "A",
+          "changes": 189
+        }
+      ]
+    },
+    {
+      "sha": "bf6e60a",
+      "timestamp": 1793969556000,
+      "date": "2026-11-06T12:52:36Z",
+      "authorId": "dai-shi",
+      "message": "fix: devtools action dispatching (#3595)",
+      "files": [
+        {
+          "path": "docs/reference/middlewares/devtools.md",
+          "action": "M",
+          "changes": 62
+        },
+        {
+          "path": "src/middleware/devtools.ts",
+          "action": "M",
+          "changes": 387
+        },
+        {
+          "path": "tests/devtools.test.tsx",
+          "action": "M",
+          "changes": 666
+        }
+      ]
+    },
+    {
+      "sha": "0c8a0b8",
+      "timestamp": 1793971886000,
+      "date": "2026-11-06T13:31:26Z",
+      "authorId": "dai-shi",
+      "message": "chore: update dev dependencies (#3597)",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 22
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "action": "M",
+          "changes": 1319
+        }
+      ]
+    },
+    {
+      "sha": "ef483e4",
+      "timestamp": 1793972067000,
+      "date": "2026-11-06T13:34:27Z",
+      "authorId": "dai-shi",
+      "message": "remove file added unintentionally",
+      "files": [
+        {
+          "path": "package-lock.json",
+          "action": "D",
+          "changes": 9056
+        }
+      ]
+    },
+    {
+      "sha": "9fed2eb",
+      "timestamp": 1793972085000,
+      "date": "2026-11-06T13:34:45Z",
+      "authorId": "dai-shi",
+      "message": "v5.1.0",
+      "files": [
+        {
+          "path": "package.json",
+          "action": "M",
+          "changes": 2
+        }
+      ]
+    },
+    {
+      "sha": "fe7cfcf",
+      "timestamp": 1795393037000,
+      "date": "2026-11-23T00:17:17Z",
+      "authorId": "dai-shi",
+      "message": "docs: fix the non-curried create example (#3604)",
+      "files": [
+        {
+          "path": "docs/learn/guides/advanced-typescript.md",
+          "action": "M",
+          "changes": 23
+        }
+      ]
+    },
+    {
+      "sha": "5d66d53",
+      "timestamp": 1795393305000,
+      "date": "2026-11-23T00:21:45Z",
+      "authorId": "dai-shi",
+      "message": "Fix Immer middleware documentation example (#3606)",
+      "files": [
+        {
+          "path": "docs/reference/middlewares/immer.md",
+          "action": "M",
+          "changes": 11
+        }
+      ]
+    },
+    {
+      "sha": "e76346b",
+      "timestamp": 1796254170000,
+      "date": "2026-12-02T23:29:30Z",
+      "authorId": "dbritto-dev",
+      "message": "docs: remove docs folder in favor of zustand-website (#3611)",
+      "files": [
+        {
+          "path": ".github/workflows/docs.yml",
+          "action": "D",
+          "changes": 43
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "action": "M",
+          "changes": 20
+        },
+        {
+          "path": "README.md",
+          "action": "M",
+          "changes": 24
+        },
+        {
+          "path": "docs/README.md",
+          "action": "A",
+          "changes": 3
+        },
+        {
+          "path": "docs/favicon.ico",
+          "action": "D",
+          "changes": 0
+        },
+        {
+          "path": "docs/index.md",
+          "action": "D",
+          "changes": 27
+        },
+        {
+          "path": "docs/learn/getting-started/comparison.md",
+          "action": "D",
+          "changes": 483
+        },
+        {
+          "path": "docs/learn/getting-started/introduction.md",
+          "action": "D",
+          "changes": 72
+        },
+        {
+          "path": "docs/learn/guides/advanced-typescript.md",
+          "action": "D",
+          "changes": 547
+        },
+        {
+          "path": "docs/learn/guides/auto-generating-selectors.md",
+          "action": "D",
+          "changes": 134
+        },
+        {
+          "path": "docs/learn/guides/beginner-typescript.md",
+          "action": "D",
+          "changes": 378
+        },
+        {
+          "path": "docs/learn/guides/connect-to-state-with-url-hash.md",
+          "action": "D",
+          "changes": 153
+        },
+        {
+          "path": "docs/learn/guides/event-handler-in-pre-react-18.md",
+          "action": "D",
+          "changes": 24
+        },
+        {
+          "path": "docs/learn/guides/flux-inspired-practice.md",
+          "action": "D",
+          "changes": 77
+        },
+        {
+          "path": "docs/learn/guides/how-to-reset-state.md",
+          "action": "D",
+          "changes": 45
+        },
+        {
+          "path": "docs/learn/guides/immutable-state-and-merging.md",
+          "action": "D",
+          "changes": 59
+        },
+        {
+          "path": "docs/learn/guides/initialize-state-with-props.md",
+          "action": "D",
+          "changes": 180
+        },
+        {
+          "path": "docs/learn/guides/maps-and-sets-usage.md",
+          "action": "D",
+          "changes": 115
+        },
+        {
+          "path": "docs/learn/guides/nextjs.md",
+          "action": "D",
+          "changes": 316
+        },
+        {
+          "path": "docs/learn/guides/practice-with-no-store-actions.md",
+          "action": "D",
+          "changes": 42
+        },
+        {
+          "path": "docs/learn/guides/prevent-rerenders-with-use-shallow.md",
+          "action": "D",
+          "changes": 63
+        },
+        {
+          "path": "docs/learn/guides/slices-pattern.md",
+          "action": "D",
+          "changes": 120
+        },
+        {
+          "path": "docs/learn/guides/ssr-and-hydration.md",
+          "action": "D",
+          "changes": 198
+        },
+        {
+          "path": "docs/learn/guides/testing.md",
+          "action": "D",
+          "changes": 741
+        },
+        {
+          "path": "docs/learn/guides/tutorial-tic-tac-toe.md",
+          "action": "D",
+          "changes": 1429
+        },
+        {
+          "path": "docs/learn/guides/updating-state.md",
+          "action": "D",
+          "changes": 141
+        },
+        {
+          "path": "docs/learn/index.md",
+          "action": "D",
+          "changes": 54
+        },
+        {
+          "path": "docs/reference/apis/create-store.md",
+          "action": "D",
+          "changes": 518
+        },
+        {
+          "path": "docs/reference/apis/create-with-equality-fn.md",
+          "action": "D",
+          "changes": 607
+        },
+        {
+          "path": "docs/reference/apis/create.md",
+          "action": "D",
+          "changes": 572
+        },
+        {
+          "path": "docs/reference/apis/shallow.md",
+          "action": "D",
+          "changes": 248
+        },
+        {
+          "path": "docs/reference/hooks/use-shallow.md",
+          "action": "D",
+          "changes": 300
+        },
+        {
+          "path": "docs/reference/hooks/use-store-with-equality-fn.md",
+          "action": "D",
+          "changes": 959
+        },
+        {
+          "path": "docs/reference/hooks/use-store.md",
+          "action": "D",
+          "changes": 923
+        },
+        {
+          "path": "docs/reference/index.md",
+          "action": "D",
+          "changes": 53
+        },
+        {
+          "path": "docs/reference/integrations/immer-middleware.md",
+          "action": "D",
+          "changes": 129
+        },
+        {
+          "path": "docs/reference/integrations/persisting-store-data.md",
+          "action": "D",
+          "changes": 884
+        },
+        {
+          "path": "docs/reference/integrations/third-party-libraries.md",
+          "action": "D",
+          "changes": 83
+        },
+        {
+          "path": "docs/reference/middlewares/combine.md",
+          "action": "D",
+          "changes": 103
+        },
+        {
+          "path": "docs/reference/middlewares/devtools.md",
+          "action": "D",
+          "changes": 413
+        },
+        {
+          "path": "docs/reference/middlewares/immer.md",
+          "action": "D",
+          "changes": 238
+        },
+        {
+          "path": "docs/reference/middlewares/persist.md",
+          "action": "D",
+          "changes": 1002
+        },
+        {
+          "path": "docs/reference/middlewares/redux.md",
+          "action": "D",
+          "changes": 170
+        },
+        {
+          "path": "docs/reference/middlewares/subscribe-with-selector.md",
+          "action": "D",
+          "changes": 119
+        },
+        {
+          "path": "docs/reference/migrations/migrating-to-v4.md",
+          "action": "D",
+          "changes": 362
+        },
+        {
+          "path": "docs/reference/migrations/migrating-to-v5.md",
+          "action": "D",
+          "changes": 241
+        },
+        {
+          "path": "docs/reference/previous-versions/zustand-v3-create-context.md",
+          "action": "D",
+          "changes": 145
+        }
       ]
     }
   ],
   "milestones": [
     {
-      "timestamp": 1730937600000,
-      "title": "Middleware Ecosystem Burst (6 files)",
-      "description": "persist / devtools / immer / redux shipped together",
+      "timestamp": 1771859070000,
+      "title": "Code Burst (87 files)",
+      "description": "Revamping docs - file restructuring (#3392)",
       "kind": "burst"
     },
     {
-      "timestamp": 1735689600000,
-      "title": "v5.0.2 Stable Release",
-      "description": "release: v5.0.2 stable",
+      "timestamp": 1786581232000,
+      "title": "Release",
+      "description": "v5.0.15",
+      "kind": "release"
+    },
+    {
+      "timestamp": 1792642978000,
+      "title": "Release",
+      "description": "v5.0.16",
+      "kind": "release"
+    },
+    {
+      "timestamp": 1793972085000,
+      "title": "Release",
+      "description": "v5.1.0",
       "kind": "release"
     }
   ]
