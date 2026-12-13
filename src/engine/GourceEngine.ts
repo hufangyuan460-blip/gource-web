@@ -65,6 +65,7 @@ interface Shockwave {
 }
 
 interface LaserBeam {
+  authorId: string;
   fromX: number;
   fromY: number;
   toNodeId: string;
@@ -832,8 +833,17 @@ export class GourceEngine {
     let deletedCount = 0;
     let maxDepth = 1;
     let branchFlowSpawned = 0;
+    let commitBeamsSpawned = 0;
+    let commitSparksSpawned = 0;
+    const totalFilesInCommit = commit.files.length;
+    // 大提交按均匀步长采样发射激光与粒子，避免 60~87 文件提交在叠加模式下白屏糊成一片
+    const maxBeamsPerCommit = 12;
+    const effectStride = Math.max(1, Math.ceil(totalFilesInCommit / maxBeamsPerCommit));
+    let fileLoopIdx = 0;
 
     for (const file of commit.files) {
+      const currentFileIdx = fileLoopIdx;
+      fileLoopIdx += 1;
       const cleanPath = file.path.replace(/^\/+/, '');
       if (!cleanPath) continue;
 
@@ -843,6 +853,11 @@ export class GourceEngine {
       if (parts.length > maxDepth) {
         maxDepth = parts.length;
       }
+
+      const shouldEmitEffect =
+        spawnEffects &&
+        commitBeamsSpawned < maxBeamsPerCommit &&
+        currentFileIdx % effectStride === 0;
 
       if (file.action === 'D') {
         deletedCount += 1;
@@ -854,8 +869,19 @@ export class GourceEngine {
           sumY += ty;
           touchedCount += 1;
 
-          if (spawnEffects) {
-            this.spawnEditEffects(agent, cleanPath, tx, ty, '#fb7185', 'D', nowMs);
+          if (shouldEmitEffect) {
+            const sparkBudget = Math.max(0, 24 - commitSparksSpawned);
+            commitSparksSpawned += this.spawnEditEffects(
+              agent,
+              cleanPath,
+              tx,
+              ty,
+              '#fb7185',
+              'D',
+              nowMs,
+              sparkBudget
+            );
+            commitBeamsSpawned += 1;
           }
           this.nodesMap.delete(cleanPath);
           this.linksMap.delete(`${parentId}->${cleanPath}`);
@@ -935,8 +961,19 @@ export class GourceEngine {
         modifiedCount += 1;
       }
 
-      if (spawnEffects) {
-        this.spawnEditEffects(agent, cleanPath, fx, fy, fileNode.color, file.action, nowMs);
+      if (shouldEmitEffect) {
+        const sparkBudget = Math.max(0, 24 - commitSparksSpawned);
+        commitSparksSpawned += this.spawnEditEffects(
+          agent,
+          cleanPath,
+          fx,
+          fy,
+          fileNode.color,
+          file.action,
+          nowMs,
+          sparkBudget
+        );
+        commitBeamsSpawned += 1;
         if (branchFlowSpawned < 2) {
           this.spawnBranchFlow(cleanPath, fileNode.color, nowMs);
           branchFlowSpawned += 1;
@@ -1080,9 +1117,13 @@ export class GourceEngine {
     y: number,
     color: string,
     action: FileChangeType,
-    nowMs: number
-  ) {
+    nowMs: number,
+    sparkBudget = 6
+  ): number {
+    const speedScale = Math.pow(Math.max(0.5, this.speed), 0.35);
+
     this.beams.push({
+      authorId: agent.id,
       fromX: agent.x,
       fromY: agent.y,
       toNodeId: nodeId,
@@ -1091,8 +1132,11 @@ export class GourceEngine {
       color: action === 'D' ? '#fb7185' : agent.color,
       action,
       bornMs: nowMs,
-      durationMs: 650,
+      durationMs: Math.max(240, Math.round(460 / speedScale)),
     });
+    if (this.beams.length > 42) {
+      this.beams.splice(0, this.beams.length - 42);
+    }
 
     this.pulses.push({
       nodeId,
@@ -1100,14 +1144,18 @@ export class GourceEngine {
       fallbackY: y,
       color,
       bornMs: nowMs,
-      durationMs: 900,
-      maxRadius: action === 'A' ? 24 : 18,
+      durationMs: Math.max(360, Math.round(680 / speedScale)),
+      maxRadius: action === 'A' ? 18 : 14,
     });
+    if (this.pulses.length > 48) {
+      this.pulses.splice(0, this.pulses.length - 48);
+    }
 
-    const sparkCount = action === 'A' ? 6 : 4;
+    const desiredSparks = action === 'A' ? 4 : 3;
+    const sparkCount = Math.min(desiredSparks, sparkBudget);
     for (let i = 0; i < sparkCount; i += 1) {
       const a = Math.random() * Math.PI * 2;
-      const speed = 0.6 + Math.random() * 1.8;
+      const speed = 0.75 + Math.random() * 1.55;
       this.sparks.push({
         x,
         y,
@@ -1115,10 +1163,14 @@ export class GourceEngine {
         vy: Math.sin(a) * speed,
         color,
         bornMs: nowMs,
-        lifeMs: 500 + Math.random() * 400,
-        size: 1.2 + Math.random() * 1.4,
+        lifeMs: Math.max(220, Math.round((340 + Math.random() * 260) / speedScale)),
+        size: 0.85 + Math.random() * 0.8,
       });
     }
+    if (this.sparks.length > 140) {
+      this.sparks.splice(0, this.sparks.length - 140);
+    }
+    return sparkCount;
   }
 
   private startLoop() {
@@ -1185,13 +1237,14 @@ export class GourceEngine {
       agent.y += (agent.targetY - agent.y) * lerp;
 
       const moved = Math.hypot(agent.x - prevX, agent.y - prevY);
-      if (moved > 1.1) {
+      if (moved > 1.6) {
         agent.trail.push({ x: agent.x, y: agent.y });
-        if (agent.trail.length > 18) {
+        if (agent.trail.length > 10) {
           agent.trail.shift();
         }
       } else if (agent.trail.length > 0) {
-        agent.trail.shift();
+        // 停靠减速时干脆利落地收回拖尾，避免糊成一团
+        agent.trail.splice(0, Math.min(2, agent.trail.length));
       }
     }
 
@@ -1254,8 +1307,8 @@ export class GourceEngine {
     for (const s of this.sparks) {
       s.x += s.vx;
       s.y += s.vy;
-      s.vx *= 0.96;
-      s.vy *= 0.96;
+      s.vx *= 0.945;
+      s.vy *= 0.945;
     }
     this.sparks = this.sparks.filter((s) => nowMs - s.bornMs < s.lifeMs);
 
@@ -1722,17 +1775,17 @@ export class GourceEngine {
       grad.addColorStop(0, `${flow.color}00`);
       grad.addColorStop(1, '#ffffff');
       ctx.strokeStyle = grad;
-      ctx.globalAlpha = Math.sin(t * Math.PI) * 0.9;
-      ctx.lineWidth = 2.4;
+      ctx.globalAlpha = Math.sin(t * Math.PI) * 0.72;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(tailX, tailY);
       ctx.lineTo(headX, headY);
       ctx.stroke();
 
       ctx.fillStyle = flow.color;
-      ctx.globalAlpha = 0.9;
+      ctx.globalAlpha = 0.8;
       ctx.beginPath();
-      ctx.arc(headX, headY, 2.6, 0, Math.PI * 2);
+      ctx.arc(headX, headY, 1.9, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1753,49 +1806,84 @@ export class GourceEngine {
       ctx.stroke();
     }
 
+    // 激光束：实时锚定开发者当前位置，细锐双层光束（柔光外晕 + 利落细芯 + 落点火花）
+    ctx.lineCap = 'round';
     for (const beam of this.beams) {
-      const progress = (nowMs - beam.bornMs) / beam.durationMs;
-      const alpha = Math.max(0, 1 - progress);
+      const progress = Math.min(1, Math.max(0, (nowMs - beam.bornMs) / beam.durationMs));
+      const fade = Math.pow(1 - progress, 1.35);
+      const author = this.authorsMap.get(beam.authorId);
+      const fx = author?.x ?? beam.fromX;
+      const fy = author?.y ?? beam.fromY;
       const targetNode = this.nodesMap.get(beam.toNodeId);
       const tx = targetNode?.x ?? beam.fallbackToX;
       const ty = targetNode?.y ?? beam.fallbackToY;
+      const taper = 1 - progress * 0.45;
 
-      const grad = ctx.createLinearGradient(beam.fromX, beam.fromY, tx, ty);
-      grad.addColorStop(0, `${beam.color}00`);
-      grad.addColorStop(0.5, beam.color);
-      grad.addColorStop(1, '#ffffff');
-
-      ctx.strokeStyle = grad;
-      ctx.globalAlpha = alpha * 0.85;
-      ctx.lineWidth = 1.8 * (1 - progress * 0.5);
+      // 外层极轻光晕
+      ctx.strokeStyle = beam.color;
+      ctx.globalAlpha = fade * 0.24;
+      ctx.lineWidth = 1.65 * taper;
       ctx.beginPath();
-      ctx.moveTo(beam.fromX, beam.fromY);
+      ctx.moveTo(fx, fy);
       ctx.lineTo(tx, ty);
       ctx.stroke();
+
+      // 内层纤细激光束
+      const grad = ctx.createLinearGradient(fx, fy, tx, ty);
+      grad.addColorStop(0, `${beam.color}18`);
+      grad.addColorStop(0.55, beam.color);
+      grad.addColorStop(1, '#ffffff');
+      ctx.strokeStyle = grad;
+      ctx.globalAlpha = fade * 0.78;
+      ctx.lineWidth = 0.85 * taper;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+
+      // 落点瞬时亮斑
+      if (progress < 0.65) {
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = fade * 0.65;
+        ctx.beginPath();
+        ctx.arc(tx, ty, 1.6 * taper, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     for (const pulse of this.pulses) {
       const progress = (nowMs - pulse.bornMs) / pulse.durationMs;
-      const alpha = Math.max(0, 1 - progress);
+      const alpha = Math.pow(Math.max(0, 1 - progress), 1.25);
       const targetNode = this.nodesMap.get(pulse.nodeId);
       const px = targetNode?.x ?? pulse.fallbackX;
       const py = targetNode?.y ?? pulse.fallbackY;
 
       ctx.strokeStyle = pulse.color;
-      ctx.globalAlpha = alpha * 0.7;
-      ctx.lineWidth = 1.4;
+      ctx.globalAlpha = alpha * 0.52;
+      ctx.lineWidth = 1.05;
       ctx.beginPath();
-      ctx.arc(px, py, 4 + pulse.maxRadius * progress, 0, Math.PI * 2);
+      ctx.arc(px, py, 3.5 + pulse.maxRadius * (1 - Math.pow(1 - progress, 2)), 0, Math.PI * 2);
       ctx.stroke();
     }
 
+    // 细腻火星微粒（带极短速度尾迹，不糊成大圆斑）
     for (const spark of this.sparks) {
       const progress = (nowMs - spark.bornMs) / spark.lifeMs;
-      const alpha = Math.max(0, 1 - progress);
-      ctx.fillStyle = spark.color;
-      ctx.globalAlpha = alpha * 0.9;
+      const alpha = Math.pow(Math.max(0, 1 - progress), 1.3);
+      const r = spark.size * (1 - progress * 0.45);
+
+      ctx.strokeStyle = spark.color;
+      ctx.globalAlpha = alpha * 0.65;
+      ctx.lineWidth = Math.max(0.6, r * 0.9);
       ctx.beginPath();
-      ctx.arc(spark.x, spark.y, spark.size * (1 - progress * 0.4), 0, Math.PI * 2);
+      ctx.moveTo(spark.x - spark.vx * 1.9, spark.y - spark.vy * 1.9);
+      ctx.lineTo(spark.x, spark.y);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.globalAlpha = alpha * 0.72;
+      ctx.beginPath();
+      ctx.arc(spark.x, spark.y, Math.max(0.55, r * 0.55), 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1806,7 +1894,7 @@ export class GourceEngine {
       const idleMs = nowMs - agent.lastActiveMs;
       const visibility = Math.max(0.18, 1 - idleMs / 7500);
 
-      // 彗星流光尾迹
+      // 纤细彗星流光尾迹（控制宽度与叠加透明度，清晰不糊）
       if (agent.trail.length >= 2) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -1815,13 +1903,25 @@ export class GourceEngine {
           const p0 = agent.trail[i - 1];
           const p1 = agent.trail[i];
           const ratio = i / agent.trail.length;
+          const ease = ratio * ratio;
+
           ctx.strokeStyle = agent.color;
-          ctx.globalAlpha = ratio * ratio * visibility * 0.65;
-          ctx.lineWidth = 1.2 + ratio * 4.5;
+          ctx.globalAlpha = ease * visibility * 0.38;
+          ctx.lineWidth = 0.45 + ratio * 1.85;
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
           ctx.lineTo(p1.x, p1.y);
           ctx.stroke();
+
+          if (ratio > 0.45) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.globalAlpha = ease * visibility * 0.24;
+            ctx.lineWidth = 0.65;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
         }
         ctx.restore();
       }

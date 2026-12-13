@@ -4,26 +4,36 @@
  */
 const EXT_COLOR_MAP: Record<string, string> = {
   ts: '#38bdf8',     // Sky Blue
-  tsx: '#22d3ee',    // Cyan
-  js: '#facc15',     // Yellow
-  jsx: '#fde047',
-  css: '#c084fc',    // Purple
-  scss: '#e879f9',
-  html: '#fb923c',   // Orange
-  json: '#fbbf24',   // Amber
+  mts: '#38bdf8',
+  cts: '#38bdf8',
+  tsx: '#818cf8',    // Indigo (clearly separated from .ts)
+  js: '#facc15',     // Vivid Yellow
+  mjs: '#facc15',
+  cjs: '#facc15',
+  jsx: '#fb923c',    // Bright Orange (clearly separated from .js)
+  json: '#c084fc',   // Purple (clearly separated from .js/.jsx)
+  toml: '#a855f7',
   md: '#34d399',     // Emerald
   mdx: '#10b981',
   yml: '#f472b6',    // Pink
   yaml: '#f472b6',
+  css: '#e879f9',    // Fuchsia
+  scss: '#d946ef',
+  less: '#d946ef',
+  html: '#fb7185',   // Rose
+  htm: '#fb7185',
   glsl: '#a78bfa',   // Violet
-  wgsl: '#818cf8',
+  wgsl: '#6366f1',
   rs: '#f97316',
-  go: '#06b6d4',
+  go: '#22d3ee',
   py: '#60a5fa',
   sh: '#4ade80',
-  svg: '#fb7185',
-  png: '#f43f5e',
+  svg: '#f43f5e',
+  png: '#fb7185',
+  jpg: '#fb7185',
+  webp: '#fb7185',
   test: '#2dd4bf',
+  lock: '#94a3b8',
 };
 
 const FALLBACK_PALETTE = [
