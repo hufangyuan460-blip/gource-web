@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   Camera,
@@ -8,6 +8,7 @@ import {
   Crosshair,
   ExternalLink,
   FileCode2,
+  Flame,
   Folder,
   FolderTree,
   GitCommitHorizontal,
@@ -15,6 +16,7 @@ import {
   Search,
   Sparkles,
   Square,
+  Tag,
   Users,
   Video,
   Volume2,
@@ -28,6 +30,7 @@ import { RepoLoaderModal } from './components/RepoLoaderModal';
 import { TimelineBar } from './components/TimelineBar';
 import { MOCK_REPO_DATASET } from './data/mockDemo';
 import { GourceEngine, type AnalysisMode, type EngineSnapshot } from './engine/GourceEngine';
+import { resolveDatasetMilestones } from './engine/milestones';
 import { THEME_LIST, isValidThemeId, type VisualThemeId } from './engine/themes';
 import {
   CanvasWebmRecorder,
@@ -538,6 +541,8 @@ export default function App() {
         : `${dataset.repo.url}/${selectedNode.kind === 'dir' ? 'tree' : 'blob'}/${dataset.repo.defaultBranch ?? 'main'}/${selectedNode.id}`
       : null;
 
+  const resolvedMilestones = useMemo(() => resolveDatasetMilestones(dataset), [dataset]);
+
   const currentAuthor = snapshot.currentCommit
     ? dataset.authors[snapshot.currentCommit.authorId]
     : null;
@@ -971,16 +976,52 @@ export default function App() {
         </div>
       )}
 
-      {/* 顶部居中：里程碑高光字幕 */}
+      {/* 顶部居中：里程碑高光字幕（按大版本发布 / 代码暴增日区分视觉样式，避开响应式顶栏） */}
       {!isRecording && snapshot.activeMilestone && (
-        <div className="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2">
-          <div className="flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/15 px-4 py-1.5 text-xs text-amber-200 shadow-lg shadow-amber-500/10 backdrop-blur-md">
-            <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-            <span className="font-semibold">{snapshot.activeMilestone.title}</span>
-            {snapshot.activeMilestone.description && (
-              <span className="text-amber-100/80">— {snapshot.activeMilestone.description}</span>
-            )}
-          </div>
+        <div className="pointer-events-none absolute top-24 left-1/2 z-20 max-w-[calc(100vw-2rem)] -translate-x-1/2 sm:top-20">
+          {(() => {
+            const kind = snapshot.activeMilestone.kind;
+            const isBurst = kind === 'burst';
+            const isRelease = kind === 'release';
+            const pillClass = isBurst
+              ? 'border-rose-400/50 bg-rose-950/80 text-rose-100 shadow-rose-500/20'
+              : isRelease
+                ? 'border-amber-400/50 bg-amber-950/80 text-amber-100 shadow-amber-500/20'
+                : 'border-cyan-400/45 bg-slate-950/85 text-cyan-100 shadow-cyan-500/20';
+            const tagClass = isBurst
+              ? 'bg-rose-500/25 text-rose-200'
+              : isRelease
+                ? 'bg-amber-500/25 text-amber-200'
+                : 'bg-cyan-500/25 text-cyan-200';
+            const descClass = isBurst
+              ? 'text-rose-200/85'
+              : isRelease
+                ? 'text-amber-100/85'
+                : 'text-cyan-100/85';
+            const badgeText = isBurst ? 'SURGE' : isRelease ? 'RELEASE' : 'MILESTONE';
+            return (
+              <div
+                className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs shadow-lg backdrop-blur-md ${pillClass}`}
+              >
+                {isBurst ? (
+                  <Flame className="h-3.5 w-3.5 shrink-0 text-rose-300" />
+                ) : isRelease ? (
+                  <Tag className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
+                )}
+                <span className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${tagClass}`}>
+                  {badgeText}
+                </span>
+                <span className="shrink-0 font-semibold">{snapshot.activeMilestone.title}</span>
+                {snapshot.activeMilestone.description && (
+                  <span className={`truncate ${descClass}`}>
+                    — {snapshot.activeMilestone.description}
+                  </span>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -1039,8 +1080,10 @@ export default function App() {
           speed={snapshot.speed}
           commitIndex={snapshot.commitIndex}
           commits={dataset.commits}
-          milestones={dataset.milestones}
+          milestones={resolvedMilestones}
           onTogglePlay={() => engineRef.current?.togglePlay()}
+          onPause={() => engineRef.current?.pause()}
+          onPlay={() => engineRef.current?.play()}
           onRestart={() => engineRef.current?.restart()}
           onStepCommit={(delta) => engineRef.current?.stepCommit(delta)}
           onSeekToCommit={(index) => engineRef.current?.seekToCommit(index)}

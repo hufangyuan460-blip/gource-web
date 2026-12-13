@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -10,6 +10,7 @@ import {
   Tag,
   Users,
 } from 'lucide-react';
+import type { ResolvedDatasetMilestone } from '../engine/milestones';
 import type { RepoCommit, RepoMilestone } from '../types/repo';
 
 const SPEEDS = [0.5, 1, 2, 5];
@@ -90,8 +91,10 @@ interface TimelineBarProps {
   speed: number;
   commitIndex: number;
   commits: RepoCommit[];
-  milestones: RepoMilestone[];
+  milestones: ResolvedDatasetMilestone[];
   onTogglePlay: () => void;
+  onPause?: () => void;
+  onPlay?: () => void;
   onRestart: () => void;
   onStepCommit: (delta: number) => void;
   onSeekToCommit: (index: number) => void;
@@ -134,12 +137,16 @@ export function TimelineBar({
   commits,
   milestones,
   onTogglePlay,
+  onPause,
+  onPlay,
   onRestart,
   onStepCommit,
   onSeekToCommit,
   onSetSpeed,
 }: TimelineBarProps) {
   const [hoveredMilestoneIdx, setHoveredMilestoneIdx] = useState<number | null>(null);
+  const resumeAfterScrubRef = useRef(false);
+  const sparkScrubbingRef = useRef(false);
   const sparkId = useId();
 
   const totalCommits = commits.length;
@@ -152,24 +159,40 @@ export function TimelineBar({
   const resolvedMilestones = useMemo<ResolvedMilestone[]>(() => {
     if (commits.length === 0 || milestones.length === 0) return [];
 
-    return milestones.map((milestone) => {
-      let bestIdx = commits.findIndex((c) => c.timestamp === milestone.timestamp);
-      if (bestIdx === -1) {
-        let minDiff = Infinity;
-        for (let i = 0; i < commits.length; i += 1) {
-          const diff = Math.abs(commits[i].timestamp - milestone.timestamp);
-          if (diff < minDiff) {
-            minDiff = diff;
-            bestIdx = i;
-          }
-        }
-      }
-      const safeIdx = Math.max(0, bestIdx);
+    return milestones.map((item) => {
+      const safeIdx = Math.max(0, Math.min(item.commitIndex, progressMax));
       const percent = progressMax > 0 ? (safeIdx / progressMax) * 100 : 0;
       const dateLabel = commits[safeIdx]?.date.slice(0, 10) ?? '';
-      return { milestone, commitIndex: safeIdx, percent, dateLabel };
+      return {
+        milestone: item.milestone,
+        commitIndex: safeIdx,
+        percent,
+        dateLabel,
+      };
     });
   }, [commits, milestones, progressMax]);
+
+  const beginScrub = () => {
+    if (isPlaying) {
+      resumeAfterScrubRef.current = true;
+      onPause?.();
+    } else {
+      resumeAfterScrubRef.current = false;
+    }
+  };
+
+  const endScrub = () => {
+    if (resumeAfterScrubRef.current) {
+      resumeAfterScrubRef.current = false;
+      onPlay?.();
+    }
+  };
+
+  const seekFromSparkPointer = (clientX: number, rect: DOMRect) => {
+    if (progressMax <= 0 || rect.width <= 0) return;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    onSeekToCommit(Math.round(ratio * progressMax));
+  };
 
   const canStepPrev = commitIndex > 0;
   const canStepNext = totalCommits > 0 && commitIndex < totalCommits - 1;
@@ -221,19 +244,37 @@ export function TimelineBar({
 
         {/* 带 Commit 活跃度面积波形图与里程碑高光标记点的时间轴轨道 */}
         <div className="flex flex-1 flex-col justify-center gap-0.5">
-          {/* Commit 活跃度面积波形图（Sparkline，直接点击波峰可跳至高潮区间） */}
+          {/* Commit 活跃度面积波形图（Sparkline，支持点击与拖拽拖动至任意波峰） */}
           {sparkline && (
             <svg
               viewBox="0 0 100 24"
               preserveAspectRatio="none"
               role="presentation"
-              onClick={(e) => {
+              onPointerDown={(e) => {
                 if (progressMax <= 0) return;
-                const rect = e.currentTarget.getBoundingClientRect();
-                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-                onSeekToCommit(Math.round(ratio * progressMax));
+                sparkScrubbingRef.current = true;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                beginScrub();
+                seekFromSparkPointer(e.clientX, e.currentTarget.getBoundingClientRect());
               }}
-              className="h-5 w-full cursor-pointer overflow-visible"
+              onPointerMove={(e) => {
+                if (!sparkScrubbingRef.current) return;
+                seekFromSparkPointer(e.clientX, e.currentTarget.getBoundingClientRect());
+              }}
+              onPointerUp={(e) => {
+                if (!sparkScrubbingRef.current) return;
+                sparkScrubbingRef.current = false;
+                if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                  e.currentTarget.releasePointerCapture(e.pointerId);
+                }
+                endScrub();
+              }}
+              onPointerCancel={() => {
+                if (!sparkScrubbingRef.current) return;
+                sparkScrubbingRef.current = false;
+                endScrub();
+              }}
+              className="h-5 w-full cursor-pointer overflow-visible touch-none"
             >
               <defs>
                 <linearGradient id={`${sparkId}-idle`} x1="0" y1="0" x2="0" y2="1">
@@ -299,6 +340,10 @@ export function TimelineBar({
               min={0}
               max={progressMax}
               value={clampedIndex}
+              onPointerDown={beginScrub}
+              onPointerUp={endScrub}
+              onPointerCancel={endScrub}
+              onBlur={endScrub}
               onChange={(e) => onSeekToCommit(Number(e.target.value))}
               onKeyDown={(e) => {
                 if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === ' ') {
@@ -316,10 +361,16 @@ export function TimelineBar({
               const isHovered = hoveredMilestoneIdx === idx;
               const isActive = commitIndex === item.commitIndex;
               const isReached = commitIndex >= item.commitIndex;
+              const tooltipAlignClass =
+                item.percent < 16
+                  ? 'left-0 translate-x-0'
+                  : item.percent > 84
+                    ? 'right-0 translate-x-0'
+                    : 'left-1/2 -translate-x-1/2';
 
               return (
                 <div
-                  key={`${item.milestone.timestamp}-${idx}`}
+                  key={`${item.commitIndex}-${item.milestone.kind}-${idx}`}
                   className="absolute top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"
                   style={{ left: `${item.percent}%` }}
                   onMouseEnter={() => setHoveredMilestoneIdx(idx)}
@@ -327,7 +378,9 @@ export function TimelineBar({
                 >
                 {/* 悬停高光卡片 */}
                 {isHovered && (
-                  <div className="pointer-events-none absolute bottom-5 left-1/2 z-30 w-56 -translate-x-1/2 rounded-xl border border-slate-700/90 bg-slate-950/95 p-2.5 text-left shadow-2xl backdrop-blur-md">
+                  <div
+                    className={`pointer-events-none absolute bottom-5 z-30 w-60 rounded-xl border border-slate-700/90 bg-slate-950/95 p-2.5 text-left shadow-2xl backdrop-blur-md ${tooltipAlignClass}`}
+                  >
                     <div className="flex items-center justify-between gap-1.5">
                       <span
                         className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${style.badge}`}

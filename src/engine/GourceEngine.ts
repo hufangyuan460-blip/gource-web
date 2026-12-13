@@ -17,6 +17,7 @@ import type {
   RepoMilestone,
 } from '../types/repo';
 import { getExtension } from './colors';
+import { resolveDatasetMilestones } from './milestones';
 import {
   VISUAL_THEMES,
   getThemeAuthorColor,
@@ -215,6 +216,7 @@ export class GourceEngine {
   private baseCommitsPerSecond: number;
 
   private dataset: RepoDataset | null = null;
+  private milestoneByCommitIdx = new Map<number, RepoMilestone>();
   private simulation: Simulation<GraphNode, SimulationLinkDatum<GraphNode>>;
   private nodesMap = new Map<string, GraphNode>();
   private linksMap = new Map<string, GraphLink>();
@@ -352,6 +354,10 @@ export class GourceEngine {
 
   public loadDataset(dataset: RepoDataset, autoPlay = true) {
     this.dataset = dataset;
+    this.milestoneByCommitIdx.clear();
+    for (const item of resolveDatasetMilestones(dataset)) {
+      this.milestoneByCommitIdx.set(item.commitIndex, item.milestone);
+    }
     this.resetGraph();
     this.userControlledCamera = false;
     this.isPlaying = autoPlay;
@@ -635,7 +641,7 @@ export class GourceEngine {
 
     const now = performance.now();
     for (let i = 0; i <= clamped; i += 1) {
-      this.applyCommit(this.dataset.commits[i], now, i === clamped);
+      this.applyCommit(this.dataset.commits[i], now, i === clamped, i);
       if (i % 4 === 0) {
         this.simulation.tick(2);
       }
@@ -661,7 +667,7 @@ export class GourceEngine {
         return;
       }
       this.commitIndex = nextIdx;
-      this.applyCommit(this.dataset.commits[nextIdx], performance.now(), true);
+      this.applyCommit(this.dataset.commits[nextIdx], performance.now(), true, nextIdx);
       this.emitSnapshot(true);
       return;
     }
@@ -792,8 +798,13 @@ export class GourceEngine {
     return dirNode;
   }
 
-  private applyCommit(commit: RepoCommit, nowMs: number, spawnEffects: boolean) {
-    if (!this.dataset) return;
+  private applyCommit(
+    commit: RepoCommit,
+    nowMs: number,
+    spawnEffects: boolean,
+    commitIdx: number
+  ): boolean {
+    if (!this.dataset) return false;
 
     const authorMeta = this.dataset.authors[commit.authorId] ?? {
       id: commit.authorId,
@@ -996,13 +1007,13 @@ export class GourceEngine {
       this.simulation.alpha(0.45);
     }
 
-    // 检查是否命中里程碑
+    // 检查是否命中里程碑（基于统一解析的 commitIndex 精确触发，覆盖大版本发布与代码暴增日）
     let hitMilestone = false;
-    if (spawnEffects && this.dataset.milestones.length > 0) {
-      const hit = this.dataset.milestones.find((m) => m.timestamp === commit.timestamp);
+    if (spawnEffects) {
+      const hit = this.milestoneByCommitIdx.get(commitIdx);
       if (hit) {
         this.activeMilestone = hit;
-        this.milestoneUntilMs = nowMs + 4200;
+        this.milestoneUntilMs = nowMs + 4400;
         hitMilestone = true;
       }
     }
@@ -1011,11 +1022,13 @@ export class GourceEngine {
 
     // 大提交或里程碑：触发全屏扩散冲击波 + 轻微震屏 + 导演模式特写运镜
     if (spawnEffects && (hitMilestone || isBurst)) {
+      const milestoneColor =
+        this.activeMilestone?.kind === 'burst' ? '#fb7185' : this.theme.milestonePrimary;
       this.shakeIntensity = Math.min(11, Math.max(this.shakeIntensity, hitMilestone ? 8.5 : 4.8));
       this.shockwaves.push({
         x: avgX,
         y: avgY,
-        color: hitMilestone ? this.theme.milestonePrimary : agent.color,
+        color: hitMilestone ? milestoneColor : agent.color,
         bornMs: nowMs,
         durationMs: hitMilestone ? 1250 : 900,
         maxRadius: hitMilestone ? 340 : 210,
@@ -1064,6 +1077,7 @@ export class GourceEngine {
         isMilestone: hitMilestone,
       });
     }
+    return hitMilestone;
   }
 
   /**
@@ -1217,8 +1231,13 @@ export class GourceEngine {
           break;
         }
         this.commitIndex = nextIdx;
-        this.applyCommit(this.dataset.commits[nextIdx], nowMs, true);
-        this.emitSnapshot(false);
+        const hitMilestone = this.applyCommit(
+          this.dataset.commits[nextIdx],
+          nowMs,
+          true,
+          nextIdx
+        );
+        this.emitSnapshot(hitMilestone);
       }
     }
 
@@ -2271,27 +2290,33 @@ export class GourceEngine {
       68
     );
 
-    // 顶部居中：里程碑高光字幕
+    // 顶部居中：里程碑高光字幕（按发布/暴增类型区分配色）
     if (this.activeMilestone) {
+      const isBurstMilestone = this.activeMilestone.kind === 'burst';
+      const prefix = isBurstMilestone
+        ? 'SURGE'
+        : this.activeMilestone.kind === 'release'
+          ? 'RELEASE'
+          : 'MILESTONE';
       const text = this.activeMilestone.description
-        ? `${this.activeMilestone.title} — ${this.activeMilestone.description}`
-        : this.activeMilestone.title;
+        ? `[${prefix}] ${this.activeMilestone.title} — ${this.activeMilestone.description}`
+        : `[${prefix}] ${this.activeMilestone.title}`;
       ctx.font = '600 13px system-ui, -apple-system, sans-serif';
-      const tw = Math.min(this.width - 80, ctx.measureText(text).width + 32);
+      const tw = Math.min(this.width - 80, ctx.measureText(text).width + 36);
       const bx = (this.width - tw) / 2;
       const by = 24;
       ctx.beginPath();
-      ctx.roundRect(bx, by, tw, 30, 15);
-      ctx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+      ctx.roundRect(bx, by, tw, 32, 16);
+      ctx.fillStyle = isBurstMilestone ? 'rgba(244, 63, 94, 0.2)' : 'rgba(245, 158, 11, 0.2)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      ctx.strokeStyle = isBurstMilestone ? 'rgba(251, 113, 133, 0.52)' : 'rgba(251, 191, 36, 0.5)';
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      ctx.fillStyle = '#fde68a';
+      ctx.fillStyle = isBurstMilestone ? '#fecdd3' : '#fde68a';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, this.width / 2, by + 15, tw - 20);
+      ctx.fillText(text, this.width / 2, by + 16, tw - 24);
     }
 
     // 底部居中：当前 Commit 字幕
