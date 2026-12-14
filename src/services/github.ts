@@ -10,10 +10,11 @@ import type {
 /** GitHub 官方 API；带用户 Token 的请求始终直连这里，Token 不会经过代理 */
 const GITHUB_DIRECT_API_BASE = 'https://api.github.com';
 /**
- * 匿名请求使用的 API 根地址。默认直连；配置 VITE_GITHUB_API_BASE=https://<worker>/gh 时走
- * Cloudflare Worker 代理（服务端缓存 + 服务端 Token），规避匿名 60 次/小时/IP 的限流。
+ * 匿名请求使用的 API 根地址。默认走 Cloudflare Worker 代理（服务端 KV 缓存 + 服务端 Token，
+ * 额度 5000/小时）；设置 VITE_GITHUB_API_BASE 可覆盖，例如本地调试时直连 https://api.github.com。
  */
-const GITHUB_API_BASE = (import.meta.env.VITE_GITHUB_API_BASE?.trim() || GITHUB_DIRECT_API_BASE).replace(/\/+$/, '');
+const GITHUB_PROXY_API_BASE = 'https://gource-web-proxy.stevemorganai.workers.dev/gh';
+const GITHUB_API_BASE = (import.meta.env.VITE_GITHUB_API_BASE?.trim() || GITHUB_PROXY_API_BASE).replace(/\/+$/, '');
 const CACHE_PREFIX = 'gource-web:repo-cache:v1:';
 const TOKEN_STORAGE_KEY = 'gource-web:github-token';
 const DEFAULT_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 小时
