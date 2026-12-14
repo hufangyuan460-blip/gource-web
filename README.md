@@ -92,21 +92,32 @@ Live repo loading calls the GitHub REST API. Anonymous requests are capped at **
 
 | Mode | How to enable | Anonymous requests go to | Requests with a user Token go to |
 | --- | --- | --- | --- |
-| **Direct** (default) | leave `VITE_GITHUB_API_BASE` unset | `https://api.github.com` (60 req/hr per visitor IP) | `https://api.github.com` |
-| **Proxy** | `VITE_GITHUB_API_BASE=https://<worker>/gh` at build time | Cloudflare Worker → GitHub (KV cache for 5 min, plus an optional server-side Token for 5,000 req/hr) | `https://api.github.com` (**a user Token is never sent to the proxy**) |
+| **Proxy** (default) | nothing to do: the built-in default in `src/services/github.ts` is `https://gource-web-proxy.stevemorganai.workers.dev/gh` | Cloudflare Worker → GitHub (KV cache for 5 min + server-side Token, 5,000 req/hr shared) | `https://api.github.com` (**a user Token is never sent to the proxy**) |
+| **Direct** | build with `VITE_GITHUB_API_BASE=https://api.github.com` | `https://api.github.com` (60 req/hr per visitor IP) | `https://api.github.com` |
 
-The local 6-hour `localStorage` cache and the rate-limit display work the same way in both modes.
+The local 6-hour `localStorage` cache and the rate-limit display work the same way in both modes. No config file is needed at build time, so `deploy.yml` stays unchanged.
 
-**Setting up proxy mode**
+**Proxy setup / maintenance**
 
-1. Deploy the `gource-web-proxy` Cloudflare Worker project, which lives in a separate directory next to this repo. Its README covers `wrangler login`, `wrangler kv namespace create CACHE`, the KV binding, `wrangler secret put GITHUB_TOKEN`, and `wrangler deploy`.
-2. Point the frontend at the Worker. Vite reads `VITE_*` variables at build time:
-   * **Local**: put `VITE_GITHUB_API_BASE=https://gource-web-proxy.<subdomain>.workers.dev/gh` in `.env.local` (git-ignored).
-   * **GitHub Pages**: the committed [`.env.production`](./.env.production) sets the Worker URL. The existing workflow picks it up automatically, so `deploy.yml` doesn't need changes. To go back to direct mode, delete the line or set it to `https://api.github.com`.
-   * **Vercel**: add `VITE_GITHUB_API_BASE` under Project → Settings → Environment Variables.
-3. Check it works: `curl -I https://<worker>/gh/repos/facebook/react` twice. The second response should include `X-Proxy-Cache: HIT`.
+1. The Worker lives in the separate `gource-web-proxy` project, in a directory next to this repo. Its README covers `wrangler login`, `wrangler kv namespace create CACHE`, the KV binding, `wrangler secret put GITHUB_TOKEN`, and `wrangler deploy`. After any change to the Worker code, run `npx wrangler deploy` again.
+2. To override the API base, for example to go direct while debugging locally, put `VITE_GITHUB_API_BASE=https://api.github.com` in `.env.local` (git-ignored). On Vercel, set it under Project → Settings → Environment Variables.
+3. Check it works by sending a **GET** request twice (`curl -I` sends HEAD, which is never cached). The second response must include `X-Proxy-Cache: HIT`:
+
+   ```bash
+   curl -s -o /dev/null -D - https://gource-web-proxy.stevemorganai.workers.dev/gh/repos/facebook/react | grep -i x-proxy-cache
+   ```
 
 > The Worker URL is public configuration, not a secret. Never commit GitHub Tokens. Store the server-side Token only with `wrangler secret put`.
+
+### Known Issue: `git push` Hangs
+
+This repo's `credential.helper=helper-selector` setting can make `git push` hang while it waits for a credential prompt. Turn off the helper for this one command and authenticate with the GitHub CLI token instead:
+
+```bash
+git -c credential.helper= push "https://x-access-token:$(gh auth token)@github.com/hufangyuan460-blip/gource-web.git" <branch>
+```
+
+> The token only exists inside that one command and is not saved to `.git/config`. Don't use this URL with `git remote set-url`, because that would write the token to disk.
 
 ---
 
