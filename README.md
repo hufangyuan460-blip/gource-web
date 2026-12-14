@@ -86,6 +86,28 @@ npm run build
 * **GitHub Pages**: Includes `.github/workflows/deploy.yml`. Push to `main` and set `Settings → Pages → Source` to **GitHub Actions**.
 * **Vercel**: Import the repo with default Vite settings (`npm run build`, output `dist`).
 
+### GitHub API Modes: Direct vs. Proxy
+
+Live repo loading calls the GitHub REST API. Anonymous requests are capped at **60 requests/hour per IP**, and one repo load costs about 27 requests (meta + commit list + 25 commit details). Without help, a visitor hits `API rate limit exceeded` after switching only 2–3 repos.
+
+| Mode | How to enable | Anonymous requests go to | Requests with a user Token go to |
+| --- | --- | --- | --- |
+| **Direct** (default) | leave `VITE_GITHUB_API_BASE` unset | `https://api.github.com` (60 req/hr per visitor IP) | `https://api.github.com` |
+| **Proxy** | `VITE_GITHUB_API_BASE=https://<worker>/gh` at build time | Cloudflare Worker → GitHub (KV cache for 5 min, plus an optional server-side Token for 5,000 req/hr) | `https://api.github.com` (**a user Token is never sent to the proxy**) |
+
+The local 6-hour `localStorage` cache and the rate-limit display work the same way in both modes.
+
+**Setting up proxy mode**
+
+1. Deploy the `gource-web-proxy` Cloudflare Worker project, which lives in a separate directory next to this repo. Its README covers `wrangler login`, `wrangler kv namespace create CACHE`, the KV binding, `wrangler secret put GITHUB_TOKEN`, and `wrangler deploy`.
+2. Point the frontend at the Worker. Vite reads `VITE_*` variables at build time:
+   * **Local**: put `VITE_GITHUB_API_BASE=https://gource-web-proxy.<subdomain>.workers.dev/gh` in `.env.local` (git-ignored).
+   * **GitHub Pages**: the committed [`.env.production`](./.env.production) sets the Worker URL. The existing workflow picks it up automatically, so `deploy.yml` doesn't need changes. To go back to direct mode, delete the line or set it to `https://api.github.com`.
+   * **Vercel**: add `VITE_GITHUB_API_BASE` under Project → Settings → Environment Variables.
+3. Check it works: `curl -I https://<worker>/gh/repos/facebook/react` twice. The second response should include `X-Proxy-Cache: HIT`.
+
+> The Worker URL is public configuration, not a secret. Never commit GitHub Tokens. Store the server-side Token only with `wrangler secret put`.
+
 ---
 
 ## Project Structure
