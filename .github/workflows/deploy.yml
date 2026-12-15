@@ -33,6 +33,9 @@ jobs:
       - name: Typecheck & Build
         run: npm run build
 
+      - name: Test
+        run: npm run test
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
