@@ -7,7 +7,14 @@ import type {
   RepoMilestone,
 } from '../types/repo';
 
-const GITHUB_API_BASE = 'https://api.github.com';
+/** GitHub 官方 API；带用户 Token 的请求始终直连这里，Token 不会经过代理 */
+const GITHUB_DIRECT_API_BASE = 'https://api.github.com';
+/**
+ * 匿名请求使用的 API 根地址。默认走 Cloudflare Worker 代理（服务端 KV 缓存 + 服务端 Token，
+ * 额度 5000/小时）；设置 VITE_GITHUB_API_BASE 可覆盖，例如本地调试时直连 https://api.github.com。
+ */
+const GITHUB_PROXY_API_BASE = 'https://gource-web-proxy.stevemorganai.workers.dev/gh';
+const GITHUB_API_BASE = (import.meta.env.VITE_GITHUB_API_BASE?.trim() || GITHUB_PROXY_API_BASE).replace(/\/+$/, '');
 const CACHE_PREFIX = 'gource-web:repo-cache:v1:';
 const TOKEN_STORAGE_KEY = 'gource-web:github-token';
 const DEFAULT_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 小时
@@ -267,6 +274,11 @@ function parseRateLimit(headers: Headers): RateLimitInfo {
   };
 }
 
+/** 有 Token 时直连 api.github.com，避免把用户 Token 发给第三方代理；否则使用配置的 API 根地址 */
+function resolveApiBase(token: string): string {
+  return token.trim() ? GITHUB_DIRECT_API_BASE : GITHUB_API_BASE;
+}
+
 function formatResetTime(resetAt: number | null): string {
   if (!resetAt) return 'shortly';
   const diffMin = Math.max(1, Math.ceil((resetAt - Date.now()) / 60000));
@@ -384,6 +396,7 @@ export async function fetchGitHubRepoDataset(
   }
 
   let latestRateLimit: RateLimitInfo = { remaining: null, limit: null, resetAt: null };
+  const apiBase = resolveApiBase(token);
 
   // 1. 拉取仓库元信息
   options.onProgress?.({
@@ -394,7 +407,7 @@ export async function fetchGitHubRepoDataset(
   });
 
   const metaRes = await githubFetchJson<GitHubRepoResponse>(
-    `${GITHUB_API_BASE}/repos/${parsed.owner}/${parsed.repo}`,
+    `${apiBase}/repos/${parsed.owner}/${parsed.repo}`,
     token,
     options.signal
   );
@@ -410,7 +423,7 @@ export async function fetchGitHubRepoDataset(
   });
 
   const listRes = await githubFetchJson<GitHubCommitListItem[]>(
-    `${GITHUB_API_BASE}/repos/${parsed.owner}/${parsed.repo}/commits?per_page=${limit}`,
+    `${apiBase}/repos/${parsed.owner}/${parsed.repo}/commits?per_page=${limit}`,
     token,
     options.signal
   );
@@ -434,7 +447,7 @@ export async function fetchGitHubRepoDataset(
       const item = commitItems[idx];
       try {
         const detailRes = await githubFetchJson<GitHubCommitDetailResponse>(
-          `${GITHUB_API_BASE}/repos/${parsed.owner}/${parsed.repo}/commits/${item.sha}`,
+          `${apiBase}/repos/${parsed.owner}/${parsed.repo}/commits/${item.sha}`,
           token,
           options.signal
         );
